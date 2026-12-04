@@ -196,6 +196,10 @@ no_cache_headers();
   .nw-table td.acts { white-space: nowrap; }
   .nw-table td.acts .mini { margin-left: 4px; }
   .mini.del:hover { color: var(--red); border-color: #fca5a5; }
+  .stsel { height: 26px; border-radius: 999px; border: 1px solid; padding: 0 8px; font: 600 11.5px Inter, sans-serif; cursor: pointer; }
+  .stsel.active { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .stsel.pending { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .stsel.paused { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
   .tri { position: relative; width: 38px; height: 18px; border: none; border-radius: 999px; background: #cbd5e1; cursor: pointer; padding: 0; vertical-align: middle; }
   .tri span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: transform .15s; }
   .tri.pending { background: #f59e0b; } .tri.pending span { transform: translateX(10px); }
@@ -494,11 +498,11 @@ const NW = {
 
     $('nw-rows').innerHTML = rows.map(n => {
       const st = this.state_(n), id = esc(n.id);
-      let label = st === 'active' ? '<span class="stl ok">Active</span>' : st === 'paused' ? '<span class="stl off">Paused</span>'
-        : `<span class="stl warn">Pending · ${esc(this.fmtDate(n.pendingSince))}</span><span class="stl warn sm">${this.daysSince(n.pendingSince)}d ago</span>`;
+      const label = st === 'pending' ? `<span class="stl warn sm">since ${esc(this.fmtDate(n.pendingSince))} · ${this.daysSince(n.pendingSince)}d</span>` : '';
+      const dd = `<select class="stsel ${st}" data-state="${id}">` + ['active', 'pending', 'paused'].map(x => `<option value="${x}"${x === st ? ' selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('') + '</select>';
       const meta = (n.fbPage || n.trackerDomain) ? (n.fbPage ? `<div class="meta-line" title="FB Page">${NW.FB}${esc(n.fbPage)}</div>` : '') + (n.trackerDomain ? `<div class="meta-line" title="Tracker Domain">${NW.TRK}${esc(n.trackerDomain)}</div>` : '') : '<span class="muted">—</span>';
       return `<tr class="${st === 'paused' ? 'dim' : ''}">
-        <td class="keep"><button class="tri ${st}" data-cycle="${id}" title="Click: Active → Pending → Paused"><span></span></button>${label}</td>
+        <td class="keep">${dd}${label}</td>
         <td><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span><b>${esc(n.name)}</b></td>
         <td>${esc(n.identity || '—')}</td>
         <td>${n.paymentTerms ? esc(n.paymentTerms) : '<span class="muted">—</span>'}${this.pills(n.paymentMethods)}</td>
@@ -517,13 +521,14 @@ const NW = {
       else if (t.dataset.clone) this.open(this.find(t.dataset.clone), true);
       else if (t.dataset.del) this.del(t.dataset.del);
     };
+    $('nw-rows').onchange = e => { const t = e.target; if (t.dataset && t.dataset.state) this.setState(t.dataset.state, t.value); };
   },
   find(id) { return this.list.find(n => n.id === id); },
 
-  async cycle(id) {
-    const n = this.find(id); if (!n) return;
-    const prev = { enabled: n.enabled, pendingSince: n.pendingSince }, st = this.state_(n);
-    const next = st === 'active' ? { enabled: true, pendingSince: this.today() } : st === 'pending' ? { enabled: false, pendingSince: '' } : { enabled: true, pendingSince: '' };
+  async setState(id, want) {
+    const n = this.find(id); if (!n || this.state_(n) === want) return;
+    const prev = { enabled: n.enabled, pendingSince: n.pendingSince };
+    const next = want === 'pending' ? { enabled: true, pendingSince: this.today() } : want === 'paused' ? { enabled: false, pendingSince: '' } : { enabled: true, pendingSince: '' };
     Object.assign(n, next); this.draw();
     try { await this.api({ _action: 'update', id, ...next }); } catch (e) { Object.assign(n, prev); this.draw(); alert('Failed: ' + e.message); }
   },
