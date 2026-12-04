@@ -639,6 +639,18 @@ no_cache_headers();
   @media (max-width: 1100px) { .ck-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 700px) { .ck-grid { grid-template-columns: 1fr; } .ck-f select, .ck-f input { flex: 1 1 100%; } }
 
+  /* ---- Conversions ---- */
+  body[data-route="conversions"] #page-title, body[data-route="conversions"] #crumbs { display: none; }
+  .cv-note { font-size: 12.5px; background: var(--amber-soft); color: var(--amber-ink); border-radius: 12px; padding: 10px 14px; }
+  .cv-big { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; } .cv-big b { font-size: 24px; letter-spacing: -.02em; }
+  .cv-tl { display: flex; flex-direction: column; gap: 0; }
+  .cv-tl > div { display: flex; gap: 10px; position: relative; padding: 0 0 12px 0; }
+  .cv-tl > div:not(:last-child)::before { content: ''; position: absolute; left: 4px; top: 12px; bottom: 0; width: 2px; background: var(--line); }
+  .cv-tl i { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; }
+  .cv-tl i.st-approved { background: #22c55e; } .cv-tl i.st-pending { background: #f59e0b; } .cv-tl i.st-rejected { background: #ef4444; }
+  .cv-tl span { font-size: 12.5px; } .cv-tl b { text-transform: capitalize; } .cv-tl small { display: block; font-size: 11px; color: var(--muted); }
+  @media (min-width: 1101px) { .cv .ck-grid { grid-template-columns: repeat(4, 1fr); } }
+
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
   .lb { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 6px auto 0; }
@@ -987,14 +999,7 @@ const VIEWS = {
 
   clicks: { group: 'Tracking', title: 'Clicks', live: true, render: () => CK.html(), mount: () => CK.mount() },
 
-  conversions: { group: 'Tracking', title: 'Conversions', render: () =>
-    kpis([chip('Conversions', 104), chip('Approved', 56, 'ok'), chip('Pending', 44, 'warn'), chip('Approved $', '$5,041', 'ok'), chip('Pending $', '$6,936', 'warn')]) +
-    toolbar('Search offer, txid, click id…', btn(I.filter + 'Network') + btn(I.filter + 'Status')) +
-    table(['Time', 'Offer', 'Network', 'Status', 'Payout', 'Matched click', 'Txid'], [
-      ['29 Nov 18:44', 'Triple Green Farms CBD', 'ClickStack', pill('Approved', 'approved'), '$150', '✓ 18:31 · Orange', mono('a9c1…')],
-      ['27 Nov 19:14', 'Triple Green Farms CBD', 'ClickStack', pill('Approved', 'approved'), '$150', '✓ 19:02 · Tampa', mono('77e0…')],
-      ['26 Nov 14:20', 'Reviril (Adbrt)', 'Ad BRT', pill('Pending', 'pending'), '$150', '<span class="muted">not matched</span>', mono('4f2b…')],
-    ]) },
+  conversions: { group: 'Tracking', title: 'Conversions', live: true, render: () => CV.html(), mount: () => CV.mount() },
 
   'postback-urls': { group: 'Tracking', title: 'Postback URLs', render: () =>
     `<div class="stack">${[
@@ -1923,6 +1928,16 @@ const DB = {
   money: v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }),
   num: v => Number(v || 0).toLocaleString('en-US'),
   ny(iso, opt) { return new Date(iso).toLocaleString('en-US', { timeZone: this.TZ, ...opt }); },
+  // Chart slot label: hour "12 AM" / "2 PM" or day "Dec 4"; long form for tooltips.
+  slot(k, byDay, long) {
+    if (byDay) return this.ny(k + 'T12:00:00Z', long ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+    const h = +k; return (h % 12 || 12) + (long ? ':00' : '') + (h < 12 ? ' AM' : ' PM');
+  },
+  hover(box) {
+    const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; box.appendChild(tipEl); box.style.position = 'relative';
+    box.onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = box.getBoundingClientRect(); tipEl.style.left = Math.max(0, Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth)) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
+    box.onmouseleave = () => { tipEl.style.display = 'none'; };
+  },
   time(iso) {
     const d = new Date(iso), today = this.ny(new Date().toISOString(), { dateStyle: 'medium' }) === this.ny(iso, { dateStyle: 'medium' });
     return today ? this.ny(iso, { hour: 'numeric', minute: '2-digit' }) : this.ny(iso, { month: 'short', day: 'numeric' }) + ', ' + this.ny(iso, { hour: 'numeric', minute: '2-digit' });
@@ -2004,8 +2019,8 @@ const DB = {
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
     const d = this.data, s = d.series;
-    const lab = k => d.byDay ? this.ny(k + 'T12:00:00Z', { month: 'short', day: 'numeric' }).replace(/^(\w+) /, '$1 ') : (k % 12 || 12) + (k < 12 ? 'a' : 'p');
-    const tip = (x) => d.byDay ? this.ny(x.key + 'T12:00:00Z', { weekday: 'short', month: 'short', day: 'numeric' }) : ((x.key % 12) || 12) + ':00 ' + (x.key < 12 ? 'AM' : 'PM');
+    const lab = k => this.slot(k, d.byDay);
+    const tip = x => this.slot(x.key, d.byDay, true);
     const one = (key, title, color, fmt) => {
       const max = Math.max(1, ...s.map(x => x[key])), W = 100 / s.length, total = s.reduce((a, x) => a + x[key], 0);
       const every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
@@ -2125,8 +2140,8 @@ const CK = {
     $('ck-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
     // Chart: valid clicks per hour/day, blocked in the tooltip (one measure, one axis).
     const s = d.series, max = Math.max(1, ...s.map(x => x.valid)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
-    const lab = k => d.byDay ? DB.ny(k + 'T12:00:00Z', { month: 'short', day: 'numeric' }) : (k % 12 || 12) + (k < 12 ? 'a' : 'p');
-    const tip = x => (d.byDay ? DB.ny(x.key + 'T12:00:00Z', { weekday: 'short', month: 'short', day: 'numeric' }) : ((x.key % 12) || 12) + ':00 ' + (x.key < 12 ? 'AM' : 'PM')) + `: ${DB.num(x.valid)} valid · ${DB.num(x.blocked)} blocked`;
+    const lab = k => DB.slot(k, d.byDay);
+    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.valid)} valid · ${DB.num(x.blocked)} blocked`;
     $('ck-chsub').textContent = (d.byDay ? 'Valid clicks per day' : 'Valid clicks per hour') + ' · hover for blocked';
     $('ck-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.valid / max * 100}%;background:var(--blue)"></i></div>`).join('')}</div>
       <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
@@ -2192,6 +2207,158 @@ const CK = {
     $('ck-drawer').classList.add('open');
   },
   close() { const d = $('ck-drawer'); if (d) d.classList.remove('open'); },
+};
+
+// ---------- Conversions (live: conversions-api.php, all in New York time) ----------
+const CV = {
+  range: 'today', offer: '', network: '', status: '', q: '', page: 1, data: null, rows: [], seq: 0, qTimer: null,
+  STATUS: [['', 'All statuses'], ['approved', 'Approved'], ['pending', 'Pending'], ['hold', 'Hold'], ['declined', 'Declined'], ['unknown', 'Unknown']],
+  tone: s => s === 'approved' ? 'approved' : s === 'declined' ? 'rejected' : 'pending',
+  dur(sec) {
+    if (sec == null) return '—';
+    if (sec < 60) return sec + 's';
+    if (sec < 3600) return Math.round(sec / 60) + ' min';
+    if (sec < 86400) { const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60); return h + ' h' + (m ? ' ' + m + ' min' : ''); }
+    return (sec / 86400).toFixed(1) + ' days';
+  },
+  html() {
+    return `<div class="db ck cv">
+      <div class="db-top"><div><h2>Conversions</h2><p id="cv-sub">New York time</p></div></div>
+      <div class="ck-bar">
+        <div class="db-filter" id="cv-range">${DB.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
+        <div class="ck-f">
+          <select id="cv-offer" class="ofsel"><option value="">All offers</option></select>
+          <select id="cv-net" class="ofsel"><option value="">All networks</option></select>
+          <select id="cv-status" class="ofsel">${this.STATUS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+          <input id="cv-q" class="ofsel" placeholder="Search transaction id, click id, offer, city, state…">
+        </div>
+      </div>
+      <div id="cv-note"></div>
+      <div class="db-kpis" id="cv-kpis"></div>
+      <section class="db-card"><header><b>Conversions over time</b><small id="cv-chsub"></small></header><div id="cv-chart"></div></section>
+      <div class="ck-grid" id="cv-bd"></div>
+      <section class="db-card"><header><b>All conversions</b><small id="cv-count"></small><span class="ck-pg" id="cv-pg"></span></header>
+        <div class="db-tblwrap"><table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Status</th><th class="n">Payout</th><th>Location</th><th>Device</th><th>Placement</th><th>Click → sale</th><th>Transaction</th></tr></thead><tbody id="cv-rows"></tbody></table></div>
+        <div class="ck-pgfoot" id="cv-pg2"></div>
+      </section>
+      <div class="drawer-back" id="cv-drawer" onclick="if(event.target===this) CV.close()"><div class="drawer ck-drawer" id="cv-panel"></div></div>
+    </div>`;
+  },
+  mount() {
+    $('cv-range').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.page = 1; this.load(); } };
+    $('cv-offer').onchange = e => { this.offer = e.target.value; this.page = 1; this.load(); };
+    $('cv-net').onchange = e => { this.network = e.target.value; this.page = 1; this.load(); };
+    $('cv-status').onchange = e => { this.status = e.target.value; this.page = 1; this.load(); };
+    $('cv-q').value = this.q; $('cv-status').value = this.status;
+    $('cv-q').oninput = e => { clearTimeout(this.qTimer); this.qTimer = setTimeout(() => { this.q = e.target.value.trim(); this.page = 1; this.load(); }, 300); };
+    $('cv-rows').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
+    document.querySelector('.cv').addEventListener('click', e => {
+      const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { this.page = +p.dataset.pg; this.load(true); return; }
+      const f = e.target.closest('[data-bf]'); if (!f) return;
+      const k = f.dataset.bf, v = f.dataset.v;
+      if (k === 'offer') { this.offer = v; $('cv-offer').value = v; } else if (k === 'network') { this.network = v; $('cv-net').value = v; }
+      else if (k === 'status') { this.status = v; $('cv-status').value = v; } else { this.q = v; $('cv-q').value = v; }
+      this.page = 1; this.load();
+    });
+    this.load();
+  },
+  async load(rowsOnly) {
+    document.querySelectorAll('#cv-range [data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === this.range));
+    const el = document.querySelector('.cv'); el.classList.add('loading');
+    const my = ++this.seq;
+    try {
+      const u = 'conversions-api.php?' + new URLSearchParams({ range: this.range, offer: this.offer, network: this.network, status: this.status, q: this.q, page: this.page });
+      const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (my !== this.seq || !$('cv-kpis')) return;
+      this.data = d; this.rows = d.rows || [];
+      if (!rowsOnly) this.draw();
+      this.table();
+      if (rowsOnly) document.querySelector('.cv .ck-tbl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { if ($('cv-kpis')) $('cv-kpis').innerHTML = `<div class="oe-warn">Could not load conversions: ${esc(e.message)}</div>`; }
+    const el2 = document.querySelector('.cv'); if (el2) el2.classList.remove('loading');
+  },
+  draw() {
+    const d = this.data, t = d.totals;
+    const fmtD = (iso, end) => DB.ny(new Date(new Date(iso).getTime() - (end ? 1000 : 0)).toISOString(), { weekday: 'short', month: 'short', day: 'numeric' });
+    const a = fmtD(d.from), b = fmtD(d.to, true);
+    $('cv-sub').textContent = (a === b ? a : a + ' – ' + b) + ' · New York time';
+    const cf = new Date(d.countFrom);
+    $('cv-note').innerHTML = cf > new Date(d.from) ? `<div class="cv-note">Conversions count from <b>${esc(DB.ny(d.countFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY</b>${cf > new Date(d.now) ? ' (not started yet)' : ''}. Postbacks before that are still received and stored, but not shown here.</div>` : '';
+    if ($('cv-offer').options.length <= 1) { $('cv-offer').innerHTML = '<option value="">All offers</option>' + (d.offers || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''); $('cv-offer').value = this.offer; }
+    if ($('cv-net').options.length <= 1) { $('cv-net').innerHTML = '<option value="">All networks</option>' + (d.networks || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); $('cv-net').value = this.network; }
+    const tiles = [
+      ['Conversions', DB.num(t.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
+      ['Approved', DB.money(t.approvedUsd), t.approved + ' conversion' + (t.approved === 1 ? '' : 's')],
+      ['Pending', DB.money(t.pendingUsd), 'waiting for approval'],
+      ['Approval rate', t.approvalRate == null ? '—' : t.approvalRate + '%', 'approved ÷ (approved + declined)'],
+      ['Avg payout', DB.money(t.avgPayout), t.declined ? DB.money(t.declinedUsd) + ' declined' : 'per conversion'],
+      ['Matched to a click', t.conv ? Math.round(t.matched / t.conv * 100) + '%' : '—', 'avg click → sale ' + this.dur(t.avgTtc)],
+    ];
+    $('cv-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
+    // Chart: conversions per hour/day; payout in the tooltip (one measure, one axis).
+    const s = d.series, max = Math.max(1, ...s.map(x => x.conv)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
+    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.conv)} conversions (${DB.num(x.approved)} approved) · ${DB.money(x.approvedUsd)} approved · ${DB.money(x.pendingUsd)} pending`;
+    $('cv-chsub').textContent = (d.byDay ? 'Per day' : 'Per hour') + ' · hover for payout';
+    $('cv-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.conv / max * 100}%;background:var(--teal)"></i></div>`).join('')}</div>
+      <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? DB.slot(x.key, d.byDay) : ''}</span>`).join('')}</div></div>`;
+    DB.hover($('cv-chart'));
+    const B = d.breakdowns || {};
+    const card = (title, list, opt = {}) => {
+      const tot = list.reduce((a, r) => a + r[1], 0), big = list.length ? Math.max(...list.map(r => opt.usd ? r[2] : r[1])) || 1 : 1;
+      return `<section class="db-card ck-bd"><header><b>${title}</b>${opt.sub ? `<small>${opt.sub}</small>` : ''}</header>${list.length ? list.map(r => {
+        const name = opt.label ? opt.label(r) : r[0];
+        return `<div class="ck-br"${opt.filter ? ` data-bf="${opt.filter}" data-v="${esc(r[0])}" title="Filter by ${esc(name)}"` : ''}><div class="ck-bt"><span>${esc(name)}</span><b>${opt.usd ? DB.money(r[2]) + `<em>${DB.num(r[1])} conv</em>` : DB.num(r[1]) + `<em>${Math.round(r[1] / tot * 100)}%</em>`}</b></div><i><u style="width:${(opt.usd ? r[2] : r[1]) / big * 100}%${opt.color ? ';background:' + opt.color(r[0]) : ''}"></u></i></div>`;
+      }).join('') : `<div class="db-empty">${opt.empty || 'No conversions yet.'}</div>`}</section>`;
+    };
+    const stColor = k => k === 'approved' ? '#22c55e' : k === 'declined' ? '#ef4444' : '#f59e0b';
+    $('cv-bd').innerHTML = card('Status', B.status || [], { label: r => r[0][0].toUpperCase() + r[0].slice(1), filter: 'status', color: stColor })
+      + card('Offers', B.offer || [], { label: r => r[3] || r[0], filter: 'offer', usd: true, sub: 'Approved + pending $' })
+      + card('Networks', B.network || [], { filter: 'network', usd: true, sub: 'Approved + pending $' })
+      + card('Top states', B.state || [], { filter: 'q' })
+      + card('Device', B.device || [], { sub: 'Of the matched click', empty: 'Device is known for clicks recorded from Dec 4.' })
+      + card('Placement', B.placement || [], { filter: 'q', empty: 'No placement on these conversions.' })
+      + card('Click → sale', B.ttc || [], { sub: 'Time from click to conversion', empty: 'No conversion matched to a click.' })
+      + card('Goal', B.goal || [], { sub: 'From the postback\'s goal', empty: 'Postbacks send no goal.' });
+  },
+  table() {
+    const d = this.data;
+    $('cv-count').textContent = DB.num(d.matchedRows) + ' conversion' + (d.matchedRows === 1 ? '' : 's') + (this.q ? ' matching "' + this.q + '"' : '');
+    const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Prev</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Next ›</button>`;
+    $('cv-pg').innerHTML = d.pages > 1 ? pg : ''; $('cv-pg2').innerHTML = d.pages > 1 ? pg : '';
+    $('cv-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
+      <td>${esc(DB.time(c.ts))}</td>
+      <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')}</small></div></div></td>
+      <td><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span>${c.history.length > 1 ? `<small class="ck-sm">${c.history.length} updates</small>` : ''}</td>
+      <td class="n"><b>${DB.money(c.payout)}</b>${c.currency && c.currency !== 'USD' ? ` <span class="muted">${esc(c.currency)}</span>` : ''}</td>
+      <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}</td>
+      <td>${c.click && c.click.ua ? `<span class="ck-dev">${CK.DEV[c.click.device] || CK.DEV.Unknown}<span>${esc(c.click.model || c.click.device)}<small>${esc(c.click.os)}${c.click.app ? ' · ' + esc(c.click.app) : ''}</small></span></span>` : '<span class="muted">—</span>'}</td>
+      <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
+      <td>${c.matched ? esc(this.dur(c.ttc)) : '<span class="status st-pending" title="No click with this click id">Not matched</span>'}</td>
+      <td><span class="mono ck-sm" title="${esc(c.txid)}">${esc((c.txid || '—').slice(0, 14))}${(c.txid || '').length > 14 ? '…' : ''}</span></td>
+    </tr>`).join('') || `<tr><td colspan="9"><div class="db-empty">No conversions${this.q || this.offer || this.network || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
+  },
+  open(i) {
+    const c = this.rows[i]; if (!c) return;
+    const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : v}</span></div>`;
+    const cp = (v) => v ? `<span class="mono ck-wrap">${esc(v)}</span> <button class="mini" data-copy="${esc(v)}">${I.copy}</button>` : null;
+    const yn = v => v === null || v === undefined ? null : v ? '<b style="color:#b45309">Yes</b>' : 'No';
+    const k = c.click, ny = iso => esc(DB.ny(iso, { dateStyle: 'medium', timeStyle: 'medium' }));
+    const sent = Object.entries(c.params || {});
+    $('cv-panel').innerHTML = `
+      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><button class="icon-btn" onclick="CV.close()">✕</button></div>
+      <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}</div>
+      <div class="dsec"><h4>Status history</h4><div class="cv-tl">${c.history.map(h => `<div><i class="st-${this.tone(h.status)}"></i><span><b>${esc(h.status)}</b>${h.payout != null && h.payout !== '' ? ' · ' + esc(DB.money(+h.payout || 0)) : ''}<small>${ny(h.ts)} NY${h.raw && h.raw.toLowerCase() !== h.status ? ' · sent "' + esc(h.raw) + '"' : ''}</small></span></div>`).join('')}</div></div>
+      <div class="dsec"><h4>Conversion</h4>${kv('First postback', ny(c.ts) + ' NY')}${kv('Transaction ID', cp(c.txid))}${kv('Click ID', cp(c.clickid))}${kv('Goal', esc(c.goal))}${kv('Placement', esc(c.placement))}${kv('Campaign', esc(c.campaign))}${kv('Click → sale', c.matched ? esc(this.dur(c.ttc)) : null)}</div>
+      <div class="dsec"><h4>Sent by the network</h4>${sent.map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(typeof b === 'object' ? JSON.stringify(b) : b)}</span>`)).join('') || '<div class="muted">Nothing</div>'}</div>
+      ${k ? `<div class="dsec"><h4>The click</h4>${kv('Clicked', ny(k.ts) + ' NY')}${kv('Location', esc([c.city, c.region, c.zip].filter(Boolean).join(', ')))}${kv('IP', cp(k.ip))}${kv('ISP', esc(k.isp))}${kv('Proxy / VPN', yn(k.proxy))}${kv('Data center', yn(k.hosting))}${kv('Saw pre-lander', k.prelander ? 'Yes' : 'No')}${kv('Domain', esc(k.host))}${kv('Came from', k.ref ? `<span class="ck-wrap">${esc(k.ref)}</span>` : null)}</div>
+        <div class="dsec"><h4>Device</h4>${k.ua ? kv('Type', esc(k.device)) + kv('Model', esc(k.model)) + kv('OS', esc(k.os)) + kv('Browser', esc(k.browser)) + kv('Opened in app', esc(k.app || 'No (regular browser)')) + kv('Language', esc(k.lang)) : '<div class="muted" style="font-size:12px">Not recorded for this click (device details are saved for clicks from Dec 4).</div>'}</div>
+        ${k.params && Object.keys(k.params).length ? `<div class="dsec"><h4>Link parameters</h4>${Object.entries(k.params).map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(b)}</span>`)).join('')}</div>` : ''}`
+        : `<div class="dsec"><h4>The click</h4><div class="oe-warn">No click with click id <span class="mono">${esc(c.clickid || '(none)')}</span>. The postback's click id macro may be wrong, or the click came before tracking.</div></div>`}`;
+    $('cv-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
+    $('cv-drawer').classList.add('open');
+  },
+  close() { const d = $('cv-drawer'); if (d) d.classList.remove('open'); },
 };
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
