@@ -4,13 +4,14 @@
  *
  * The list is built from every identity name used on a network or an offer, plus the
  * extra details saved here (data/identities.json, gitignored live data):
- *   name, emails[], telegram, phone (US format), phoneProvider, status (active|resting|banned), mediaBuyerId,
+ *   name, emails[], telegram, phone (US format), phoneProvider, status (active|paused), mediaBuyerId,
  *   domains[], fbPages[], notes, avatar (data:image URI, uploaded or fetched from Telegram).
  *
  * GET                       → [ { name, emails, telegram, ..., hasRecord } ]
  * POST _action save         { originalName?, name, ...fields }  renaming also renames the
  *                           identity on every network and offer that uses the old name
- * POST _action pause        { name }  every network of this identity → Paused; status → resting
+ * POST _action pause        { name }  every network of this identity → Paused; status → paused
+ * POST _action status       { name, status }  quick status change, networks untouched
  * POST _action delete       { name }  removes the saved details only (networks/offers untouched)
  * POST _action tgfetch      { telegram }  reads the public t.me page: display name, bio, profile photo
  */
@@ -22,7 +23,7 @@ no_cache_headers();
 header('Content-Type: application/json');
 
 const ID_FILE = 'identities.json';
-const ID_STATUSES = ['active', 'resting', 'banned'];
+const ID_STATUSES = ['active', 'paused'];
 
 function norm($s) { return strtolower(trim((string) $s)); }
 function net_file() { return file_exists(DATA_DIR . '/networks-live.json') ? 'networks-live.json' : 'networks.json'; }
@@ -71,7 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'telegram'     => $rec['telegram'] ?? '',
             'phone'        => $rec['phone'] ?? '',
             'phoneProvider'=> $rec['phoneProvider'] ?? '',
-            'status'       => $rec['status'] ?? 'active',
+            // "resting" / "banned" from earlier versions count as paused.
+            'status'       => (($rec['status'] ?? 'active') === 'active') ? 'active' : 'paused',
             'mediaBuyerId' => $rec['mediaBuyerId'] ?? '',
             'domains'      => $rec['domains'] ?? [],
             'fbPages'      => $rec['fbPages'] ?? [],
@@ -133,6 +135,20 @@ if ($action === 'save') {
     exit;
 }
 
+// Quick status change from the card: only the identity's own status, networks untouched.
+if ($action === 'status') {
+    $name = trim((string) ($body['name'] ?? ''));
+    $status = $body['status'] ?? '';
+    if ($name === '' || !in_array($status, ID_STATUSES, true)) fail(400, 'name and a valid status required');
+    $found = false;
+    foreach ($recs as &$r) if (norm($r['name'] ?? '') === norm($name)) { $r['status'] = $status; $r['updatedAt'] = gmdate('c'); $found = true; }
+    unset($r);
+    if (!$found) $recs[] = ['name' => $name, 'emails' => [], 'telegram' => '', 'phone' => '', 'status' => $status, 'mediaBuyerId' => '', 'domains' => [], 'fbPages' => [], 'notes' => '', 'updatedAt' => gmdate('c')];
+    db_write(ID_FILE, array_values($recs));
+    echo json_encode(['ok' => true, 'status' => $status]);
+    exit;
+}
+
 if ($action === 'pause') {
     $name = trim((string) ($body['name'] ?? ''));
     if ($name === '') fail(400, 'name required');
@@ -146,9 +162,9 @@ if ($action === 'pause') {
     db_write('networks-live.json', $nets);
     unstar_offers_of_held_networks();
     $found = false;
-    foreach ($recs as &$r) if (norm($r['name'] ?? '') === norm($name)) { $r['status'] = 'resting'; $r['updatedAt'] = gmdate('c'); $found = true; }
+    foreach ($recs as &$r) if (norm($r['name'] ?? '') === norm($name)) { $r['status'] = 'paused'; $r['updatedAt'] = gmdate('c'); $found = true; }
     unset($r);
-    if (!$found) $recs[] = ['name' => $name, 'emails' => [], 'telegram' => '', 'phone' => '', 'status' => 'resting', 'mediaBuyerId' => '', 'domains' => [], 'fbPages' => [], 'notes' => '', 'updatedAt' => gmdate('c')];
+    if (!$found) $recs[] = ['name' => $name, 'emails' => [], 'telegram' => '', 'phone' => '', 'status' => 'paused', 'mediaBuyerId' => '', 'domains' => [], 'fbPages' => [], 'notes' => '', 'updatedAt' => gmdate('c')];
     db_write(ID_FILE, array_values($recs));
     echo json_encode(['ok' => true, 'pausedNetworks' => $count]);
     exit;

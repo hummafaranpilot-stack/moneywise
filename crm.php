@@ -275,8 +275,10 @@ no_cache_headers();
   .idst { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
   .idst i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
   .idst.active { background: #dcfce7; color: #15803d; } .idst.active i { background: #16a34a; }
-  .idst.resting { background: #fef3c7; color: #b45309; } .idst.resting i { background: #f59e0b; }
-  .idst.banned { background: #fee2e2; color: #b91c1c; } .idst.banned i { background: #dc2626; }
+  .idst.paused { background: #f1f5f9; color: #64748b; }
+  select.idst { border: none; appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 20px; font-family: inherit; z-index: 2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; background-size: 10px; }
+  select.idst.active { background-color: #dcfce7; } select.idst.paused { background-color: #f1f5f9; }
   .idring { display: inline-block; padding: 5px; border-radius: 50%; background: #e7efff; margin-bottom: 10px; position: relative; }
   .idring .idav.ini { font-size: 21px !important; }
   .idn { font-size: 15px; font-weight: 700; color: var(--text); }
@@ -378,7 +380,7 @@ no_cache_headers();
         <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload picture<input type="file" accept="image/*" hidden onchange="ID.pickFile(this)"></label>
         <button class="tool-btn" type="button" onclick="ID.setAvatar('')">Remove</button></div>
       <label>Name *<input id="idm-name" placeholder="e.g. Ryan Foster" oninput="if(!ID.avatarUri) ID.setAvatar('')"></label>
-      <label>Status<select id="idm-status"><option value="active">Active</option><option value="resting">Resting</option><option value="banned">Banned</option></select></label>
+      <label>Status<select id="idm-status"><option value="active">Active</option><option value="paused">Paused</option></select></label>
       <label class="full">Emails <span class="opt">comma separated</span><input id="idm-emails"></label>
       <label class="full">Telegram <span class="opt">username or t.me link</span>
         <input id="idm-tg" placeholder="@username or https://t.me/username" onchange="ID.fetchTg()" onblur="ID.fetchTg()">
@@ -734,7 +736,7 @@ const ID = {
     return `<div id="id-kpis" class="kpis"></div>
       <div class="tools nw-tools">
         <label class="search">${I.search}<input id="id-q" placeholder="Search name, email, network…" value="${esc(this.q)}"></label>
-        <div class="seg" id="id-status">${[['active', 'Active'], ['resting', 'Resting'], ['', 'All']].map(([v, l]) => `<button data-v="${v}" class="${v === this.status ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="seg" id="id-status">${[['active', 'Active'], ['paused', 'Paused'], ['', 'All']].map(([v, l]) => `<button data-v="${v}" class="${v === this.status ? 'on' : ''}">${l}</button>`).join('')}</div>
         <span class="grow"></span>
         <button class="pbtn" id="id-add">${I.plus}Add Identity</button>
       </div>
@@ -745,7 +747,8 @@ const ID = {
     $('id-q').oninput = e => { this.q = e.target.value; this.draw(); };
     $('id-status').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.status = b.dataset.v; $('id-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
     $('id-add').onclick = () => this.edit(null);
-    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
+    $('id-cards').onchange = e => { const t = e.target; if (t.dataset && t.dataset.status) this.setStatus(t.dataset.status, t.value); };
+    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button, select')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
     this.load();
   },
 
@@ -755,7 +758,7 @@ const ID = {
     const rows = this.list.filter(p => (!this.status || (p.status || 'active') === this.status)
       && (!q || [p.name, ...this.emailsOf(p), ...this.netsOf(p.name).map(n => n.name), p.telegram, p.mediaBuyerId].some(v => this.lc(v).includes(q))));
     $('id-kpis').innerHTML = chip('Identities', this.list.length) + chip('Active', this.list.filter(p => (p.status || 'active') === 'active').length, 'ok')
-      + chip('Resting', this.list.filter(p => p.status === 'resting').length, 'warn') + chip('Banned', this.list.filter(p => p.status === 'banned').length, 'bad');
+      + chip('Paused', this.list.filter(p => p.status === 'paused').length, 'warn');
 
     $('id-cards').innerHTML = rows.map(p => {
       const nets = this.netsOf(p.name), cnt = { active: 0, pending: 0, paused: 0 };
@@ -771,7 +774,7 @@ const ID = {
       const icBars = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>';
       return `<div class="idcard2" data-open="${esc(p.name)}">
         <span class="blob tl"></span><span class="blob br"></span>
-        <span class="idst ${st}"><i></i>${st[0].toUpperCase() + st.slice(1)}</span>
+        <select class="idst ${st}" data-status="${esc(p.name)}" title="Change status"><option value="active"${st === 'active' ? ' selected' : ''}>● Active</option><option value="paused"${st === 'paused' ? ' selected' : ''}>● Paused</option></select>
         <div class="idring">${this.avatar(p, 60)}</div>
         <div class="idn">${esc(p.name)}</div>
         <div class="ide">${esc(em || 'no email yet')}</div>
@@ -826,6 +829,12 @@ const ID = {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     return j;
+  },
+  async setStatus(name, status) {
+    const p = this.find(name); if (!p) return;
+    const prev = p.status; p.status = status; this.draw();
+    try { await this.post({ _action: 'status', name, status }); }
+    catch (e) { p.status = prev; this.draw(); alert('Failed: ' + e.message); }
   },
   async pause(name) {
     const n = this.netsOf(name).filter(x => x.enabled !== false).length;
