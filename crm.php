@@ -423,15 +423,16 @@ no_cache_headers();
   .ofc2 { background: var(--card); border: 1px solid #eef2f7; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,.06); display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
   .ofc2:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(15,23,42,.1); }
   .ofc2.off { opacity: .55; }
-  .ofc2-hero { position: relative; height: 250px; padding: 50px 0 14px; display: grid; place-items: center; overflow: hidden;
+  .ofc2-hero { position: relative; height: 230px; padding: 22px 0 14px; display: grid; place-items: center; overflow: hidden;
     background: radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, var(--c) 14%, #fff) 0%, color-mix(in srgb, var(--c) 28%, #eef2f7) 70%, color-mix(in srgb, var(--c) 40%, #e2e8f0) 100%); }
   .ofc2-hero::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 18px; height: 22px; border-radius: 50%; background: rgba(15,23,42,.14); filter: blur(10px); }
   .ofc2-hero img { position: relative; z-index: 1; max-height: 180px; max-width: 78%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(15,23,42,.22)); }
   .ofc2-ph { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 24px; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 34px; font-weight: 800; box-shadow: 0 12px 24px rgba(15,23,42,.18); }
-  .ofc2-rib { position: absolute; z-index: 2; top: 12px; left: 12px; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; box-shadow: 0 4px 10px rgba(15,23,42,.15); }
-  .ofc2-stage { position: absolute; z-index: 2; top: 10px; right: 10px; }
-  .ofc2-stage .stagesel { height: 28px; font-size: 11.5px; padding: 0 10px; max-width: 190px; box-shadow: 0 4px 10px rgba(15,23,42,.08); }
-  .ofc2-np { position: absolute; z-index: 2; top: 46px; left: 12px; font-size: 10px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 2px 9px; }
+  .ofc2-rib { min-width: 0; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 11px; border-radius: 999px; }
+  .ofc2-top { display: flex; align-items: center; gap: 6px; }
+  .ofc2-top .grow { flex: 1; }
+  .ofc2-top .stagesel { margin-left: 0; height: 26px; font-size: 11.5px; padding: 0 6px; width: auto; max-width: 130px; }
+  .ofc2-np { flex: none; font-size: 10px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 2px 9px; }
   .ofc2-pl { position: absolute; z-index: 2; bottom: 10px; left: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #334155; background: rgba(255,255,255,.85); border-radius: 999px; padding: 3px 10px; }
   .ofc2-pl i { width: 7px; height: 7px; border-radius: 50%; }
   .ofc2-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -1292,7 +1293,7 @@ const OF = {
   stageVal(o) { const k = this.kind(o); return k === 'fav' ? 'fav' : k === 'ready' ? 'ready:' + (o.readyWeek || this.monday(1)) : ''; },
   stageOpts(val) {
     const w1 = this.monday(1), w2 = this.monday(2);
-    const opts = [['fav', '★ Favourite · this week'], ['ready:' + w1, 'Ready · ' + this.fmtWeek(w1)], ['ready:' + w2, 'Ready · ' + this.fmtWeek(w2)]];
+    const opts = [['fav', 'This week'], ['ready:' + w1, 'Ready · ' + this.fmtWeek(w1)], ['ready:' + w2, 'Ready · ' + this.fmtWeek(w2)]];
     if (val && val.startsWith('ready:') && !opts.some(x => x[0] === val)) opts.push([val, 'Ready · ' + this.fmtWeek(val.slice(6))]);
     opts.push(['', 'Active']);
     return opts;
@@ -1315,13 +1316,11 @@ const OF = {
     const icPen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
     return `<div class="ofc2${off ? ' off' : ''}" style="--c:${esc(color)}">
       <div class="ofc2-hero">
-        <span class="ofc2-rib">${esc(o.network || 'No network')}${o.account ? ' · ' + esc(o.account) : ''}</span>
-        <div class="ofc2-stage">${this.stageSelect(o)}</div>
-        ${ns === 'pending' ? '<span class="ofc2-np">Network pending</span>' : ''}
         ${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="ofc2-ph">${esc(ini || '—')}</span>`}
         ${pre ? `<span class="ofc2-pl"><i style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></i>Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}</span>` : ''}
       </div>
       <div class="ofc2-body">
+        <div class="ofc2-top"><span class="ofc2-rib">${esc(o.network || 'No network')}${o.account ? ' · ' + esc(o.account) : ''}</span>${ns === 'pending' ? '<span class="ofc2-np">pending</span>' : ''}<span class="grow"></span>${this.stageSelect(o)}</div>
         <div class="ofc2-head"><b>${esc(o.name)}</b><span class="ofc2-po">${esc(o.payout || '—')}</span></div>
         <div class="ofc2-ctl">
           <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
