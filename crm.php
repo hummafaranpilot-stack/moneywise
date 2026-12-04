@@ -190,6 +190,15 @@ no_cache_headers();
   .seg.big button { padding: 4px 10px; font-size: 12px; }
 
   #nw-state button { padding: 0 12px; height: 32px; font-size: 12px; }
+  /* Networks toolbar: roomier, softer text */
+  .nw-tools { gap: 14px; margin-bottom: 16px; }
+  .nw-tools .search { color: #b6c0cd; border-color: #edf1f5; }
+  .nw-tools .search input { font-size: 12px; color: var(--muted); }
+  .nw-tools .search input::placeholder { color: #b6c0cd; }
+  .nw-tools #nw-state { gap: 8px; }
+  .nw-tools #nw-state button { padding: 0 16px; font-weight: 500; color: #94a3b8; border-color: #edf1f5; }
+  .nw-tools #nw-state button.on { color: #fff; border-color: var(--blue); }
+  .nw-tools .fsel { padding: 0 12px; font-weight: 400; color: var(--muted); border-color: #edf1f5; min-width: 150px; }
   .fsel { height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; background: var(--card); color: var(--text); font: 500 12px Inter, sans-serif; }
   .nw-table td { vertical-align: middle; }
   .nw-table tr.dim td:not(.keep) { opacity: .5; }
@@ -457,7 +466,7 @@ const NW = {
 
   html() {
     return `<div id="nw-kpis" class="kpis"></div>
-      <div class="tools">
+      <div class="tools nw-tools">
         <label class="search">${I.search}<input id="nw-q" placeholder="Search name, identity, email, FB page, notes…" value="${esc(this.q)}"></label>
         <div class="seg" id="nw-state">${[['active', 'Active'], ['pending', 'Pending'], ['', 'All']].map(([v, l]) => `<button data-v="${v}" class="${v === this.state ? 'on' : ''}">${l}</button>`).join('')}</div>
         <select id="nw-ident" class="fsel"><option value="">All identities</option></select>
