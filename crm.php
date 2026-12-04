@@ -375,14 +375,15 @@ no_cache_headers();
   .ofsec.fav .ofsec-h b { color: #b45309; } .ofsec.fav .ofsec-h em { background: #fef3c7; color: #b45309; }
   .ofsec.active .ofsec-h b { color: #15803d; } .ofsec.active .ofsec-h em { background: #dcfce7; color: #15803d; }
   .ofsec.ready .ofsec-h b { color: #1d4ed8; } .ofsec.ready .ofsec-h em { background: var(--blue-soft); color: #1d4ed8; }
-  .ofgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .ofgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+  @media (max-width: 520px) { .ofgrid { grid-template-columns: 1fr; } }
   .ofnone { padding: 6px 2px; font-size: 12px; }
   .ofc { position: relative; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
   .ofc.off { opacity: .55; }
   .ofc-top { display: flex; align-items: center; gap: 6px; margin: 0 -12px; padding: 0 12px 0 0; }
-  .ofc-rib { background: var(--c); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px 4px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .ofc-rib { background: var(--c); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px 4px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; flex: 0 1 auto; }
   .ofc-np { font-size: 9.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 7px; }
-  .stagesel { margin-left: auto; height: 24px; border-radius: 999px; border: 1px solid; padding: 0 6px; font: 600 11px Inter, sans-serif; cursor: pointer; max-width: 140px; }
+  .stagesel { margin-left: auto; height: 24px; border-radius: 999px; border: 1px solid; padding: 0 6px; font: 600 11px Inter, sans-serif; cursor: pointer; flex: none; max-width: 175px; }
   .stagesel.fav { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
   .stagesel.ready { background: var(--blue-soft); color: #1d4ed8; border-color: #bfdbfe; }
   .stagesel.other { background: var(--bg); color: var(--muted); border-color: var(--line); }
