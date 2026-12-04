@@ -344,9 +344,11 @@ no_cache_headers();
       <label>Status<select id="idm-status"><option value="active">Active</option><option value="resting">Resting</option><option value="banned">Banned</option></select></label>
       <label class="full">Emails <span class="opt">comma separated</span><input id="idm-emails"></label>
       <label class="full">Telegram <span class="opt">username or t.me link</span>
-        <span class="tgrow"><input id="idm-tg" placeholder="@username"><button type="button" class="pbtn" onclick="ID.fetchTg()">Fetch from Telegram</button></span>
+        <input id="idm-tg" placeholder="@username or https://t.me/username" onchange="ID.fetchTg()" onblur="ID.fetchTg()">
         <span class="opt" id="idm-tgmsg"></span></label>
-      <label>Phone<input id="idm-phone"></label>
+      <label>Phone <span class="opt">US</span><input id="idm-phone" placeholder="+1 (555) 123-4567" inputmode="tel" oninput="this.value=ID.usPhone(this.value)"></label>
+      <label>Phone provider<input id="idm-provider" list="idm-providers" placeholder="e.g. Google Voice">
+        <datalist id="idm-providers"><option>Google Voice</option><option>TextNow</option><option>T-Mobile</option><option>Verizon</option><option>AT&amp;T</option><option>Mint Mobile</option><option>Twilio</option><option>Hushed</option><option>Burner</option><option>TextFree</option></datalist></label>
       <label>Media buyer ID<input id="idm-mb" placeholder="e.g. RF_SA_US_934831"></label>
       <label>Domains <span class="opt">comma separated</span><input id="idm-domains"></label>
       <label>FB pages <span class="opt">comma separated</span><input id="idm-fb"></label>
@@ -753,7 +755,7 @@ const ID = {
       <div class="dsec"><h4>Profile</h4>
         ${this.emailsOf(p).map(e => `<div class="drow"><span class="muted">Email</span><span>${esc(e)} <button class="mini" data-copy="${esc(e)}">${I.copy}</button></span></div>`).join('') || '<div class="drow"><span class="muted">Email</span><span class="muted">—</span></div>'}
         <div class="drow"><span class="muted">Telegram</span><span>${tg ? `<a href="https://t.me/${esc(tg)}" target="_blank">@${esc(tg)}</a> <button class="mini" data-copy="@${esc(tg)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
-        <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
+        <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + (p.phoneProvider ? ` <span class="tag">${esc(p.phoneProvider)}</span>` : '') + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
         <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
       </div>
       <div class="dsec"><h4>Performance</h4><div class="pgrid">${per('week')}${per('month')}${per('all')}</div></div>
@@ -790,6 +792,8 @@ const ID = {
     $('idm-emails').value = p ? this.emailsOf(p).join(', ') : '';
     $('idm-tg').value = p ? p.telegram || '' : '';
     $('idm-phone').value = p ? p.phone || '' : '';
+    $('idm-provider').value = p ? p.phoneProvider || '' : '';
+    this.lastTg = p ? (p.telegram || '') : '';
     $('idm-status').value = p ? p.status || 'active' : 'active';
     $('idm-mb').value = p ? p.mediaBuyerId || '' : '';
     $('idm-domains').value = p ? (p.domains || []).join(', ') : '';
@@ -813,16 +817,32 @@ const ID = {
     }; img.src = rd.result; };
     rd.readAsDataURL(f); input.value = '';
   },
+  // US phone as +1 (XXX) XXX-XXXX while typing.
+  usPhone(v) {
+    let t = String(v).trim();
+    if (t.startsWith('+1')) t = t.slice(2); // our own prefix, not part of the number
+    let d = t.replace(/\D/g, '');
+    if (d.length > 10 && d[0] === '1') d = d.slice(1);
+    d = d.slice(0, 10);
+    if (!d) return '';
+    let out = '+1 (' + d.slice(0, 3);
+    if (d.length >= 3) out += ')';
+    if (d.length > 3) out += ' ' + d.slice(3, 6);
+    if (d.length > 6) out += '-' + d.slice(6);
+    return out;
+  },
+  // Telegram username or link entered: pull the public profile photo automatically.
   async fetchTg() {
     const v = $('idm-tg').value.trim();
-    if (!v) { $('idm-tgmsg').textContent = 'Enter a Telegram username or t.me link first.'; return; }
-    $('idm-tgmsg').textContent = 'Fetching from Telegram…';
+    if (!v || v === this.lastTg) return;
+    this.lastTg = v;
+    $('idm-tgmsg').textContent = 'Getting the picture from Telegram…';
     try {
       const r = await this.post({ _action: 'tgfetch', telegram: v });
       $('idm-tg').value = '@' + r.username;
+      this.lastTg = $('idm-tg').value;
       if (r.avatar) this.setAvatar(r.avatar);
-      if (r.bio && !$('idm-notes').value.trim()) $('idm-notes').value = 'Telegram bio: ' + r.bio;
-      $('idm-tgmsg').textContent = r.found ? ('Found: ' + (r.name || '@' + r.username) + (r.avatar ? ' · photo added' : ' · no public photo') + (r.bio ? ' · bio added to notes' : '')) : 'No public profile found for @' + r.username + '.';
+      $('idm-tgmsg').textContent = r.avatar ? '✓ Picture added from Telegram' : (r.found ? '@' + r.username + ' has no public picture' : 'No public Telegram profile for @' + r.username);
     } catch (e) { $('idm-tgmsg').textContent = 'Could not fetch: ' + e.message; }
   },
   async save() {
@@ -833,7 +853,7 @@ const ID = {
     }
     try {
       await this.post({ _action: 'save', originalName: this.editing || '', name, emails: $('idm-emails').value, telegram: $('idm-tg').value.trim(),
-        phone: $('idm-phone').value.trim(), status: $('idm-status').value, mediaBuyerId: $('idm-mb').value.trim(),
+        phone: $('idm-phone').value.trim(), phoneProvider: $('idm-provider').value.trim(), status: $('idm-status').value, mediaBuyerId: $('idm-mb').value.trim(),
         domains: $('idm-domains').value, fbPages: $('idm-fb').value, notes: $('idm-notes').value, avatar: this.avatarUri || '' });
       $('id-modal').classList.remove('open');
       if (this.open_ && this.editing && this.lc(this.open_) === this.lc(this.editing)) this.open_ = name;

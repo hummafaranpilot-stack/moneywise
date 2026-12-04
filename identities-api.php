@@ -4,7 +4,7 @@
  *
  * The list is built from every identity name used on a network or an offer, plus the
  * extra details saved here (data/identities.json, gitignored live data):
- *   name, emails[], telegram, phone, status (active|resting|banned), mediaBuyerId,
+ *   name, emails[], telegram, phone (US format), phoneProvider, status (active|resting|banned), mediaBuyerId,
  *   domains[], fbPages[], notes, avatar (data:image URI, uploaded or fetched from Telegram).
  *
  * GET                       → [ { name, emails, telegram, ..., hasRecord } ]
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'emails'       => $rec['emails'] ?? [],
             'telegram'     => $rec['telegram'] ?? '',
             'phone'        => $rec['phone'] ?? '',
+            'phoneProvider'=> $rec['phoneProvider'] ?? '',
             'status'       => $rec['status'] ?? 'active',
             'mediaBuyerId' => $rec['mediaBuyerId'] ?? '',
             'domains'      => $rec['domains'] ?? [],
@@ -114,6 +115,7 @@ if ($action === 'save') {
         'emails'       => str_list($body['emails'] ?? []),
         'telegram'     => trim((string) ($body['telegram'] ?? '')),
         'phone'        => trim((string) ($body['phone'] ?? '')),
+        'phoneProvider'=> trim((string) ($body['phoneProvider'] ?? '')),
         'status'       => $status,
         'mediaBuyerId' => trim((string) ($body['mediaBuyerId'] ?? '')),
         'domains'      => str_list($body['domains'] ?? []),
