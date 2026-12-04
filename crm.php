@@ -584,6 +584,8 @@ no_cache_headers();
 <aside class="side">
   <div class="brand"><div class="brand-logo">M</div><div class="brand-name">MoneyWise</div></div>
   <div class="side-scroll">
+    <a class="nav-item" href="#dashboard" data-route="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+
     <div class="side-head">CAMPAIGNS</div>
     <a class="nav-item" href="#networks" data-route="networks"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.2" y2="16.8"/><line x1="12" y1="7.5" x2="17.8" y2="16.8"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>Networks</a>
     <a class="nav-item" href="#identities" data-route="identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
@@ -624,8 +626,8 @@ no_cache_headers();
   </div>
 
   <div class="content">
-    <div class="page-title" id="page-title">Offers</div>
-    <div class="crumbs" id="crumbs">MoneyWise / Campaigns / Offers</div>
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="crumbs" id="crumbs">MoneyWise / Overview / Dashboard</div>
     <div id="view"></div>
   </div>
 </div>
@@ -795,6 +797,8 @@ const copyBtn = () => `<button class="mini">${I.copy}</button>`;
 const NETS = [['Mobidea', 'Ryan Foster', '#7c3aed'], ['MobPlus', 'Ryan Foster', '#0891b2'], ['Ad BRT', 'Ryan Foster', '#4f46e5'], ['ClickStack', 'Rajpurohit', '#b45309'], ['VIP Response', 'Rajpurohit', '#15803d'], ['Coastal Vista', 'Ryan Foster', '#65a30d']];
 
 const VIEWS = {
+  dashboard: { group: 'Overview', title: 'Dashboard', live: true, render: () => '' },
+
   offers: { group: 'Campaigns', title: 'Offers', live: true, render: () => OF.html(), mount: () => OF.mount() },
 
   networks: { group: 'Campaigns', title: 'Networks', live: true, render: () => NW.html(), mount: () => NW.mount() },
@@ -1910,7 +1914,7 @@ const LB = {
 };
 
 function show(route) {
-  const key = VIEWS[route] ? route : 'offers';
+  const key = VIEWS[route] ? route : 'dashboard';
   const v = VIEWS[key];
   $('page-title').innerHTML = esc(v.title) + (v.live ? '' : ' <span class="proj">Projection</span>');
   $('crumbs').textContent = 'MoneyWise / ' + v.group + ' / ' + v.title;
