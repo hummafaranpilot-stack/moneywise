@@ -455,6 +455,61 @@ no_cache_headers();
   .ofc2-lnk span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ofc2-lnk .mini { background: #fff; height: 26px; }
   body.dark .ofc2-lnk { background: var(--bg); } body.dark .ofc2 { border-color: var(--line); }
+
+  /* ---- Offer edit: bordered sections ---- */
+  .oe { background: var(--card); border-radius: 18px; width: 1040px; max-width: 100%; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 80px rgba(15,23,42,.25); }
+  .oe-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); background: linear-gradient(135deg, #eff5ff, #ffffff 70%); }
+  body.dark .oe-head { background: linear-gradient(135deg, #1e3a5f, var(--card) 70%); }
+  .oe-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .oe-body { overflow-y: auto; padding: 18px 22px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; background: var(--bg); }
+  @media (max-width: 860px) { .oe-body { grid-template-columns: 1fr; } }
+  .oe-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .oe-box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 16px; }
+  .oe-box > header { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .oe-box > header b { display: block; font-size: 13.5px; }
+  .oe-box > header small { display: block; font-size: 11.5px; color: var(--muted); }
+  .oe-n { width: 24px; height: 24px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 800; display: grid; place-items: center; flex: none; }
+  .oe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .oe-grid.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 560px) { .oe-grid, .oe-grid.three { grid-template-columns: 1fr; } }
+  .oe-grid .full { grid-column: 1 / -1; }
+  .oe-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text); min-width: 0; }
+  .oe-grid label small { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .oe-grid input, .oe-grid select { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 11px; background: var(--card); color: var(--text); font: 400 13px Inter, sans-serif; }
+  .oe-grid input:focus, .oe-grid select:focus { outline: none; border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+  .oe-info { background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .oe-net { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .oe-net i { width: 10px; height: 10px; border-radius: 50%; }
+  .oe-net em { margin-left: auto; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; text-transform: capitalize; }
+  .oe-net em.st-active { background: #dcfce7; color: #15803d; } .oe-net em.st-pending { background: #fef3c7; color: #b45309; } .oe-net em.st-paused { background: #fee2e2; color: #b91c1c; }
+  .oe-netgrid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; }
+  .oe-netgrid span { color: var(--muted); } .oe-netgrid b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .oe-warn { margin-top: 8px; font-size: 11.5px; color: #b45309; background: #fffbeb; border-radius: 8px; padding: 6px 9px; }
+  .oe-imgwrap { display: grid; place-items: center; border-radius: 12px; padding: 14px; margin-bottom: 10px; background: radial-gradient(120% 90% at 50% 15%, #f8fbff, #eef2f7); }
+  .oe-img { height: 190px; display: grid; place-items: center; font-size: 12px; }
+  .oe-img img { max-height: 190px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(15,23,42,.2)); }
+  .oe-links { display: flex; flex-direction: column; gap: 8px; }
+  .oe-link { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .oe-link span { grid-column: 1 / -1; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .oe-link code { font: 500 11.5px ui-monospace, Menlo, monospace; word-break: break-all; }
+  .oe-foot { display: flex; align-items: center; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--line); }
+  .oe-foot .grow { flex: 1; }
+  .oe-foot .pbtn, .oe-foot .tool-btn { height: 36px; padding: 0 16px; font-size: 13px; border-radius: 10px; }
+  /* ---- Offer detail panel ---- */
+  .of-drawer { width: 480px; padding: 0 0 24px; }
+  .ofp-hero { position: relative; height: 230px; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, var(--c) 14%, #fff), color-mix(in srgb, var(--c) 32%, #e2e8f0)); }
+  .ofp-hero img { max-height: 190px; max-width: 70%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(15,23,42,.22)); }
+  .ofp-x { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.8); }
+  .ofp-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 18px 4px; }
+  .ofp-title h3 { margin: 8px 0 2px; font-size: 19px; }
+  .ofp-title .mono { font-size: 11px; }
+  .ofp-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 18px; }
+  .ofp-actions { display: flex; gap: 8px; padding: 8px 18px 4px; }
+  .ofp-actions .pbtn, .ofp-actions .tool-btn { height: 32px; }
+  .of-drawer .dsec { margin: 0 18px; }
+  .dlink { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 72%; }
+  .dlink code { font: 500 11px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ofc2 { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -578,52 +633,73 @@ no_cache_headers();
 </div>
 
 <div class="mback" id="of-modal" onclick="if(event.target===this) OF.close()">
-  <div class="idm">
-    <div class="idm-hero" style="padding:18px 24px">
-      <button class="icon-btn idm-x" onclick="OF.close()" title="Close">✕</button>
-      <div class="idm-hero-txt"><div class="idm-kicker" id="ofm-title">Add Offer</div>
-        <input id="ofm-name" class="idm-nameinput" placeholder="Offer name"></div>
+  <div class="oe">
+    <div class="oe-head">
+      <div><div class="idm-kicker" id="ofm-title">Add Offer</div><div class="oe-sub">Everything about this offer in one place. Fields marked * are required.</div></div>
+      <button class="icon-btn" onclick="OF.close()" title="Close">✕</button>
     </div>
-    <div class="idm-body">
-      <div class="idm-sec">
-        <div class="idm-sechead">Link</div>
-        <div class="idm-field"><span class="idm-lbl">Unique ID</span><input id="ofm-id" class="mono-in" placeholder="e.g. reviril_adbrt"></div>
-        <div class="idm-field"><span class="idm-lbl">Domain</span><select id="ofm-domain" class="ofsel"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select></div>
-        <div class="idm-field full"><span class="idm-lbl">Destination link <em>the network's tracking link</em></span><input id="ofm-link" class="mono-in" placeholder="https://…"></div>
-      </div>
-      <div class="idm-sec">
-        <div class="idm-sechead">Product image</div>
-        <div class="idm-field full">
-          <div class="pimg-row">
-            <div class="pimg-prev" id="ofm-img"></div>
-            <div class="pimg-btns">
-              <button type="button" class="pbtn" id="ofm-find" onclick="OF.findImages()">Find on offer site</button>
-              <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload<input type="file" accept="image/*" hidden onchange="OF.uploadImage(this)"></label>
-              <button type="button" class="tool-btn" onclick="OF.clearImage()">Remove</button>
-              <div class="pfx" style="flex-basis:100%"><span>Image link</span><input id="ofm-imgurl" placeholder="Paste image address, press Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();OF.saveImageUrl()}"><button type="button" class="mini" style="margin-right:6px" onclick="OF.saveImageUrl()">Use</button></div>
-              <span class="idm-hint" id="ofm-imgmsg"></span>
-            </div>
+    <div class="oe-body">
+      <div class="oe-col">
+        <section class="oe-box">
+          <header><span class="oe-n">1</span><div><b>Basics</b><small>Name and where traffic goes</small></div></header>
+          <div class="oe-grid">
+            <label class="full">Offer name *<input id="ofm-name" placeholder="e.g. Forest Green Farms CBD" oninput="OF.preview()"></label>
+            <label>Unique ID *<input id="ofm-id" class="mono-in" placeholder="forestgreenfarmscbd" oninput="OF.preview()"><small>Used in the traffic link. Can't change later.</small></label>
+            <label>Domain<select id="ofm-domain" onchange="OF.preview()"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select><small>Which of our domains the link is built on.</small></label>
+            <label class="full">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
           </div>
+        </section>
+
+        <section class="oe-box">
+          <header><span class="oe-n">2</span><div><b>Network &amp; identity</b><small>Paused networks aren't listed</small></div></header>
+          <div class="oe-grid">
+            <label class="full">Network · identity<select id="ofm-net" onchange="OF.netInfo()"></select></label>
+            <div class="full oe-info" id="ofm-netinfo"></div>
+          </div>
+        </section>
+
+        <section class="oe-box">
+          <header><span class="oe-n">3</span><div><b>Status &amp; launch</b><small>Which section the offer sits in</small></div></header>
+          <div class="oe-grid">
+            <label>Status<select id="ofm-stage"></select><small>This week = Favourites. Ready = launch on that Monday.</small></label>
+            <label>Pre-lander<select id="ofm-pl" onchange="OF.preview()"><option value="">None</option><option value="needed">Pending (to be built)</option><option value="live">Live</option></select><small>Live adds a ?prelander=1 link.</small></label>
+          </div>
+        </section>
+
+        <section class="oe-box">
+          <header><span class="oe-n">4</span><div><b>Payout &amp; limits</b><small>What the network pays and allows</small></div></header>
+          <div class="oe-grid three">
+            <label>Payout<input id="ofm-payout" placeholder="$150"></label>
+            <label>Conversion rate<input id="ofm-cr" placeholder="6-12%"></label>
+            <label>Daily cap<input id="ofm-daily" type="number" min="0" placeholder="3"></label>
+            <label>Weekly cap<input id="ofm-weekly" type="number" min="0" placeholder="—"></label>
+            <label>Weekly threshold<input id="ofm-th" type="number" min="0" step="any" placeholder="1000"></label>
+            <label>Threshold in<select id="ofm-thtype"><option value="conversions">Conversions</option><option value="balance">Balance ($)</option></select></label>
+          </div>
+        </section>
+      </div>
+
+      <div class="oe-col side">
+        <section class="oe-box">
+          <header><span class="oe-n">5</span><div><b>Product image</b><small>Shown big on the card</small></div></header>
+          <div class="oe-imgwrap"><div class="oe-img" id="ofm-img"></div></div>
+          <div class="pimg-btns">
+            <button type="button" class="pbtn" onclick="OF.findImages()">Find on offer site</button>
+            <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload<input type="file" accept="image/*" hidden onchange="OF.uploadImage(this)"></label>
+            <button type="button" class="tool-btn" onclick="OF.clearImage()">Remove</button>
+          </div>
+          <div class="pfx" style="margin-top:8px"><span>Link</span><input id="ofm-imgurl" placeholder="Paste image address, press Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();OF.saveImageUrl()}"><button type="button" class="mini" style="margin-right:6px" onclick="OF.saveImageUrl()">Use</button></div>
+          <span class="idm-hint" id="ofm-imgmsg"></span>
           <div class="pimg-grid" id="ofm-cands"></div>
-        </div>
-      </div>
-      <div class="idm-sec">
-        <div class="idm-sechead">Network & status</div>
-        <div class="idm-field full"><span class="idm-lbl">Network · identity <em>paused networks are not listed</em></span><select id="ofm-net" class="ofsel"></select></div>
-        <div class="idm-field"><span class="idm-lbl">Status</span><select id="ofm-stage" class="ofsel"></select></div>
-        <div class="idm-field"><span class="idm-lbl">Pre-lander</span><select id="ofm-pl" class="ofsel"><option value="">None</option><option value="needed">Pending</option><option value="live">Live</option></select></div>
-      </div>
-      <div class="idm-sec">
-        <div class="idm-sechead">Limits</div>
-        <div class="idm-field"><span class="idm-lbl">Payout</span><input id="ofm-payout" placeholder="$150"></div>
-        <div class="idm-field"><span class="idm-lbl">Conversion rate</span><input id="ofm-cr" placeholder="6-12%"></div>
-        <div class="idm-field"><span class="idm-lbl">Daily cap</span><input id="ofm-daily" type="number" min="0" placeholder="3"></div>
-        <div class="idm-field"><span class="idm-lbl">Weekly cap</span><input id="ofm-weekly" type="number" min="0" placeholder="—"></div>
-        <div class="idm-field"><span class="idm-lbl">Weekly threshold</span><input id="ofm-th" type="number" min="0" step="any" placeholder="1000"></div>
-        <div class="idm-field"><span class="idm-lbl">Threshold in</span><select id="ofm-thtype" class="ofsel"><option value="conversions">Conversions</option><option value="balance">Balance ($)</option></select></div>
+        </section>
+
+        <section class="oe-box">
+          <header><span class="oe-n">6</span><div><b>Traffic links</b><small>Live preview, copy when saved</small></div></header>
+          <div id="ofm-links" class="oe-links"></div>
+        </section>
       </div>
     </div>
-    <div class="idm-foot"><button class="tool-btn solid" onclick="OF.close()">Cancel</button><button class="pbtn" onclick="OF.save()">Save Offer</button></div>
+    <div class="oe-foot"><span class="oe-sub" id="ofm-meta"></span><span class="grow"></span><button class="tool-btn solid" onclick="OF.close()">Cancel</button><button class="pbtn" onclick="OF.save()">Save Offer</button></div>
   </div>
 </div>
 
@@ -1231,7 +1307,8 @@ const OF = {
         <span class="grow"></span>
         <button class="pbtn" id="of-add">${I.plus}Add Offer</button>
       </div>
-      <div id="of-sections"><div class="muted">Loading…</div></div>`;
+      <div id="of-sections"><div class="muted">Loading…</div></div>
+      <div class="drawer-back" id="of-drawer" onclick="if(event.target===this) OF.closePanel()"><div class="drawer of-drawer" id="of-panel"></div></div>`;
   },
   mount() {
     $('of-q').oninput = e => { this.q = e.target.value; this.draw(); };
@@ -1242,7 +1319,8 @@ const OF = {
     $('of-add').onclick = () => this.open(null, false);
     const sec = $('of-sections');
     sec.onclick = e => {
-      const b = e.target.closest('[data-act]'); if (!b) return;
+      const b = e.target.closest('[data-act]');
+      if (!b) { const c = e.target.closest('[data-card]'); if (c && !e.target.closest('select, button, input, a')) this.showPanel(c.dataset.card); return; }
       const id = b.dataset.id, o = this.find(id);
       ({ toggle: () => this.toggle(id), star: () => this.star(id), edit: () => this.open(o, false), clone: () => this.open(o, true), del: () => this.del(id),
          copy: () => this.copy(this.link(o, b.dataset.v), b), dest: () => this.copy(o.link || '', b) })[b.dataset.act]();
@@ -1315,7 +1393,7 @@ const OF = {
     const icBars = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="20" x2="5" y2="12"/><line x1="10" y1="20" x2="10" y2="8"/><line x1="15" y1="20" x2="15" y2="4"/><line x1="20" y1="20" x2="20" y2="10"/></svg>';
     const icLink = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
     const icPen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-    return `<div class="ofc2${off ? ' off' : ''}" style="--c:${esc(color)}">
+    return `<div class="ofc2${off ? ' off' : ''}" data-card="${id}" style="--c:${esc(color)}">
       <div class="ofc2-hero">
         ${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="ofc2-ph">${esc(ini || '—')}</span>`}
         ${pre ? `<span class="ofc2-pl"><i style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></i>Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}</span>` : ''}
@@ -1384,13 +1462,81 @@ const OF = {
     $('ofm-stage').value = sv;
     if ($('ofm-stage').selectedIndex < 0) $('ofm-stage').value = '';
     this.showImage(o && !clone ? o.image || '' : '');
+    this.netInfo(); this.preview();
+    $('ofm-meta').textContent = o && !clone ? 'Created ' + (o.createdAt ? new Date(o.createdAt).toLocaleDateString() : '—') + ' · last change ' + (o.updatedAt ? new Date(o.updatedAt).toLocaleDateString() : '—') : '';
     $('ofm-cands').innerHTML = ''; $('ofm-imgurl').value = '';
     $('ofm-imgmsg').textContent = this.editingId ? '' : 'Save the offer first, then add its picture.';
     $('of-modal').classList.add('open');
     (clone ? $('ofm-id') : $('ofm-name')).focus();
   },
   close() { $('of-modal').classList.remove('open'); },
-  showImage(src) { $('ofm-img').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span class="muted">No picture</span>'; },
+
+  // ---- live preview inside the edit form ----
+  formOffer() {
+    return { id: this.editingId || $('ofm-id').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''), domain: $('ofm-domain').value, link: $('ofm-link').value.trim(), prelander: $('ofm-pl').value };
+  },
+  preview() {
+    if (!$('ofm-links')) return;
+    const f = this.formOffer();
+    if (!f.id && f.domain !== 'direct') { $('ofm-links').innerHTML = '<div class="muted">Enter a Unique ID to see the links.</div>'; return; }
+    const rows = f.domain === 'direct' ? [['Direct (destination)', f.link || '—']]
+      : f.prelander ? [['With pre-lander', this.link(f, 'pre')], ['Direct (no pre-lander)', this.link(f, 'direct')]] : [['Traffic link', this.link(f, '')]];
+    $('ofm-links').innerHTML = rows.map(([k, v]) => `<div class="oe-link"><span>${k}</span><code>${esc(v)}</code><button type="button" class="mini" onclick="OF.copy(${esc(JSON.stringify(v))}, this)">${I.copy}</button></div>`).join('')
+      + (f.link ? `<div class="oe-link"><span>Destination</span><code>${esc(f.link)}</code><button type="button" class="mini" onclick="OF.copy(${esc(JSON.stringify(f.link))}, this)">${I.copy}</button></div>` : '');
+  },
+  netInfo() {
+    const n = this.nets.find(x => x.id === $('ofm-net').value);
+    if (!n) { $('ofm-netinfo').innerHTML = '<span class="muted">No network chosen. The offer will show "No network".</span>'; return; }
+    const st = this.netState(n);
+    $('ofm-netinfo').innerHTML = `<div class="oe-net"><i style="background:${esc(n.color || '#94a3b8')}"></i><b>${esc(n.name)}</b><span>· ${esc(n.identity || '—')}</span><em class="st-${st}">${st}</em></div>
+      <div class="oe-netgrid"><span>Email</span><b>${esc(n.email || '—')}</b><span>Payment terms</span><b>${esc(n.paymentTerms || '—')}</b><span>Min payout</span><b>${esc(n.minPayout || '—')}</b><span>FB page</span><b>${esc(n.fbPage || '—')}</b></div>
+      ${st === 'pending' ? '<div class="oe-warn">Pending network: this offer can be Ready to Launch, not This week.</div>' : ''}`;
+  },
+
+  // ---- detail panel ----
+  async showPanel(id) {
+    const o = this.find(id); if (!o) return;
+    this.panelId = id;
+    const n = this.netOf(o), color = (n && n.color) || '#94a3b8', ns = n ? this.netState(n) : '';
+    const kind = this.kind(o), kindLbl = { fav: '★ This week', ready: 'Ready · ' + (o.readyWeek ? this.fmtWeek(o.readyWeek) : ''), active: 'Active' }[kind];
+    const pre = o.prelander && (o.domain || '') !== 'direct';
+    const linkRow = (k, v) => v ? `<div class="drow"><span class="muted">${k}</span><span class="dlink"><code>${esc(v)}</code><button class="mini" data-copy="${esc(v)}">${I.copy}</button></span></div>` : '';
+    const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v}</span></div>`;
+    const th = o.weeklyThreshold != null && o.weeklyThreshold !== '' ? (o.weeklyThresholdType === 'balance' ? '$' + esc(o.weeklyThreshold) : esc(o.weeklyThreshold) + ' conversions') : '—';
+    $('of-panel').innerHTML = `
+      <div class="ofp-hero" style="--c:${esc(color)}">
+        <button class="icon-btn ofp-x" onclick="OF.closePanel()">✕</button>
+        ${o.image ? `<img src="${esc(o.image)}" alt="">` : `<span class="ofc2-ph">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`}
+      </div>
+      <div class="ofp-title"><div><span class="ofc2-rib" style="--c:${esc(color)};background:${esc(color)}">${esc(o.network || 'No network')}${o.account ? ' · ' + esc(o.account) : ''}</span>
+        <h3>${esc(o.name)}</h3><span class="muted mono">${esc(o.id)}</span></div><span class="ofc2-po">${esc(o.payout || '—')}</span></div>
+      <div class="ofp-tags"><span class="status st-${kind === 'fav' ? 'pending' : kind === 'ready' ? 'info' : 'approved'}">${kindLbl}</span>
+        <span class="status st-${o.enabled === false ? 'rejected' : 'approved'}">${o.enabled === false ? 'Disabled' : 'Enabled'}</span>
+        ${ns ? `<span class="status st-${ns === 'active' ? 'approved' : ns === 'pending' ? 'pending' : 'rejected'}">Network ${ns}</span>` : ''}
+        ${pre ? `<span class="status st-${o.prelander === 'live' ? 'approved' : 'pending'}">Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}</span>` : ''}</div>
+      <div class="ofp-actions"><button class="pbtn" onclick="OF.closePanel();OF.open(OF.find(${esc(JSON.stringify(o.id))}), false)">Edit offer</button><button class="tool-btn solid" onclick="OF.closePanel();OF.open(OF.find(${esc(JSON.stringify(o.id))}), true)">Clone</button></div>
+      <div class="dsec"><h4>Links</h4>
+        ${pre ? linkRow('With pre-lander', this.link(o, 'pre')) + linkRow('Direct', this.link(o, 'direct')) : linkRow('Traffic link', this.link(o, ''))}
+        ${linkRow('Destination', o.link || '')}</div>
+      <div class="dsec"><h4>Today</h4><div class="pgrid" id="ofp-today"><div class="pcell"><span>Clicks</span><b>…</b></div><div class="pcell"><span>Valid (US)</span><b>…</b></div><div class="pcell"><span>Blocked</span><b>…</b></div></div><div class="muted" id="ofp-last" style="font-size:11.5px;margin-top:6px"></div></div>
+      <div class="dsec"><h4>Payout &amp; limits</h4>${kv('Payout', esc(o.payout || '—'))}${kv('Conversion rate', esc(o.conversionRate || '—'))}${kv('Daily cap', o.dailyCap != null && o.dailyCap !== '' ? esc(o.dailyCap) + ' / day' : '—')}${kv('Weekly cap', o.cap != null && o.cap !== '' ? esc(o.cap) + ' / week' : '—')}${kv('Weekly threshold', th)}</div>
+      <div class="dsec"><h4>Network</h4>${n ? kv('Network', `<span class="ndot" style="background:${esc(color)}"></span>${esc(n.name)} · ${esc(n.identity || '—')}`) + kv('State', esc(ns)) + kv('Email', esc(n.email || '—')) + kv('Payment terms', esc(n.paymentTerms || '—')) + kv('Min payout', esc(n.minPayout || '—')) : '<div class="muted">This offer\'s network isn\'t on the Networks page.</div>'}</div>
+      <div class="dsec"><h4>Details</h4>${kv('Domain', esc(o.domain || 'moneywise2026.com'))}${kv('Created', o.createdAt ? new Date(o.createdAt).toLocaleString() : '—')}${kv('Last change', o.updatedAt ? new Date(o.updatedAt).toLocaleString() : '—')}</div>`;
+    $('of-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
+    $('of-drawer').classList.add('open');
+    // Today's clicks for this offer (tracking only).
+    try {
+      const t = this.ymd(new Date());
+      const d = await fetch('stats-api.php?from=' + t + '&to=' + t).then(r => r.json());
+      if (this.panelId !== id) return;
+      const row = (d.offers || []).find(x => x.offerId === id) || { total: 0, valid: 0 };
+      const last = (d.clicks || []).find(c => c.offerId === id);
+      $('ofp-today').innerHTML = `<div class="pcell"><span>Clicks</span><b>${row.total}</b></div><div class="pcell"><span>Valid (US)</span><b>${row.valid}</b></div><div class="pcell"><span>Blocked</span><b>${row.total - row.valid}</b></div>`;
+      $('ofp-last').textContent = last ? 'Last click ' + new Date(last.ts).toLocaleTimeString() + ' · ' + (last.city || '') + (last.region ? ', ' + last.region : '') : 'No clicks today yet.';
+    } catch (_) {}
+  },
+  closePanel() { this.panelId = null; const d = $('of-drawer'); if (d) d.classList.remove('open'); },
+  showImage(src) { $('ofm-img').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span class="muted">No picture yet</span>'; },
   async imgApi(body) {
     const r = await fetch('offer-image.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
