@@ -139,6 +139,54 @@ no_cache_headers();
     .topbar, .content { padding-left: 16px; padding-right: 16px; }
     .card-head, .card-body, .bars { padding-left: 14px; padding-right: 14px; }
   }
+
+  .nav-item.on { background: var(--side-active); color: #fff; box-shadow: inset 2px 0 0 var(--blue); }
+  .proj { font-size: 10px; font-weight: 600; color: var(--blue); background: var(--blue-soft); border-radius: 999px; padding: 2px 8px; vertical-align: 3px; margin-left: 6px; letter-spacing: .03em; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .kpi span { display: block; font-size: 11px; color: var(--muted); }
+  .kpi b { font-size: 19px; font-weight: 600; }
+  .kpi b.ok { color: #16a34a; } .kpi b.warn { color: #d97706; } .kpi b.bad { color: var(--red); } .kpi b.info { color: var(--blue); }
+  .tools .grow { flex: 1; }
+  .pbtn { display: inline-flex; align-items: center; gap: 6px; border: none; background: var(--blue); color: #fff; border-radius: 6px; padding: 0 12px; height: 30px; font: 600 12px Inter, sans-serif; cursor: pointer; }
+  .mini { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 5px; padding: 3px 7px; font: 500 11px Inter, sans-serif; cursor: pointer; }
+  .mini svg.i { width: 12px; height: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .ocard { background: var(--card); border: 1px solid var(--line); border-top: 3px solid; border-radius: 10px; padding: 12px 14px; }
+  .ocard-top { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+  .ribbon { color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; }
+  .pl { font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .ndot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+  .ocard-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ocard-head b { font-size: 13.5px; }
+  .po { background: #16a34a; color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+  .ocard-meta { font-size: 11px; color: var(--muted); margin: 6px 0 10px; }
+  .ocard-link { display: flex; align-items: center; gap: 6px; background: var(--bg); border-radius: 6px; padding: 6px 8px; font: 500 11px ui-monospace, Menlo, monospace; }
+  .ocard-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pm { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; padding: 0 7px; }
+  .muted { color: var(--muted); }
+  .st-info { background: var(--blue-soft); color: var(--blue); }
+  .mono { font: 500 11px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .form { display: flex; flex-direction: column; gap: 12px; }
+  .form label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .form label.row { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; color: var(--text); }
+  .form input:not([type=checkbox]), .form select { height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 12.5px Inter, sans-serif; }
+  .form .pbtn { align-self: flex-start; }
+  .maprow { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; font: 500 12px ui-monospace, Menlo, monospace; color: var(--text); }
+  .url { font: 500 12px ui-monospace, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; word-break: break-all; line-height: 1.55; }
+  .btnrow { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .pb, .dcard { padding: 12px 14px; }
+  .pb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13.5px; }
+  .pb-head .status { margin-left: auto; }
+  .drow { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .tag { font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .seg.big { margin-bottom: 12px; }
+  .seg.big button { padding: 4px 10px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -147,23 +195,23 @@ no_cache_headers();
   <div class="brand"><div class="brand-logo">M</div><div class="brand-name">MoneyWise</div></div>
   <div class="side-scroll">
     <div class="side-head">CAMPAIGNS</div>
-    <a class="nav-item" href="/offers.php"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</a>
-    <a class="nav-item" href="/networks.php"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.2" y2="16.8"/><line x1="12" y1="7.5" x2="17.8" y2="16.8"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>Networks</a>
-    <a class="nav-item" href="#prelanders"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>Pre-landers</a>
-    <a class="nav-item" href="#link-builder"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Link Builder</a>
+    <a class="nav-item" href="#offers" data-route="offers"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</a>
+    <a class="nav-item" href="#networks" data-route="networks"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.2" y2="16.8"/><line x1="12" y1="7.5" x2="17.8" y2="16.8"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>Networks</a>
+    <a class="nav-item" href="#prelanders" data-route="prelanders"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>Pre-landers</a>
+    <a class="nav-item" href="#link-builder" data-route="link-builder"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Link Builder</a>
 
     <div class="side-head">TRACKING</div>
-    <a class="nav-item" href="/stats.php"><svg class="i" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5z"/><path d="M5 3v3M3 5h3M8 4l1 2M4 8l2 1"/></svg>Clicks</a>
-    <a class="nav-item" href="/postbacks.php"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg>Conversions</a>
-    <a class="nav-item" href="#postback-urls"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h12"/><polyline points="12 8 16 12 12 16"/><path d="M20 5v14"/></svg>Postback URLs</a>
-    <a class="nav-item" href="#domains"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>Domains</a>
+    <a class="nav-item" href="#clicks" data-route="clicks"><svg class="i" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5z"/><path d="M5 3v3M3 5h3M8 4l1 2M4 8l2 1"/></svg>Clicks</a>
+    <a class="nav-item" href="#conversions" data-route="conversions"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg>Conversions</a>
+    <a class="nav-item" href="#postback-urls" data-route="postback-urls"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h12"/><polyline points="12 8 16 12 12 16"/><path d="M20 5v14"/></svg>Postback URLs</a>
+    <a class="nav-item" href="#domains" data-route="domains"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>Domains</a>
 
     <div class="side-head">ACCOUNTS</div>
-    <a class="nav-item" href="#identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
-    <a class="nav-item" href="#fb-pages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 8h-2a2 2 0 0 0-2 2v11"/><line x1="9" y1="13" x2="15" y2="13"/></svg>FB Pages / Ad Accounts</a>
+    <a class="nav-item" href="#identities" data-route="identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
+    <a class="nav-item" href="#fb-pages" data-route="fb-pages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 8h-2a2 2 0 0 0-2 2v11"/><line x1="9" y1="13" x2="15" y2="13"/></svg>FB Pages / Ad Accounts</a>
 
     <div class="side-head">TOOLS</div>
-    <a class="nav-item" href="#settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    <a class="nav-item" href="#settings" data-route="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
   </div>
   <div class="side-user">
     <div class="avatar" style="background:var(--blue)">SA</div>
@@ -176,7 +224,7 @@ no_cache_headers();
 <div class="main">
   <div class="topbar">
     <button class="icon-btn" onclick="toggleSide()" title="Menu"><svg class="i" viewBox="0 0 24 24"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><line x1="4" y1="6" x2="4.01" y2="6"/><line x1="4" y1="12" x2="4.01" y2="12"/><line x1="4" y1="18" x2="4.01" y2="18"/></svg></button>
-    <button class="icon-btn" title="Search" onclick="document.getElementById('user-search').focus()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+    <button class="icon-btn" title="Search" onclick="const x=document.querySelector('#view input');if(x)x.focus()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
     <span class="kbd">⌘K</span>
     <div class="grow"></div>
     <button class="icon-btn" onclick="toggleDark()" title="Dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -186,151 +234,158 @@ no_cache_headers();
   </div>
 
   <div class="content">
-    <div class="page-title">CRM</div>
-    <div class="crumbs"><a href="/crm">Home</a> / <a href="/crm">Dashboard</a> / CRM</div>
-
-    <div class="grid-3">
-      <div class="card">
-        <div class="card-head"><span class="grow">Transactions</span>
-          <div class="seg" id="tx-seg"><button data-d="7">7d</button><button data-d="30" class="on">30d</button><button data-d="90">90d</button></div>
-        </div>
-        <div class="card-body">
-          <div class="big-num" id="tx-total">$208,187</div>
-          <div class="sub-txt">Total this period</div>
-          <svg class="spark" viewBox="0 0 460 110" preserveAspectRatio="none"><path id="tx-line" fill="none" stroke="#3b82f6" stroke-width="2.2"/></svg>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">Project Rating</div>
-        <div class="rating">
-          <div class="score"><svg viewBox="0 0 24 24"><polygon fill="#f59e0b" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>4.3</div>
-          <div class="stars" id="stars"></div>
-          <span class="pill-up"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>+0.4 this month</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">News Statistics</div>
-        <div class="bars">
-          <div class="bar-row"><span>Sport</span><div class="bar-track"><div class="bar" style="width:88%"></div></div></div>
-          <div class="bar-row"><span>Music</span><div class="bar-track"><div class="bar" style="width:22%"></div></div></div>
-          <div class="bar-row"><span>Travel</span><div class="bar-track"><div class="bar" style="width:50%"></div></div></div>
-          <div class="bar-row"><span>News</span><div class="bar-track"><div class="bar" style="width:7%"></div></div></div>
-          <div class="axis"><span></span><div><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><svg class="i" viewBox="0 0 24 24" style="color:var(--blue)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Phone Calls</div>
-        <div class="donut-wrap">
-          <svg viewBox="0 0 320 320" id="donut"></svg>
-          <div class="legend"><span><i style="background:#3b82f6"></i>Answered</span><span><i style="background:#e5820b"></i>Missed</span><span><i style="background:#dc2626"></i>Voicemail</span></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">Recent Users</div>
-        <div class="card-body">
-          <div class="tools">
-            <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="user-search" placeholder="Search users..." oninput="renderUsers()"></label>
-            <button class="tool-btn" onclick="cycleStatus()" id="status-btn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Status</span></button>
-            <button class="tool-btn solid"><svg class="i" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg>Columns</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>User <span class="sort">⇅</span></th><th>Email <span class="sort">⇅</span></th><th>Status <span class="sort">⇅</span></th><th>Actions</th></tr></thead>
-              <tbody id="users"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="page-title" id="page-title">Offers</div>
+    <div class="crumbs" id="crumbs">MoneyWise / Campaigns / Offers</div>
+    <div id="view"></div>
   </div>
 </div>
 
 <script>
-// Placeholder data, same as the reference design. Real MoneyWise data goes in tab by tab.
-const USERS = [
-  { name: 'Alex Smith', email: 'alex.smith@example.com', status: 'approved', color: '#3b82f6' },
-  { name: 'John Doe', email: 'john.doe@example.com', status: 'pending', color: '#16a34a' },
-  { name: 'Sarah Wilson', email: 'sarah.wilson@example.com', status: 'approved', color: '#e5820b' },
-  { name: 'Mike Johnson', email: 'mike.j@example.com', status: 'pending', color: '#0ea5e9' },
-  { name: 'Emma Lewis', email: 'emma.lewis@example.com', status: 'pending', color: '#8b5cf6' },
-];
-const TX = { 7: [48210, [40,52,46,60,55,70,64]], 30: [208187, [30,38,34,26,40,44,38,36,72,84,80,78,74,70,72,68,74,70,66,62]], 90: [612940, [20,28,40,36,52,48,60,58,66,72,64,70,80,76,84,90,86,92]] };
-let statusFilter = '';
+// ---------- Page projections: layout of each tab with sample data. Nothing is saved yet. ----------
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const I = {
+  search: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  copy: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  eye: '<svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  filter: '<svg class="i" viewBox="0 0 24 24"><polygon points="3 4 21 4 14 12 14 19 10 21 10 12"/></svg>',
+};
+const chip = (label, value, tone) => `<div class="kpi"><span>${label}</span><b class="${tone || ''}">${value}</b></div>`;
+const kpis = arr => `<div class="kpis">${arr.join('')}</div>`;
+const toolbar = (ph, extra) => `<div class="tools"><label class="search">${I.search}<input placeholder="${ph}"></label>${extra || ''}</div>`;
+const btn = (label, cls) => `<button class="tool-btn ${cls || ''}">${label}</button>`;
+const primary = label => `<button class="pbtn">${I.plus}${label}</button>`;
+const pill = (txt, tone) => `<span class="status st-${tone}">${txt}</span>`;
+const dot = c => `<span class="ndot" style="background:${c}"></span>`;
+const table = (cols, rows) => `<div class="card"><div class="table-wrap"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+const mono = t => `<code class="mono">${esc(t)}</code>`;
+const copyBtn = () => `<button class="mini">${I.copy}</button>`;
 
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function initials(n) { return n.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase(); }
+const NETS = [['Mobidea', 'Ryan Foster', '#7c3aed'], ['MobPlus', 'Ryan Foster', '#0891b2'], ['Ad BRT', 'Ryan Foster', '#4f46e5'], ['ClickStack', 'Rajpurohit', '#b45309'], ['VIP Response', 'Rajpurohit', '#15803d'], ['Coastal Vista', 'Ryan Foster', '#65a30d']];
 
-function renderUsers() {
-  const q = document.getElementById('user-search').value.trim().toLowerCase();
-  const rows = USERS.filter(u => (!q || (u.name + ' ' + u.email).toLowerCase().includes(q)) && (!statusFilter || u.status === statusFilter));
-  document.getElementById('users').innerHTML = rows.map(u => `
-    <tr>
-      <td class="user"><span class="avatar" style="background:${u.color}">${esc(initials(u.name))}</span>${esc(u.name)}</td>
-      <td class="email">${esc(u.email)}</td>
-      <td><span class="status st-${u.status}">${u.status[0].toUpperCase() + u.status.slice(1)}</span></td>
-      <td style="white-space:nowrap">
-        <button class="act ok" onclick="setStatus('${esc(u.email)}','approved')"><svg class="i" viewBox="0 0 24 24"><polyline points="5 12 10 17 19 7"/></svg>Approve</button>
-        <button class="act no" onclick="setStatus('${esc(u.email)}','rejected')"><svg class="i" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>Reject</button>
-      </td>
-    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No users match.</td></tr>';
-}
-function setStatus(email, st) { const u = USERS.find(x => x.email === email); if (u) { u.status = st; renderUsers(); } }
-function cycleStatus() {
-  const order = ['', 'approved', 'pending', 'rejected'];
-  statusFilter = order[(order.indexOf(statusFilter) + 1) % order.length];
-  document.querySelector('#status-btn span').textContent = statusFilter ? 'Status: ' + statusFilter : 'Status';
-  renderUsers();
-}
+const VIEWS = {
+  offers: { group: 'Campaigns', title: 'Offers', render: () =>
+    kpis([chip('Total offers', 96), chip('Active', 18, 'ok'), chip('Starred', 6, 'warn'), chip('Pre-lander live', 9, 'info')]) +
+    toolbar('Search offers…', btn(I.filter + 'Network') + btn(I.filter + 'Domain') + btn(I.filter + 'Status') + '<span class="grow"></span>' + primary('Add Offer')) +
+    `<div class="cards">${[['Reviril (Adbrt)', 2, '$150', 'risingmax.net/offerid=reviril_adbrt', 'live'], ['Triple Green Farms CBD', 3, '$150', 'trk.supplynutraplus.com/offerid=triplegreenfarms', ''], ['Radiant CBD RF', 5, '$110', 'risingmax.net/offerid=radiant_cbd', 'live'], ['Striction BP', 1, '$130', 'risingmax.net/offerid=strictionbp', 'live'], ['Zenuva', 4, '$103.99', 'mindframemedia.in/offerid=zenuva', ''], ['GlycoMode BS CS', 3, '$140', 'moneywise2026.com/glycomode_cs_bs', 'pending']].map(([n, k, po, link, pl]) => {
+      const [net, idn, c] = NETS[k];
+      return `<div class="ocard" style="border-top-color:${c}">
+        <div class="ocard-top"><span class="ribbon" style="background:${c}">${net} · ${idn}</span>${pl ? `<span class="pl">${dot(pl === 'live' ? '#22c55e' : '#f59e0b')}Pre-lander</span>` : ''}</div>
+        <div class="ocard-head"><b>${n}</b><span class="po">${po}</span></div>
+        <div class="ocard-meta">Cap 3/day · Threshold $1000/week</div>
+        <div class="ocard-link"><span>${esc(link)}</span>${copyBtn()}</div>
+      </div>`; }).join('')}</div>` },
 
-function smoothPath(vals, w, h) {
-  const max = Math.max(...vals), min = Math.min(...vals), pad = 10;
-  const pts = vals.map((v, i) => [i * (w / (vals.length - 1)), h - pad - ((v - min) / ((max - min) || 1)) * (h - pad * 2)]);
-  let d = 'M' + pts[0].join(',');
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2;
-    d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
-  }
-  return d;
-}
-function setTx(days) {
-  const [total, vals] = TX[days];
-  document.getElementById('tx-total').textContent = '$' + total.toLocaleString('en-US');
-  document.getElementById('tx-line').setAttribute('d', smoothPath(vals, 460, 110));
-  document.querySelectorAll('#tx-seg button').forEach(b => b.classList.toggle('on', b.dataset.d == days));
-}
-document.querySelectorAll('#tx-seg button').forEach(b => b.addEventListener('click', () => setTx(b.dataset.d)));
+  networks: { group: 'Campaigns', title: 'Networks', render: () =>
+    kpis([chip('Networks', 29), chip('Active', 6, 'ok'), chip('Pending', 5, 'warn'), chip('Paused', 18)]) +
+    toolbar('Search networks…', btn(I.filter + 'State') + btn(I.filter + 'Identity') + '<span class="grow"></span>' + primary('Add Network')) +
+    table(['State', 'Network', 'Identity', 'Payment Terms', 'Min Payout', 'Email', 'FB Page / Tracker', 'Notes'], NETS.map(([n, i, c], k) => [
+      k < 3 ? pill('Active', 'approved') : k < 5 ? pill('Pending', 'pending') : pill('Paused', 'rejected'),
+      dot(c) + '<b>' + n + '</b>', i, 'Weekly Net-' + (k % 4) + '<div class="pm">' + ['USDT', 'Wire', 'ACH'][k % 3] + '</div>', '$1000', 'ryanfoster@risingmax.net', 'Daily Wellness<br><span class="muted">RisingMax</span>', '<span class="muted">Perfect DTC offers</span>'])) },
 
-function drawStars() {
-  const star = (fill) => `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26" fill="${fill ? '#e5900b' : 'none'}" stroke="${fill ? '#e5900b' : '#64748b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-  document.getElementById('stars').innerHTML = [1, 1, 1, 1, 0].map(star).join('');
-}
+  prelanders: { group: 'Campaigns', title: 'Pre-landers', render: () =>
+    kpis([chip('Pre-landers', 11), chip('Live', 9, 'ok'), chip('Pending', 2, 'warn')]) +
+    toolbar('Search pre-landers…', btn(I.filter + 'Status') + btn(I.filter + 'Topic')) +
+    table(['Offer', 'Network', 'Article title', 'Topic', 'Status', 'Links'], [
+      ['Reviril (Adbrt)', 'Ad BRT', 'The Late Night Habit Quietly Draining Energy…', 'Male vitality', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
+      ['Radiant CBD RF', 'Coastal Vista', 'Why More Adults Over 50 Are Rethinking…', 'CBD / rest', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
+      ['GlycoMode BS CS', 'ClickStack', 'The Hidden Link Between Everyday Stress…', 'Blood sugar', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
+      ['Triple Green Farms', 'ClickStack', '—', 'CBD', pill('Pending', 'pending'), '<button class="mini">Request build</button>'],
+    ]) },
 
-function drawDonut() {
-  const parts = [[65, '#3b82f6'], [25, '#e5820b'], [10, '#dc2626']];
-  const cx = 160, cy = 160, r = 120, rin = 76;
-  let a = -90, out = '';
-  const pt = (ang, rad) => [cx + rad * Math.cos(ang * Math.PI / 180), cy + rad * Math.sin(ang * Math.PI / 180)];
-  parts.forEach(([pct, col]) => {
-    const a2 = a + pct * 3.6, large = pct > 50 ? 1 : 0;
-    const [x1, y1] = pt(a, r), [x2, y2] = pt(a2, r), [x3, y3] = pt(a2, rin), [x4, y4] = pt(a, rin);
-    out += `<path d="M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${rin},${rin} 0 ${large} 0 ${x4},${y4} Z" fill="${col}" stroke="#fff" stroke-width="3"/>`;
-    const [lx, ly] = pt(a + pct * 1.8, (r + rin) / 2 + (pct > 50 ? 26 : 0));
-    out += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700" font-family="Inter, sans-serif">${pct.toFixed(1)}%</text>`;
-    a = a2;
-  });
-  document.getElementById('donut').innerHTML = out;
-}
+  'link-builder': { group: 'Campaigns', title: 'Link Builder', render: () =>
+    `<div class="split">
+      <div class="card"><div class="card-head">Build a traffic link</div><div class="card-body form">
+        <label>Offer<select><option>Reviril (Adbrt) · risingmax.net</option></select></label>
+        <label>Network parameters<div class="maprow"><span>aff_click_id</span><select><option>{fbclid}</option></select></div>
+          <div class="maprow"><span>sub_id1</span><select><option>{campaign_id}</option></select></div>
+          <div class="maprow"><span>sub_id2</span><select><option>{ad_placement}</option></select></div>
+          <div class="maprow"><span>sub_id3</span><select><option>Media Buyer ID</option></select></div></label>
+        <label class="row"><input type="checkbox" checked> Pre-lander</label>
+        <label class="row"><input type="checkbox" checked> Add &amp;fbclid={fbclid} at the end</label>
+      </div></div>
+      <div class="card"><div class="card-head">Generated link</div><div class="card-body">
+        <div class="url">https://risingmax.net/offerid=reviril_adbrt?aff_click_id={fbclid}&amp;sub_id1={campaign_id}&amp;sub_id2={ad_placement}&amp;sub_id3=RF_SA_US_934831&amp;prelander=1&amp;fbclid={fbclid}</div>
+        <div class="btnrow"><button class="pbtn">${I.copy}Copy link</button><button class="tool-btn">${I.copy}Copy direct (no pre-lander)</button></div>
+        <div class="hint">Saved per offer, so the same mapping is ready next time.</div>
+      </div></div>
+    </div>` },
 
-function toggleDash() {
-  document.getElementById('dash-toggle').classList.toggle('closed');
-  document.getElementById('dash-sub').classList.toggle('closed');
+  clicks: { group: 'Tracking', title: 'Clicks', render: () =>
+    `<div class="seg big"><button class="on">Today</button><button>Yesterday</button><button>7 days</button><button>30 days</button><button>All time</button></div>` +
+    kpis([chip('Clicks', 412), chip('Valid (US)', 398, 'ok'), chip('Blocked', 14, 'bad'), chip('With pre-lander', 211, 'info')]) +
+    toolbar('Search offer, city, S2…', btn(I.filter + 'Offer') + btn(I.filter + 'Status')) +
+    table(['Time', 'Offer', 'IP', 'City', 'State', 'Status', 'S2', 'Conversion'], [
+      ['20:35', 'triplegreenfarms', '172.90.110.44', 'Orange', 'California', pill('Redirected', 'approved'), mono('IwZXh0bgNhZW0B…'), '<span class="muted">—</span>'],
+      ['20:31', 'reviril_adbrt', '50.126.47.117', 'Marion', 'Iowa', pill('Pre-lander', 'info'), mono('IwY2xjawV02O…'), pill('approved $150', 'approved')],
+      ['20:28', 'zenuva', '81.22.14.9', 'Lahore', '—', pill('non-us-ip', 'rejected'), '<span class="muted">—</span>', '<span class="muted">—</span>'],
+    ]) },
+
+  conversions: { group: 'Tracking', title: 'Conversions', render: () =>
+    kpis([chip('Conversions', 104), chip('Approved', 56, 'ok'), chip('Pending', 44, 'warn'), chip('Approved $', '$5,041', 'ok'), chip('Pending $', '$6,936', 'warn')]) +
+    toolbar('Search offer, txid, click id…', btn(I.filter + 'Network') + btn(I.filter + 'Status')) +
+    table(['Time', 'Offer', 'Network', 'Status', 'Payout', 'Matched click', 'Txid'], [
+      ['29 Nov 18:44', 'Triple Green Farms CBD', 'ClickStack', pill('Approved', 'approved'), '$150', '✓ 18:31 · Orange', mono('a9c1…')],
+      ['27 Nov 19:14', 'Triple Green Farms CBD', 'ClickStack', pill('Approved', 'approved'), '$150', '✓ 19:02 · Tampa', mono('77e0…')],
+      ['26 Nov 14:20', 'Reviril (Adbrt)', 'Ad BRT', pill('Pending', 'pending'), '$150', '<span class="muted">not matched</span>', mono('4f2b…')],
+    ]) },
+
+  'postback-urls': { group: 'Tracking', title: 'Postback URLs', render: () =>
+    `<div class="stack">${[
+      ['Ad BRT', 'risingmax.net', 'https://risingmax.net/postback.php?clickid={aff_click_id}&txid={transaction_id}&payout={payout}&status={conv_status}'],
+      ['Mobidea', 'risingmax.net', 'https://risingmax.net/postback.php?s2={pub_click_id}&txid={conversion_id}&payout={payout}&status=1'],
+      ['VIP Response (apritrun)', 'mindframemedia.in', 'https://mindframemedia.in/postback.php?clickid=[click_id]&txid=[transaction_id]&payout=[payout]&status=1'],
+      ['ClickStack (Everflow)', 'moneywise2026.com', 'https://moneywise2026.com/postback.php?s2={sub3}&txid={transaction_id}&payout={payout_amount}&status=1'],
+    ].map(([n, d, u]) => `<div class="card pb"><div class="pb-head"><b>${n}</b><span class="muted">${d}</span>${pill('Receiving', 'approved')}</div><div class="url">${esc(u)}</div><div class="btnrow"><button class="mini">${I.copy}Copy</button><span class="muted">Last postback: 2 days ago</span></div></div>`).join('')}</div>` },
+
+  domains: { group: 'Tracking', title: 'Domains', render: () =>
+    `<div class="cards">${[['moneywise2026.com', 'Main', 34], ['mindframemedia.in', 'Parked', 6], ['risingmax.net', 'Parked', 21], ['trk.supplynutraplus.com', 'Parked', 2]].map(([d, t, n]) =>
+      `<div class="card dcard"><div class="pb-head"><b>${d}</b>${pill('SSL active', 'approved')}</div><div class="drow"><span class="muted">Type</span>${t}</div><div class="drow"><span class="muted">Offers on it</span>${n}</div><div class="drow"><span class="muted">Root page</span>${d === 'risingmax.net' ? 'Server is Running!' : 'Blank'}</div><div class="drow"><span class="muted">Link format</span>${mono(d === 'moneywise2026.com' ? '/{id}' : '/offerid={id}')}</div></div>`).join('')}</div>` },
+
+  identities: { group: 'Accounts', title: 'Identities', render: () =>
+    toolbar('Search identities…', '<span class="grow"></span>' + primary('Add Identity')) +
+    `<div class="cards">${[['Ryan Foster', 'ryanfoster@risingmax.net', ['Mobidea', 'MobPlus', 'Ad BRT', 'Coastal Vista'], 'RF_SA_US_934831'], ['Rajpurohit', 'rajpurohit.sharma.pvt@gmail.com', ['ClickStack', 'VIP Response', 'Orbio World'], '—'], ['David Jordan', 'contact@supplynutraplus.com', ['ClickStack'], '—']].map(([n, e, nets, mb]) =>
+      `<div class="card dcard"><div class="pb-head"><span class="avatar" style="background:var(--blue)">${n.split(' ').map(x => x[0]).join('')}</span><b>${n}</b></div><div class="drow"><span class="muted">Email</span>${e}</div><div class="drow"><span class="muted">Media buyer ID</span>${mb}</div><div class="tags">${nets.map(x => `<span class="tag">${x}</span>`).join('')}</div></div>`).join('')}</div>` },
+
+  'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', render: () =>
+    toolbar('Search pages or ad accounts…', btn(I.filter + 'Identity') + '<span class="grow"></span>' + primary('Add Page')) +
+    table(['FB Page', 'Ad account', 'Identity', 'Network', 'Offers running', 'Status'], [
+      ['Daily Wellness', mono('act_1029…'), 'Ryan Foster', 'MobPlus', 'Striction BP, Glucose Blood', pill('Active', 'approved')],
+      ['Noventra Wellness', mono('act_8841…'), 'Ryan Foster', 'Ad BRT', 'Reviril (Adbrt)', pill('Active', 'approved')],
+      ['KetoWater', mono('act_5520…'), 'Rajpurohit', 'VIP Response', 'Zenuva', pill('Restricted', 'rejected')],
+    ]) },
+
+  settings: { group: 'Tools', title: 'Settings', render: () =>
+    `<div class="split">
+      <div class="card"><div class="card-head">Defaults for new links</div><div class="card-body form">
+        <label>Media buyer ID<input value="RF_SA_US_934831"></label>
+        <label>Campaign macro<input value="{campaign_id}"></label>
+        <label>Placement macro<input value="{ad_placement}"></label>
+        <label>Default domain<select><option>risingmax.net</option></select></label>
+        <button class="pbtn">Save</button>
+      </div></div>
+      <div class="card"><div class="card-head">Account</div><div class="card-body form">
+        <label>Admin password<input type="password" value="••••••••"></label>
+        <label>Week starts (plans, caps)<select><option>Monday · Pakistan time</option></select></label>
+        <label>Allowed visitor country<select><option>United States only</option></select></label>
+        <button class="pbtn">Save</button>
+      </div></div>
+    </div>` },
+};
+
+function show(route) {
+  const key = VIEWS[route] ? route : 'offers';
+  const v = VIEWS[key];
+  $('page-title').innerHTML = esc(v.title) + ' <span class="proj">Projection</span>';
+  $('crumbs').textContent = 'MoneyWise / ' + v.group + ' / ' + v.title;
+  $('view').innerHTML = v.render();
+  document.querySelectorAll('.side .nav-item').forEach(a => a.classList.toggle('on', a.dataset.route === key));
+  document.title = 'MoneyWise — ' + v.title;
+  document.body.classList.remove('side-open');
 }
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
 function toggleSide() {
   if (window.innerWidth <= 1000) document.body.classList.toggle('side-open');
   else document.body.classList.toggle('side-closed');
@@ -340,9 +395,7 @@ function toggleDark() {
   try { localStorage.setItem('mw-crm-dark', document.body.classList.contains('dark') ? '1' : ''); } catch (_) {}
 }
 try { if (localStorage.getItem('mw-crm-dark')) document.body.classList.add('dark'); } catch (_) {}
-document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('user-search').focus(); } });
-
-setTx(30); drawStars(); drawDonut(); renderUsers();
+show(location.hash.slice(1));
 </script>
 </body>
 </html>
