@@ -366,6 +366,42 @@ no_cache_headers();
   .idnets-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .idnets-h b { font-weight: 700; opacity: .6; margin-left: 3px; }
   .idtags .none { background: none !important; font-size: 11px; }
+
+  .ofchk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .ofsec { margin-bottom: 22px; }
+  .ofsec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .ofsec-h b { font-size: 14px; } .ofsec-h span { font-size: 12px; color: var(--muted); }
+  .ofsec-h em { font-style: normal; margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+  .ofsec.active .ofsec-h b { color: #15803d; } .ofsec.active .ofsec-h em { background: #dcfce7; color: #15803d; }
+  .ofsec.ready .ofsec-h b { color: #1d4ed8; } .ofsec.ready .ofsec-h em { background: var(--blue-soft); color: #1d4ed8; }
+  .ofgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .ofnone { padding: 6px 2px; font-size: 12px; }
+  .ofc { position: relative; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .ofc.off { opacity: .55; }
+  .ofc-top { display: flex; align-items: center; gap: 6px; margin: 0 -12px; padding: 0 12px 0 0; }
+  .ofc-rib { background: var(--c); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px 4px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .ofc-np { font-size: 9.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 7px; }
+  .stagesel { margin-left: auto; height: 24px; border-radius: 999px; border: 1px solid; padding: 0 6px; font: 600 11px Inter, sans-serif; cursor: pointer; max-width: 140px; }
+  .stagesel.active { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .stagesel.ready { background: var(--blue-soft); color: #1d4ed8; border-color: #bfdbfe; }
+  .stagesel.other { background: var(--bg); color: var(--muted); border-color: var(--line); }
+  .ofc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ofc-head b { font-size: 14px; line-height: 1.3; }
+  .ofc-po { background: #16a34a; color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .ofc-ctl { display: flex; align-items: center; gap: 6px; }
+  .ofc-ctl .grow { flex: 1; }
+  .tgl { position: relative; width: 32px; height: 18px; border: none; border-radius: 999px; background: #cbd5e1; cursor: pointer; padding: 0; }
+  .tgl span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .tgl.on { background: #16a34a; } .tgl.on span { transform: translateX(14px); }
+  .ofc-star { border: none; background: none; cursor: pointer; font-size: 17px; line-height: 1; color: #cbd5e1; padding: 0 2px; }
+  .ofc-star.on { color: #f59e0b; }
+  .ofc-pl { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .ofc-pl i { width: 7px; height: 7px; border-radius: 50%; }
+  .ofc-meta { font-size: 11px; color: var(--muted); }
+  .ofc-lnk { display: flex; align-items: center; gap: 5px; background: var(--bg); border-radius: 8px; padding: 6px 8px; font: 500 11px ui-monospace, Menlo, monospace; }
+  .ofc-lnk span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini.ok { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .ofsel { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 13px Inter, sans-serif; }
 </style>
 </head>
 <body>
@@ -488,6 +524,40 @@ no_cache_headers();
   </div>
 </div>
 
+<div class="mback" id="of-modal" onclick="if(event.target===this) OF.close()">
+  <div class="idm">
+    <div class="idm-hero" style="padding:18px 24px">
+      <button class="icon-btn idm-x" onclick="OF.close()" title="Close">✕</button>
+      <div class="idm-hero-txt"><div class="idm-kicker" id="ofm-title">Add Offer</div>
+        <input id="ofm-name" class="idm-nameinput" placeholder="Offer name"></div>
+    </div>
+    <div class="idm-body">
+      <div class="idm-sec">
+        <div class="idm-sechead">Link</div>
+        <div class="idm-field"><span class="idm-lbl">Unique ID</span><input id="ofm-id" class="mono-in" placeholder="e.g. reviril_adbrt"></div>
+        <div class="idm-field"><span class="idm-lbl">Domain</span><select id="ofm-domain" class="ofsel"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select></div>
+        <div class="idm-field full"><span class="idm-lbl">Destination link <em>the network's tracking link</em></span><input id="ofm-link" class="mono-in" placeholder="https://…"></div>
+      </div>
+      <div class="idm-sec">
+        <div class="idm-sechead">Network & status</div>
+        <div class="idm-field full"><span class="idm-lbl">Network · identity <em>paused networks are not listed</em></span><select id="ofm-net" class="ofsel"></select></div>
+        <div class="idm-field"><span class="idm-lbl">Status</span><select id="ofm-stage" class="ofsel"></select></div>
+        <div class="idm-field"><span class="idm-lbl">Pre-lander</span><select id="ofm-pl" class="ofsel"><option value="">None</option><option value="needed">Pending</option><option value="live">Live</option></select></div>
+      </div>
+      <div class="idm-sec">
+        <div class="idm-sechead">Limits</div>
+        <div class="idm-field"><span class="idm-lbl">Payout</span><input id="ofm-payout" placeholder="$150"></div>
+        <div class="idm-field"><span class="idm-lbl">Conversion rate</span><input id="ofm-cr" placeholder="6-12%"></div>
+        <div class="idm-field"><span class="idm-lbl">Daily cap</span><input id="ofm-daily" type="number" min="0" placeholder="3"></div>
+        <div class="idm-field"><span class="idm-lbl">Weekly cap</span><input id="ofm-weekly" type="number" min="0" placeholder="—"></div>
+        <div class="idm-field"><span class="idm-lbl">Weekly threshold</span><input id="ofm-th" type="number" min="0" step="any" placeholder="1000"></div>
+        <div class="idm-field"><span class="idm-lbl">Threshold in</span><select id="ofm-thtype" class="ofsel"><option value="conversions">Conversions</option><option value="balance">Balance ($)</option></select></div>
+      </div>
+    </div>
+    <div class="idm-foot"><button class="tool-btn solid" onclick="OF.close()">Cancel</button><button class="pbtn" onclick="OF.save()">Save Offer</button></div>
+  </div>
+</div>
+
 <script>
 // ---------- Page projections: layout of each tab with sample data. Nothing is saved yet. ----------
 const $ = id => document.getElementById(id);
@@ -513,17 +583,7 @@ const copyBtn = () => `<button class="mini">${I.copy}</button>`;
 const NETS = [['Mobidea', 'Ryan Foster', '#7c3aed'], ['MobPlus', 'Ryan Foster', '#0891b2'], ['Ad BRT', 'Ryan Foster', '#4f46e5'], ['ClickStack', 'Rajpurohit', '#b45309'], ['VIP Response', 'Rajpurohit', '#15803d'], ['Coastal Vista', 'Ryan Foster', '#65a30d']];
 
 const VIEWS = {
-  offers: { group: 'Campaigns', title: 'Offers', render: () =>
-    kpis([chip('Total offers', 96), chip('Active', 18, 'ok'), chip('Starred', 6, 'warn'), chip('Pre-lander live', 9, 'info')]) +
-    toolbar('Search offers…', btn(I.filter + 'Network') + btn(I.filter + 'Domain') + btn(I.filter + 'Status') + '<span class="grow"></span>' + primary('Add Offer')) +
-    `<div class="cards">${[['Reviril (Adbrt)', 2, '$150', 'risingmax.net/offerid=reviril_adbrt', 'live'], ['Triple Green Farms CBD', 3, '$150', 'trk.supplynutraplus.com/offerid=triplegreenfarms', ''], ['Radiant CBD RF', 5, '$110', 'risingmax.net/offerid=radiant_cbd', 'live'], ['Striction BP', 1, '$130', 'risingmax.net/offerid=strictionbp', 'live'], ['Zenuva', 4, '$103.99', 'mindframemedia.in/offerid=zenuva', ''], ['GlycoMode BS CS', 3, '$140', 'moneywise2026.com/glycomode_cs_bs', 'pending']].map(([n, k, po, link, pl]) => {
-      const [net, idn, c] = NETS[k];
-      return `<div class="ocard" style="border-top-color:${c}">
-        <div class="ocard-top"><span class="ribbon" style="background:${c}">${net} · ${idn}</span>${pl ? `<span class="pl">${dot(pl === 'live' ? '#22c55e' : '#f59e0b')}Pre-lander</span>` : ''}</div>
-        <div class="ocard-head"><b>${n}</b><span class="po">${po}</span></div>
-        <div class="ocard-meta">Cap 3/day · Threshold $1000/week</div>
-        <div class="ocard-link"><span>${esc(link)}</span>${copyBtn()}</div>
-      </div>`; }).join('')}</div>` },
+  offers: { group: 'Campaigns', title: 'Offers', live: true, render: () => OF.html(), mount: () => OF.mount() },
 
   networks: { group: 'Campaigns', title: 'Networks', live: true, render: () => NW.html(), mount: () => NW.mount() },
 
@@ -1060,6 +1120,208 @@ const ID = {
       if (this.open_ && this.editing && this.lc(this.open_) === this.lc(this.editing)) this.open_ = name;
       await this.load();
     } catch (e) { alert('Save failed: ' + e.message); }
+  },
+};
+
+// ---------- Offers (live: offers-api.php + networks) ----------
+const OF = {
+  list: [], nets: [], loaded: false, q: '', net: '', ident: '', dom: '', showOff: false, editingId: null,
+  DOMAINS: ['moneywise2026.com', 'mindframemedia.in', 'risingmax.net', 'trk.supplynutraplus.com', 'direct'],
+  lc: v => (v || '').toLowerCase().trim(),
+  ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  monday(offsetWeeks) { const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7) + 7 * (offsetWeeks || 0)); return this.ymd(t); },
+  fmtWeek(ymd) { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); },
+  netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
+  netOf(o) {
+    const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network));
+    return same.find(n => this.lc(n.identity) === this.lc(o.account)) || (same.length === 1 ? same[0] : null);
+  },
+  path(o) { const d = o.domain || 'moneywise2026.com'; return d === 'direct' ? (o.link || '') : d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
+  link(o, v) { if ((o.domain || '') === 'direct') return o.link || ''; return 'https://' + this.path(o) + (v === 'pre' ? '?prelander=1' : v === 'direct' ? '?prelander=0' : ''); },
+
+  async api(body) {
+    const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  },
+  async load() {
+    const [o, n] = await Promise.all([fetch('offers-api.php').then(r => r.json()).catch(() => []), fetch('networks-api.php?raw=1').then(r => r.json()).catch(() => [])]);
+    this.list = (o || []).filter(x => !x.deleted); this.nets = (n || []).filter(x => !x.deleted);
+    this.loaded = true; this.fillFilters(); this.draw();
+  },
+
+  html() {
+    return `<div id="of-kpis" class="kpis"></div>
+      <div class="tools nw-tools">
+        <label class="search">${I.search}<input id="of-q" placeholder="Search offer, key, link…" value="${esc(this.q)}"></label>
+        <select id="of-net" class="fsel"><option value="">All networks</option></select>
+        <select id="of-ident" class="fsel"><option value="">All identities</option></select>
+        <select id="of-dom" class="fsel"><option value="">All domains</option>${this.DOMAINS.map(d => `<option>${d}</option>`).join('')}</select>
+        <label class="ofchk"><input type="checkbox" id="of-off"${this.showOff ? ' checked' : ''}> Show disabled</label>
+        <span class="grow"></span>
+        <button class="pbtn" id="of-add">${I.plus}Add Offer</button>
+      </div>
+      <div id="of-sections"><div class="muted">Loading…</div></div>`;
+  },
+  mount() {
+    $('of-q').oninput = e => { this.q = e.target.value; this.draw(); };
+    $('of-net').onchange = e => { this.net = e.target.value; this.draw(); };
+    $('of-ident').onchange = e => { this.ident = e.target.value; this.draw(); };
+    $('of-dom').value = this.dom; $('of-dom').onchange = e => { this.dom = e.target.value; this.draw(); };
+    $('of-off').onchange = e => { this.showOff = e.target.checked; this.draw(); };
+    $('of-add').onclick = () => this.open(null, false);
+    const sec = $('of-sections');
+    sec.onclick = e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const id = b.dataset.id, o = this.find(id);
+      ({ toggle: () => this.toggle(id), star: () => this.star(id), edit: () => this.open(o, false), clone: () => this.open(o, true), del: () => this.del(id),
+         copy: () => this.copy(this.link(o, b.dataset.v), b), dest: () => this.copy(o.link || '', b) })[b.dataset.act]();
+    };
+    sec.onchange = e => { const t = e.target; if (t.dataset.stage) this.setStage(t.dataset.stage, t.value); };
+    this.load();
+  },
+  fillFilters() {
+    const live = this.nets.filter(n => this.netState(n) !== 'paused');
+    const names = [...new Set(live.map(n => n.name))].sort((a, b) => a.localeCompare(b));
+    const ids = [...new Set(live.map(n => (n.identity || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    $('of-net').innerHTML = '<option value="">All networks</option>' + names.map(n => `<option${n === this.net ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    $('of-ident').innerHTML = '<option value="">All identities</option>' + ids.map(n => `<option${n === this.ident ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  },
+  find(id) { return this.list.find(o => o.id === id); },
+  copy(text, btn) { navigator.clipboard.writeText(text).catch(() => {}); if (btn) { btn.classList.add('ok'); setTimeout(() => btn.classList.remove('ok'), 900); } },
+
+  // Offers whose network is Paused are never shown; offers with no matching network still are.
+  visible() {
+    const q = this.lc(this.q);
+    return this.list.filter(o => {
+      const n = this.netOf(o);
+      if (n && this.netState(n) === 'paused') return false;
+      if (!this.showOff && o.enabled === false) return false;
+      if (this.net && this.lc(o.network) !== this.lc(this.net)) return false;
+      if (this.ident && this.lc(o.account) !== this.lc(this.ident)) return false;
+      if (this.dom && (o.domain || 'moneywise2026.com') !== this.dom) return false;
+      return !q || [o.name, o.id, o.link, o.network, o.account].some(v => this.lc(v).includes(q));
+    });
+  },
+  draw() {
+    if (!$('of-sections')) return;
+    const all = this.visible(), next = this.monday(1);
+    const byNet = (a, b) => this.lc(a.network).localeCompare(this.lc(b.network)) || this.lc(a.name).localeCompare(this.lc(b.name));
+    const active = all.filter(o => o.stage === 'active').sort(byNet);
+    const ready = all.filter(o => o.stage === 'ready').sort((a, b) => (a.readyWeek || '9').localeCompare(b.readyWeek || '9') || byNet(a, b));
+    const other = all.filter(o => o.stage !== 'active' && o.stage !== 'ready').sort(byNet);
+    const liveCount = this.list.filter(o => o.enabled !== false).length;
+    $('of-kpis').innerHTML = chip('Offers shown', all.length) + chip('Active this week', active.length, 'ok') + chip('Ready to launch', ready.length, 'info')
+      + chip('Live (enabled)', liveCount) + chip('Pre-lander live', this.list.filter(o => o.prelander === 'live').length, 'ok');
+    const sec = (key, title, sub, items) => `<div class="ofsec ${key}"><div class="ofsec-h"><b>${title}</b><span>${sub}</span><em>${items.length}</em></div>
+      <div class="ofgrid">${items.map(o => this.card(o)).join('') || '<div class="muted ofnone">No offers here.</div>'}</div></div>`;
+    $('of-sections').innerHTML = sec('active', 'Active', 'Running this week', active)
+      + sec('ready', 'Ready to Launch', 'Next week (' + this.fmtWeek(next) + ') or the week after', ready)
+      + sec('other', 'All Other Offers', 'Offers of Active and Pending networks', other);
+  },
+  stageSelect(o) {
+    const w1 = this.monday(1), w2 = this.monday(2);
+    const val = o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready:' + (o.readyWeek || w1) : '';
+    const opts = [['active', 'Active · this week'], ['ready:' + w1, 'Ready · ' + this.fmtWeek(w1)], ['ready:' + w2, 'Ready · ' + this.fmtWeek(w2)]];
+    if (val.startsWith('ready:') && !opts.some(x => x[0] === val)) opts.push([val, 'Ready · ' + this.fmtWeek(val.slice(6))]);
+    opts.push(['', 'Other']);
+    const cls = o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready' : 'other';
+    return `<select class="stagesel ${cls}" data-stage="${esc(o.id)}" title="Quick status">${opts.map(([v, l]) => `<option value="${v}"${v === val ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  },
+  card(o) {
+    const n = this.netOf(o), color = (n && n.color) || '#94a3b8', off = o.enabled === false;
+    const ns = n ? this.netState(n) : '';
+    const meta = [o.dailyCap != null && o.dailyCap !== '' ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null && o.cap !== '' ? 'Cap ' + esc(o.cap) + '/week' : '',
+      o.weeklyThreshold != null && o.weeklyThreshold !== '' ? 'Threshold ' + (o.weeklyThresholdType === 'balance' ? '$' + esc(o.weeklyThreshold) : esc(o.weeklyThreshold) + ' conv') + '/week' : ''].filter(Boolean).join(' · ');
+    const pre = o.prelander && (o.domain || '') !== 'direct';
+    const id = esc(o.id);
+    return `<div class="ofc${off ? ' off' : ''}" style="--c:${esc(color)}">
+      <div class="ofc-top"><span class="ofc-rib">${esc(o.network || 'No network')}${o.account ? ' · ' + esc(o.account) : ''}</span>${ns === 'pending' ? '<span class="ofc-np" title="Network is pending">pending</span>' : ''}${this.stageSelect(o)}</div>
+      <div class="ofc-head"><b>${esc(o.name)}</b><span class="ofc-po">${esc(o.payout || '—')}</span></div>
+      <div class="ofc-ctl">
+        <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
+        <button class="ofc-star${o.priority ? ' on' : ''}" data-act="star" data-id="${id}" title="Star">★</button>
+        ${pre ? `<span class="ofc-pl"><i style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></i>Pre-lander</span>` : ''}
+        <span class="grow"></span>
+        <button class="mini" data-act="edit" data-id="${id}" title="Edit">Edit</button><button class="mini" data-act="clone" data-id="${id}" title="Clone">${I.copy}</button><button class="mini del" data-act="del" data-id="${id}" title="Delete">✕</button>
+      </div>
+      ${meta ? `<div class="ofc-meta">${meta}</div>` : ''}
+      <div class="ofc-lnk"><span>${esc(this.path(o))}</span>${pre ? `<button class="mini" data-act="copy" data-v="pre" data-id="${id}">${I.copy}Pre</button><button class="mini" data-act="copy" data-v="direct" data-id="${id}">${I.copy}Direct</button>` : `<button class="mini" data-act="copy" data-v="" data-id="${id}">${I.copy}</button>`}</div>
+    </div>`;
+  },
+
+  async setStage(id, v) {
+    const o = this.find(id); if (!o) return;
+    const prev = { stage: o.stage || '', readyWeek: o.readyWeek || '' };
+    const next = v === 'active' ? { stage: 'active', readyWeek: '' } : v.startsWith('ready:') ? { stage: 'ready', readyWeek: v.slice(6) } : { stage: '', readyWeek: '' };
+    Object.assign(o, next); this.draw();
+    try { await this.api({ _action: 'update', id, ...next }); } catch (e) { Object.assign(o, prev); this.draw(); alert('Failed: ' + e.message); }
+  },
+  async toggle(id) {
+    const o = this.find(id); if (!o) return;
+    const next = o.enabled === false; o.enabled = next; this.draw();
+    try { await this.api({ _action: 'update', id, enabled: next }); } catch (e) { o.enabled = !next; this.draw(); alert('Failed: ' + e.message); }
+  },
+  async star(id) {
+    const o = this.find(id); if (!o) return;
+    const next = !o.priority, n = this.netOf(o);
+    if (next && n && this.netState(n) !== 'active') { alert('This offer\'s network is ' + this.netState(n) + ', so it can\'t be starred.'); return; }
+    o.priority = next; this.draw();
+    try { await this.api({ _action: 'update', id, priority: next }); } catch (e) { o.priority = !next; this.draw(); alert('Failed: ' + e.message); }
+  },
+  async del(id) {
+    const o = this.find(id);
+    if (!o || !confirm('Delete offer "' + o.name + '"? Its traffic link stops working.')) return;
+    try { await this.api({ _action: 'delete', id }); await this.load(); } catch (e) { alert('Delete failed: ' + e.message); }
+  },
+
+  // ---- add / edit / clone ----
+  open(o, clone) {
+    this.editingId = o && !clone ? o.id : null;
+    $('ofm-title').textContent = clone ? 'Clone Offer' : o ? 'Edit Offer' : 'Add Offer';
+    const usable = this.nets.filter(n => this.netState(n) !== 'paused' || (o && n === this.netOf(o)));
+    const cur = o ? this.netOf(o) : null;
+    $('ofm-net').innerHTML = '<option value="">— select network —</option>' + usable.sort((a, b) => (a.name + a.identity).localeCompare(b.name + b.identity))
+      .map(n => `<option value="${esc(n.id)}"${cur === n ? ' selected' : ''}>${esc(n.name)} · ${esc(n.identity || '—')}${this.netState(n) === 'pending' ? ' (pending)' : ''}</option>`).join('');
+    $('ofm-name').value = o ? o.name || '' : '';
+    $('ofm-id').value = o ? (clone ? this.unusedId(o.id) : o.id) : '';
+    $('ofm-id').readOnly = !!(o && !clone);
+    $('ofm-domain').value = o ? o.domain || 'moneywise2026.com' : 'risingmax.net';
+    $('ofm-link').value = o ? o.link || '' : '';
+    $('ofm-payout').value = o ? o.payout || '' : '';
+    $('ofm-cr').value = o ? o.conversionRate || '' : '';
+    $('ofm-daily').value = o && o.dailyCap != null ? o.dailyCap : '';
+    $('ofm-weekly').value = o && o.cap != null ? o.cap : '';
+    $('ofm-th').value = o && o.weeklyThreshold != null ? o.weeklyThreshold : '';
+    $('ofm-thtype').value = o && o.weeklyThresholdType === 'balance' ? 'balance' : 'conversions';
+    $('ofm-pl').value = o && o.prelander ? (clone ? 'needed' : o.prelander) : '';
+    const w1 = this.monday(1), w2 = this.monday(2);
+    $('ofm-stage').innerHTML = `<option value="active">Active · this week</option><option value="ready:${w1}">Ready · ${this.fmtWeek(w1)}</option><option value="ready:${w2}">Ready · ${this.fmtWeek(w2)}</option><option value="">Other</option>`;
+    $('ofm-stage').value = o && !clone ? (o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready:' + (o.readyWeek || w1) : '') : 'ready:' + w1;
+    if ($('ofm-stage').selectedIndex < 0) $('ofm-stage').value = '';
+    $('of-modal').classList.add('open');
+    (clone ? $('ofm-id') : $('ofm-name')).focus();
+  },
+  close() { $('of-modal').classList.remove('open'); },
+  unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
+  async save() {
+    const name = $('ofm-name').value.trim(), link = $('ofm-link').value.trim();
+    const id = this.editingId || $('ofm-id').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (!name) { alert('Offer name required'); return; }
+    if (!id) { alert('Unique ID required'); return; }
+    if (!link) { alert('Destination link required'); return; }
+    const n = this.nets.find(x => x.id === $('ofm-net').value);
+    const num = v => v === '' ? null : Number(v);
+    const st = $('ofm-stage').value;
+    const body = {
+      _action: this.editingId ? 'update' : 'create', id, name, link, domain: $('ofm-domain').value,
+      network: n ? n.name : '', account: n ? n.identity || '' : '', accountEmail: n ? n.email || '' : '',
+      payout: $('ofm-payout').value.trim(), conversionRate: $('ofm-cr').value.trim(),
+      dailyCap: num($('ofm-daily').value), cap: num($('ofm-weekly').value), weeklyThreshold: num($('ofm-th').value), weeklyThresholdType: $('ofm-thtype').value,
+      prelander: $('ofm-pl').value, stage: st === 'active' ? 'active' : st.startsWith('ready:') ? 'ready' : '', readyWeek: st.startsWith('ready:') ? st.slice(6) : '',
+    };
+    try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
   },
 };
 

@@ -59,6 +59,9 @@ if ($action === 'create') {
         'restrictions' => $body['restrictions'] ?? [],
         // Pre-lander plan: '' = none, 'needed' = to be built, 'live' = built and running.
         'prelander' => in_array($body['prelander'] ?? '', ['needed', 'live'], true) ? $body['prelander'] : '',
+        // CRM stage: 'active' = running this week, 'ready' = ready to launch in readyWeek, '' = other.
+        'stage' => in_array($body['stage'] ?? '', ['active', 'ready'], true) ? $body['stage'] : '',
+        'readyWeek' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($body['readyWeek'] ?? '')) ? $body['readyWeek'] : '',
         'color' => $body['color'] ?? '#64748b',
         'createdAt' => gmdate('c'),
     ];
