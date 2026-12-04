@@ -280,7 +280,9 @@ no_cache_headers();
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; background-size: 10px; }
   select.idst.active { background-color: #dcfce7; } select.idst.paused { background-color: #f1f5f9; }
   .idring { display: inline-block; padding: 5px; border-radius: 50%; background: #e7efff; margin-bottom: 10px; position: relative; }
-  .idring .idav.ini { font-size: 21px !important; }
+  .idring .idav.ini { font-size: 28px !important; }
+  .idph { font-size: 11.5px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .idph span { opacity: .75; }
   .idn { font-size: 15px; font-weight: 700; color: var(--text); }
   .ide { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .idstats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 0; padding: 10px 0; border-top: 1px solid #edf1f6; border-bottom: 1px solid #edf1f6; }
@@ -854,9 +856,10 @@ const ID = {
         <span class="blob tl"></span><span class="blob br"></span>
         <button class="idedit" data-edit="${esc(p.name)}" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <select class="idst ${st}" data-status="${esc(p.name)}" title="Change status"><option value="active"${st === 'active' ? ' selected' : ''}>● Active</option><option value="paused"${st === 'paused' ? ' selected' : ''}>● Paused</option></select>
-        <div class="idring">${this.avatar(p, 60)}</div>
+        <div class="idring">${this.avatar(p, 82)}</div>
         <div class="idn">${esc(p.name)}</div>
         <div class="ide">${esc(em || 'no email yet')}</div>
+        ${p.phone ? `<div class="idph">${esc(p.phone)}${p.phoneProvider ? ` <span>· ${esc(p.phoneProvider)}</span>` : ''}</div>` : ''}
         <div class="idstats">
           <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
           <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
