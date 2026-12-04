@@ -372,6 +372,7 @@ no_cache_headers();
   .ofsec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .ofsec-h b { font-size: 14px; } .ofsec-h span { font-size: 12px; color: var(--muted); }
   .ofsec-h em { font-style: normal; margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+  .ofsec.fav .ofsec-h b { color: #b45309; } .ofsec.fav .ofsec-h em { background: #fef3c7; color: #b45309; }
   .ofsec.active .ofsec-h b { color: #15803d; } .ofsec.active .ofsec-h em { background: #dcfce7; color: #15803d; }
   .ofsec.ready .ofsec-h b { color: #1d4ed8; } .ofsec.ready .ofsec-h em { background: var(--blue-soft); color: #1d4ed8; }
   .ofgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -382,7 +383,7 @@ no_cache_headers();
   .ofc-rib { background: var(--c); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px 4px 12px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
   .ofc-np { font-size: 9.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 7px; }
   .stagesel { margin-left: auto; height: 24px; border-radius: 999px; border: 1px solid; padding: 0 6px; font: 600 11px Inter, sans-serif; cursor: pointer; max-width: 140px; }
-  .stagesel.active { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .stagesel.fav { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
   .stagesel.ready { background: var(--blue-soft); color: #1d4ed8; border-color: #bfdbfe; }
   .stagesel.other { background: var(--bg); color: var(--muted); border-color: var(--line); }
   .ofc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -1208,25 +1209,31 @@ const OF = {
     if (!$('of-sections')) return;
     const all = this.visible(), next = this.monday(1);
     const byNet = (a, b) => this.lc(a.network).localeCompare(this.lc(b.network)) || this.lc(a.name).localeCompare(this.lc(b.name));
-    const active = all.filter(o => o.stage === 'active').sort(byNet);
-    const ready = all.filter(o => o.stage === 'ready').sort((a, b) => (a.readyWeek || '9').localeCompare(b.readyWeek || '9') || byNet(a, b));
-    const other = all.filter(o => o.stage !== 'active' && o.stage !== 'ready').sort(byNet);
+    const fav = all.filter(o => this.kind(o) === 'fav').sort(byNet);
+    const ready = all.filter(o => this.kind(o) === 'ready').sort((a, b) => (a.readyWeek || '9').localeCompare(b.readyWeek || '9') || byNet(a, b));
+    const rest = all.filter(o => this.kind(o) === 'active').sort(byNet);
     const liveCount = this.list.filter(o => o.enabled !== false).length;
-    $('of-kpis').innerHTML = chip('Offers shown', all.length) + chip('Active this week', active.length, 'ok') + chip('Ready to launch', ready.length, 'info')
+    $('of-kpis').innerHTML = chip('Offers shown', all.length) + chip('Favourites', fav.length, 'warn') + chip('Ready to launch', ready.length, 'info')
       + chip('Live (enabled)', liveCount) + chip('Pre-lander live', this.list.filter(o => o.prelander === 'live').length, 'ok');
     const sec = (key, title, sub, items) => `<div class="ofsec ${key}"><div class="ofsec-h"><b>${title}</b><span>${sub}</span><em>${items.length}</em></div>
       <div class="ofgrid">${items.map(o => this.card(o)).join('') || '<div class="muted ofnone">No offers here.</div>'}</div></div>`;
-    $('of-sections').innerHTML = sec('active', 'Active', 'Running this week', active)
+    $('of-sections').innerHTML = sec('fav', '★ Favourites', 'Running this week', fav)
       + sec('ready', 'Ready to Launch', 'Next week (' + this.fmtWeek(next) + ') or the week after', ready)
-      + sec('other', 'All Other Offers', 'Offers of Active and Pending networks', other);
+      + sec('active', 'Active', 'All other offers of Active and Pending networks', rest);
+  },
+  // Favourite = starred (the same star the old Offers page uses); Ready = stage 'ready'; else Active.
+  kind(o) { return o.priority ? 'fav' : o.stage === 'ready' ? 'ready' : 'active'; },
+  stageVal(o) { const k = this.kind(o); return k === 'fav' ? 'fav' : k === 'ready' ? 'ready:' + (o.readyWeek || this.monday(1)) : ''; },
+  stageOpts(val) {
+    const w1 = this.monday(1), w2 = this.monday(2);
+    const opts = [['fav', '★ Favourite · this week'], ['ready:' + w1, 'Ready · ' + this.fmtWeek(w1)], ['ready:' + w2, 'Ready · ' + this.fmtWeek(w2)]];
+    if (val && val.startsWith('ready:') && !opts.some(x => x[0] === val)) opts.push([val, 'Ready · ' + this.fmtWeek(val.slice(6))]);
+    opts.push(['', 'Active']);
+    return opts;
   },
   stageSelect(o) {
-    const w1 = this.monday(1), w2 = this.monday(2);
-    const val = o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready:' + (o.readyWeek || w1) : '';
-    const opts = [['active', 'Active · this week'], ['ready:' + w1, 'Ready · ' + this.fmtWeek(w1)], ['ready:' + w2, 'Ready · ' + this.fmtWeek(w2)]];
-    if (val.startsWith('ready:') && !opts.some(x => x[0] === val)) opts.push([val, 'Ready · ' + this.fmtWeek(val.slice(6))]);
-    opts.push(['', 'Other']);
-    const cls = o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready' : 'other';
+    const val = this.stageVal(o), opts = this.stageOpts(val);
+    const cls = { fav: 'fav', ready: 'ready', active: 'other' }[this.kind(o)];
     return `<select class="stagesel ${cls}" data-stage="${esc(o.id)}" title="Quick status">${opts.map(([v, l]) => `<option value="${v}"${v === val ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   },
   card(o) {
@@ -1241,7 +1248,7 @@ const OF = {
       <div class="ofc-head"><b>${esc(o.name)}</b><span class="ofc-po">${esc(o.payout || '—')}</span></div>
       <div class="ofc-ctl">
         <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
-        <button class="ofc-star${o.priority ? ' on' : ''}" data-act="star" data-id="${id}" title="Star">★</button>
+        <button class="ofc-star${o.priority ? ' on' : ''}" data-act="star" data-id="${id}" title="${o.priority ? 'Favourite · click to remove' : 'Make Favourite'}">★</button>
         ${pre ? `<span class="ofc-pl"><i style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></i>Pre-lander</span>` : ''}
         <span class="grow"></span>
         <button class="mini" data-act="edit" data-id="${id}" title="Edit">Edit</button><button class="mini" data-act="clone" data-id="${id}" title="Clone">${I.copy}</button><button class="mini del" data-act="del" data-id="${id}" title="Delete">✕</button>
@@ -1251,10 +1258,13 @@ const OF = {
     </div>`;
   },
 
+  stageFields(v) { return v === 'fav' ? { priority: true, stage: '', readyWeek: '' } : v.startsWith('ready:') ? { priority: false, stage: 'ready', readyWeek: v.slice(6) } : { priority: false, stage: '', readyWeek: '' }; },
   async setStage(id, v) {
     const o = this.find(id); if (!o) return;
-    const prev = { stage: o.stage || '', readyWeek: o.readyWeek || '' };
-    const next = v === 'active' ? { stage: 'active', readyWeek: '' } : v.startsWith('ready:') ? { stage: 'ready', readyWeek: v.slice(6) } : { stage: '', readyWeek: '' };
+    const n = this.netOf(o);
+    if (v === 'fav' && n && this.netState(n) !== 'active') { alert('This offer\'s network is ' + this.netState(n) + ', so it can\'t be a Favourite yet. Mark it Ready to Launch instead.'); this.draw(); return; }
+    const prev = { priority: !!o.priority, stage: o.stage || '', readyWeek: o.readyWeek || '' };
+    const next = this.stageFields(v);
     Object.assign(o, next); this.draw();
     try { await this.api({ _action: 'update', id, ...next }); } catch (e) { Object.assign(o, prev); this.draw(); alert('Failed: ' + e.message); }
   },
@@ -1263,13 +1273,7 @@ const OF = {
     const next = o.enabled === false; o.enabled = next; this.draw();
     try { await this.api({ _action: 'update', id, enabled: next }); } catch (e) { o.enabled = !next; this.draw(); alert('Failed: ' + e.message); }
   },
-  async star(id) {
-    const o = this.find(id); if (!o) return;
-    const next = !o.priority, n = this.netOf(o);
-    if (next && n && this.netState(n) !== 'active') { alert('This offer\'s network is ' + this.netState(n) + ', so it can\'t be starred.'); return; }
-    o.priority = next; this.draw();
-    try { await this.api({ _action: 'update', id, priority: next }); } catch (e) { o.priority = !next; this.draw(); alert('Failed: ' + e.message); }
-  },
+  star(id) { const o = this.find(id); if (o) this.setStage(id, o.priority ? '' : 'fav'); },
   async del(id) {
     const o = this.find(id);
     if (!o || !confirm('Delete offer "' + o.name + '"? Its traffic link stops working.')) return;
@@ -1297,8 +1301,9 @@ const OF = {
     $('ofm-thtype').value = o && o.weeklyThresholdType === 'balance' ? 'balance' : 'conversions';
     $('ofm-pl').value = o && o.prelander ? (clone ? 'needed' : o.prelander) : '';
     const w1 = this.monday(1), w2 = this.monday(2);
-    $('ofm-stage').innerHTML = `<option value="active">Active · this week</option><option value="ready:${w1}">Ready · ${this.fmtWeek(w1)}</option><option value="ready:${w2}">Ready · ${this.fmtWeek(w2)}</option><option value="">Other</option>`;
-    $('ofm-stage').value = o && !clone ? (o.stage === 'active' ? 'active' : o.stage === 'ready' ? 'ready:' + (o.readyWeek || w1) : '') : 'ready:' + w1;
+    const sv = o && !clone ? this.stageVal(o) : 'ready:' + w1;
+    $('ofm-stage').innerHTML = this.stageOpts(sv).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    $('ofm-stage').value = sv;
     if ($('ofm-stage').selectedIndex < 0) $('ofm-stage').value = '';
     $('of-modal').classList.add('open');
     (clone ? $('ofm-id') : $('ofm-name')).focus();
@@ -1319,8 +1324,9 @@ const OF = {
       network: n ? n.name : '', account: n ? n.identity || '' : '', accountEmail: n ? n.email || '' : '',
       payout: $('ofm-payout').value.trim(), conversionRate: $('ofm-cr').value.trim(),
       dailyCap: num($('ofm-daily').value), cap: num($('ofm-weekly').value), weeklyThreshold: num($('ofm-th').value), weeklyThresholdType: $('ofm-thtype').value,
-      prelander: $('ofm-pl').value, stage: st === 'active' ? 'active' : st.startsWith('ready:') ? 'ready' : '', readyWeek: st.startsWith('ready:') ? st.slice(6) : '',
+      prelander: $('ofm-pl').value, ...this.stageFields(st),
     };
+    if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
   },
 };
