@@ -692,7 +692,7 @@ no_cache_headers();
         </section>
       </div>
 
-      <div class="oe-col side">
+      <div class="oe-col oe-side">
         <section class="oe-box">
           <header><span class="oe-n">5</span><div><b>Product image</b><small>Shown big on the card</small></div></header>
           <div class="oe-imgwrap"><div class="oe-img" id="ofm-img"></div></div>
