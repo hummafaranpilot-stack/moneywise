@@ -234,6 +234,31 @@ no_cache_headers();
   .mgrid textarea { height: auto; padding: 7px 9px; resize: vertical; }
   .mgrid input[type=color] { padding: 2px; width: 70px; }
   .mfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+
+  .idcard { padding: 14px 16px; cursor: pointer; transition: border-color .15s; }
+  .idcard:hover { border-color: #bfdbfe; }
+  .idtop { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .idname { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .idname b { font-size: 14px; }
+  .idname span { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .idav { border-radius: 50%; object-fit: cover; flex: none; display: inline-block; }
+  .idav.ini { background: var(--blue); color: #fff; display: inline-grid; place-items: center; font-weight: 600; }
+  .tag .ndot { margin-right: 4px; }
+  .drawer-back { position: fixed; inset: 0; background: rgba(15,23,42,.35); display: none; z-index: 90; }
+  .drawer-back.open { display: block; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 460px; max-width: 100%; background: var(--card); border-left: 1px solid var(--line); overflow-y: auto; padding: 16px 18px 24px; }
+  .dhead { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .dsec { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .dsec h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .dsec .drow:first-of-type { border-top: none; }
+  .dsec .drow { align-items: center; }
+  .dact { display: flex; align-items: center; gap: 10px; border-bottom: none; }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pcell { background: var(--bg); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .pcell span { font-size: 10.5px; color: var(--muted); } .pcell b { font-size: 14px; } .pcell small { font-size: 10.5px; color: var(--muted); }
+  .notesbox { font-size: 12.5px; line-height: 1.55; }
+  .avrow { display: flex; align-items: center; gap: 10px; }
+  .tgrow { display: flex; gap: 6px; } .tgrow input { flex: 1; }
 </style>
 </head>
 <body>
@@ -305,6 +330,29 @@ no_cache_headers();
       <label class="full">Notes<textarea id="nwm-notes" rows="3"></textarea></label>
     </div>
     <div class="mfoot"><button class="tool-btn solid" onclick="NW.close()">Cancel</button><button class="pbtn" onclick="NW.save()">Save Network</button></div>
+  </div>
+</div>
+
+<div class="mback" id="id-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="mbox">
+    <div class="mhead"><b id="idm-title">Add Identity</b><button class="icon-btn" onclick="document.getElementById('id-modal').classList.remove('open')">✕</button></div>
+    <div class="mgrid">
+      <div class="full avrow"><span id="idm-av"></span>
+        <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload picture<input type="file" accept="image/*" hidden onchange="ID.pickFile(this)"></label>
+        <button class="tool-btn" type="button" onclick="ID.setAvatar('')">Remove</button></div>
+      <label>Name *<input id="idm-name" placeholder="e.g. Ryan Foster" oninput="if(!ID.avatarUri) ID.setAvatar('')"></label>
+      <label>Status<select id="idm-status"><option value="active">Active</option><option value="resting">Resting</option><option value="banned">Banned</option></select></label>
+      <label class="full">Emails <span class="opt">comma separated</span><input id="idm-emails"></label>
+      <label class="full">Telegram <span class="opt">username or t.me link</span>
+        <span class="tgrow"><input id="idm-tg" placeholder="@username"><button type="button" class="pbtn" onclick="ID.fetchTg()">Fetch from Telegram</button></span>
+        <span class="opt" id="idm-tgmsg"></span></label>
+      <label>Phone<input id="idm-phone"></label>
+      <label>Media buyer ID<input id="idm-mb" placeholder="e.g. RF_SA_US_934831"></label>
+      <label>Domains <span class="opt">comma separated</span><input id="idm-domains"></label>
+      <label>FB pages <span class="opt">comma separated</span><input id="idm-fb"></label>
+      <label class="full">Notes<textarea id="idm-notes" rows="3"></textarea></label>
+    </div>
+    <div class="mfoot"><button class="tool-btn solid" onclick="document.getElementById('id-modal').classList.remove('open')">Cancel</button><button class="pbtn" onclick="ID.save()">Save Identity</button></div>
   </div>
 </div>
 
@@ -406,10 +454,7 @@ const VIEWS = {
     `<div class="cards">${[['moneywise2026.com', 'Main', 34], ['mindframemedia.in', 'Parked', 6], ['risingmax.net', 'Parked', 21], ['trk.supplynutraplus.com', 'Parked', 2]].map(([d, t, n]) =>
       `<div class="card dcard"><div class="pb-head"><b>${d}</b>${pill('SSL active', 'approved')}</div><div class="drow"><span class="muted">Type</span>${t}</div><div class="drow"><span class="muted">Offers on it</span>${n}</div><div class="drow"><span class="muted">Root page</span>${d === 'risingmax.net' ? 'Server is Running!' : 'Blank'}</div><div class="drow"><span class="muted">Link format</span>${mono(d === 'moneywise2026.com' ? '/{id}' : '/offerid={id}')}</div></div>`).join('')}</div>` },
 
-  identities: { group: 'Campaigns', title: 'Identities', render: () =>
-    toolbar('Search identities…', '<span class="grow"></span>' + primary('Add Identity')) +
-    `<div class="cards">${[['Ryan Foster', 'ryanfoster@risingmax.net', ['Mobidea', 'MobPlus', 'Ad BRT', 'Coastal Vista'], 'RF_SA_US_934831'], ['Rajpurohit', 'rajpurohit.sharma.pvt@gmail.com', ['ClickStack', 'VIP Response', 'Orbio World'], '—'], ['David Jordan', 'contact@supplynutraplus.com', ['ClickStack'], '—']].map(([n, e, nets, mb]) =>
-      `<div class="card dcard"><div class="pb-head"><span class="avatar" style="background:var(--blue)">${n.split(' ').map(x => x[0]).join('')}</span><b>${n}</b></div><div class="drow"><span class="muted">Email</span>${e}</div><div class="drow"><span class="muted">Media buyer ID</span>${mb}</div><div class="tags">${nets.map(x => `<span class="tag">${x}</span>`).join('')}</div></div>`).join('')}</div>` },
+  identities: { group: 'Campaigns', title: 'Identities', live: true, render: () => ID.html(), mount: () => ID.mount() },
 
   'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', render: () =>
     toolbar('Search pages or ad accounts…', btn(I.filter + 'Identity') + '<span class="grow"></span>' + primary('Add Page')) +
@@ -595,6 +640,205 @@ const NW = {
     if (this.editingId || $('nwm-color').dataset.touched) body.color = $('nwm-color').value;
     if (this.clone) { const src = this.list.find(n => n.name === name); if (src && src.status) body.status = src.status; }
     try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
+  },
+};
+
+// ---------- Identities (live: identities-api.php + networks, offers, clicks, conversions) ----------
+const ID = {
+  list: [], nets: [], offers: [], conv: [], clicks: { week: {}, month: {}, all: {} },
+  q: '', status: '', open_: null, editing: null, loaded: false,
+  lc: v => (v || '').toLowerCase().trim(),
+  initials: n => (n || '?').split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase(),
+  ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  ranges() {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    const m1 = new Date(t.getFullYear(), t.getMonth(), 1);
+    return { today: this.ymd(t), week: this.ymd(mon), month: this.ymd(m1) };
+  },
+  netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
+
+  async load() {
+    const r = this.ranges();
+    const get = u => fetch(u).then(x => x.ok ? x.json() : null).catch(() => null);
+    const [ids, nets, offers, sw, sm, sa, pb] = await Promise.all([
+      get('identities-api.php'), get('networks-api.php?raw=1'), get('offers-api.php'),
+      get('stats-api.php?from=' + r.week + '&to=' + r.today), get('stats-api.php?from=' + r.month + '&to=' + r.today), get('stats-api.php?from=2020-01-01&to=' + r.today),
+      get('postbacks-api.php?from=2020-01-01&to=' + r.today)]);
+    this.list = ids || []; this.nets = (nets || []).filter(n => !n.deleted); this.offers = (offers || []).filter(o => !o.deleted);
+    const byOffer = d => Object.fromEntries(((d && d.offers) || []).map(o => [o.offerId, o.valid]));
+    this.clicks = { week: byOffer(sw), month: byOffer(sm), all: byOffer(sa) };
+    this.conv = (pb && pb.conversions) || [];
+    this.loaded = true;
+    this.draw();
+    if (this.open_) this.showPanel(this.open_);
+  },
+  netsOf(name) { return this.nets.filter(n => this.lc(n.identity) === this.lc(name)); },
+  offersOf(name) { return this.offers.filter(o => this.lc(o.account) === this.lc(name)); },
+  perf(name, from) {
+    const ids = new Set(this.offersOf(name).map(o => o.id));
+    const key = from === 'week' ? 'week' : from === 'month' ? 'month' : 'all';
+    const clicks = [...ids].reduce((s, id) => s + (this.clicks[key][id] || 0), 0);
+    const r = this.ranges(), since = key === 'all' ? '' : r[key];
+    const cs = this.conv.filter(c => {
+      const oid = (c.click && c.click.offerId) || c.offerId;
+      return ids.has(oid) && (!since || (c.firstTs || c.ts || '').slice(0, 10) >= since);
+    });
+    const sum = st => cs.filter(c => c.status === st).reduce((s, c) => s + (c.payout || 0), 0);
+    return { clicks, sales: cs.length, approved: sum('approved'), pending: sum('pending') + sum('hold') };
+  },
+  emailsOf(p) { return p.emails && p.emails.length ? p.emails : [...new Set(this.netsOf(p.name).map(n => n.email).concat(this.offersOf(p.name).map(o => o.accountEmail)).filter(Boolean))]; },
+  avatar(p, size) { return p.avatar ? `<img class="idav" style="width:${size}px;height:${size}px" src="${p.avatar}" alt="">` : `<span class="idav ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${esc(this.initials(p.name))}</span>`; },
+  money: v => '$' + Math.round(v).toLocaleString('en-US'),
+
+  html() {
+    return `<div id="id-kpis" class="kpis"></div>
+      <div class="tools nw-tools">
+        <label class="search">${I.search}<input id="id-q" placeholder="Search name, email, network…" value="${esc(this.q)}"></label>
+        <div class="seg" id="id-status">${[['active', 'Active'], ['resting', 'Resting'], ['', 'All']].map(([v, l]) => `<button data-v="${v}" class="${v === this.status ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <span class="grow"></span>
+        <button class="pbtn" id="id-add">${I.plus}Add Identity</button>
+      </div>
+      <div class="cards" id="id-cards"><div class="muted">Loading…</div></div>
+      <div class="drawer-back" id="id-drawer" onclick="if(event.target===this) ID.closePanel()"><div class="drawer" id="id-panel"></div></div>`;
+  },
+  mount() {
+    $('id-q').oninput = e => { this.q = e.target.value; this.draw(); };
+    $('id-status').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.status = b.dataset.v; $('id-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
+    $('id-add').onclick = () => this.edit(null);
+    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
+    this.load();
+  },
+
+  draw() {
+    if (!$('id-cards')) return;
+    const q = this.lc(this.q);
+    const rows = this.list.filter(p => (!this.status || (p.status || 'active') === this.status)
+      && (!q || [p.name, ...this.emailsOf(p), ...this.netsOf(p.name).map(n => n.name), p.telegram, p.mediaBuyerId].some(v => this.lc(v).includes(q))));
+    const week = this.list.map(p => [p, this.perf(p.name, 'week')]).sort((a, b) => b[1].approved - a[1].approved);
+    const top = week[0] && week[0][1].approved > 0 ? week[0][0].name + ' · ' + this.money(week[0][1].approved) : '—';
+    $('id-kpis').innerHTML = chip('Identities', this.list.length) + chip('Active', this.list.filter(p => (p.status || 'active') === 'active').length, 'ok')
+      + chip('Resting', this.list.filter(p => p.status === 'resting').length, 'warn') + chip('Top this week', esc(top), 'info');
+
+    $('id-cards').innerHTML = rows.map(p => {
+      const nets = this.netsOf(p.name), cnt = { active: 0, pending: 0, paused: 0 };
+      nets.forEach(n => cnt[this.netState(n)]++);
+      const live = this.offersOf(p.name).filter(o => o.enabled !== false).length;
+      const w = this.perf(p.name, 'week'), em = this.emailsOf(p)[0] || '';
+      const st = p.status || 'active';
+      return `<div class="card idcard" data-open="${esc(p.name)}">
+        <div class="idtop">${this.avatar(p, 40)}<div class="idname"><b>${esc(p.name)}</b><span class="muted">${esc(em || 'no email yet')}</span></div><span class="status st-${st === 'active' ? 'approved' : st === 'resting' ? 'pending' : 'rejected'}">${st[0].toUpperCase() + st.slice(1)}</span></div>
+        <div class="drow"><span class="muted">Networks</span><span>${cnt.active} active · ${cnt.pending} pending · ${cnt.paused} paused</span></div>
+        <div class="drow"><span class="muted">Offers</span><span>${live} live</span></div>
+        <div class="drow"><span class="muted">This week</span><span>${w.sales} sales · ${this.money(w.approved)} approved</span></div>
+        <div class="tags">${nets.map(n => `<span class="tag"><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
+        ${p.mediaBuyerId ? `<div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${esc(p.mediaBuyerId)} <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></span></div>` : ''}
+      </div>`;
+    }).join('') || `<div class="muted">${this.loaded ? 'No identities match.' : 'Loading…'}</div>`;
+  },
+  find(name) { return this.list.find(p => this.lc(p.name) === this.lc(name)); },
+  copy(text, btn) { navigator.clipboard.writeText(text).catch(() => {}); if (btn) { const o = btn.innerHTML; btn.innerHTML = '✓'; setTimeout(() => btn.innerHTML = o, 1000); } },
+
+  // ---- detail panel ----
+  showPanel(name) {
+    const p = this.find(name); if (!p) return;
+    this.open_ = p.name;
+    const nets = this.netsOf(p.name), offers = this.offersOf(p.name);
+    const per = k => { const x = this.perf(p.name, k); return `<div class="pcell"><span>${{ week: 'This week', month: 'This month', all: 'All time' }[k]}</span><b>${x.sales} sales</b><small>${x.clicks} clicks · ${this.money(x.approved)} approved · ${this.money(x.pending)} pending</small></div>`; };
+    const pillSt = st => `<span class="status st-${st === 'active' ? 'approved' : st === 'pending' ? 'pending' : 'rejected'}">${st}</span>`;
+    const tg = (p.telegram || '').replace(/^@/, '');
+    $('id-panel').innerHTML = `
+      <div class="dhead">${this.avatar(p, 52)}<div class="idname"><b style="font-size:16px">${esc(p.name)}</b><span class="muted">${esc((p.status || 'active'))}</span></div>
+        <button class="mini" onclick="ID.edit(ID.find(${esc(JSON.stringify(p.name))}))">Edit</button><button class="icon-btn" onclick="ID.closePanel()">✕</button></div>
+      <div class="dsec"><h4>Profile</h4>
+        ${this.emailsOf(p).map(e => `<div class="drow"><span class="muted">Email</span><span>${esc(e)} <button class="mini" data-copy="${esc(e)}">${I.copy}</button></span></div>`).join('') || '<div class="drow"><span class="muted">Email</span><span class="muted">—</span></div>'}
+        <div class="drow"><span class="muted">Telegram</span><span>${tg ? `<a href="https://t.me/${esc(tg)}" target="_blank">@${esc(tg)}</a> <button class="mini" data-copy="@${esc(tg)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
+        <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
+        <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
+      </div>
+      <div class="dsec"><h4>Performance</h4><div class="pgrid">${per('week')}${per('month')}${per('all')}</div></div>
+      <div class="dsec"><h4>Networks (${nets.length})</h4>${nets.map(n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`).join('') || '<div class="muted">None</div>'}</div>
+      <div class="dsec"><h4>Offers (${offers.length})</h4>${offers.map(o => {
+          const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + (dom === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
+          return `<div class="drow"><span>${o.enabled === false ? '<span class="muted">' + esc(o.name) + ' (off)</span>' : esc(o.name)}${o.prelander ? ` <span class="ndot" title="Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}" style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></span>` : ''}</span><span><button class="mini" data-copy="${esc(link)}">${I.copy}Link</button></span></div>`; }).join('') || '<div class="muted">None</div>'}</div>
+      <div class="dsec"><h4>Domains / FB Pages</h4>
+        <div class="tags">${(p.domains || []).map(d => `<span class="tag">🌐 ${esc(d)}</span>`).join('')}${(p.fbPages || []).map(d => `<span class="tag">📘 ${esc(d)}</span>`).join('') || ((p.domains || []).length ? '' : '<span class="muted">None added</span>')}</div></div>
+      <div class="dsec"><h4>Notes</h4><div class="notesbox">${p.notes ? esc(p.notes).replace(/\n/g, '<br>') : '<span class="muted">No notes</span>'}</div></div>
+      <div class="dsec dact"><button class="tool-btn" onclick="ID.pause(${esc(JSON.stringify(p.name))})">Pause identity</button><span class="muted" style="font-size:11px">Pauses all ${nets.length} networks of ${esc(p.name)}; their offers stop forwarding.</span></div>`;
+    $('id-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
+    $('id-drawer').classList.add('open');
+  },
+  closePanel() { this.open_ = null; $('id-drawer').classList.remove('open'); },
+
+  async post(body) {
+    const r = await fetch('identities-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  },
+  async pause(name) {
+    const n = this.netsOf(name).filter(x => x.enabled !== false).length;
+    if (!confirm('Pause ' + name + '? ' + n + ' network(s) will be set to Paused and their offers stop forwarding.')) return;
+    try { const r = await this.post({ _action: 'pause', name }); alert('Paused ' + r.pausedNetworks + ' network(s).'); await this.load(); } catch (e) { alert('Failed: ' + e.message); }
+  },
+
+  // ---- add / edit ----
+  edit(p) {
+    this.editing = p ? p.name : null;
+    $('idm-title').textContent = p ? 'Edit Identity' : 'Add Identity';
+    $('idm-name').value = p ? p.name : '';
+    $('idm-emails').value = p ? this.emailsOf(p).join(', ') : '';
+    $('idm-tg').value = p ? p.telegram || '' : '';
+    $('idm-phone').value = p ? p.phone || '' : '';
+    $('idm-status').value = p ? p.status || 'active' : 'active';
+    $('idm-mb').value = p ? p.mediaBuyerId || '' : '';
+    $('idm-domains').value = p ? (p.domains || []).join(', ') : '';
+    $('idm-fb').value = p ? (p.fbPages || []).join(', ') : '';
+    $('idm-notes').value = p ? p.notes || '' : '';
+    this.setAvatar(p ? p.avatar || '' : '');
+    $('idm-tgmsg').textContent = '';
+    $('id-modal').classList.add('open');
+    $('idm-name').focus();
+  },
+  setAvatar(uri) { this.avatarUri = uri; $('idm-av').innerHTML = uri ? `<img class="idav" style="width:56px;height:56px" src="${uri}">` : `<span class="idav ini" style="width:56px;height:56px;font-size:20px">${esc(this.initials($('idm-name').value))}</span>`; },
+  pickFile(input) {
+    const f = input.files && input.files[0]; if (!f) return;
+    const img = new Image(), rd = new FileReader();
+    rd.onload = () => { img.onload = () => {
+      // Shrink to a 160px square so the saved picture stays small.
+      const c = document.createElement('canvas'), S = 160; c.width = c.height = S;
+      const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k;
+      c.getContext('2d').drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+      this.setAvatar(c.toDataURL('image/jpeg', 0.85));
+    }; img.src = rd.result; };
+    rd.readAsDataURL(f); input.value = '';
+  },
+  async fetchTg() {
+    const v = $('idm-tg').value.trim();
+    if (!v) { $('idm-tgmsg').textContent = 'Enter a Telegram username or t.me link first.'; return; }
+    $('idm-tgmsg').textContent = 'Fetching from Telegram…';
+    try {
+      const r = await this.post({ _action: 'tgfetch', telegram: v });
+      $('idm-tg').value = '@' + r.username;
+      if (r.avatar) this.setAvatar(r.avatar);
+      if (r.bio && !$('idm-notes').value.trim()) $('idm-notes').value = 'Telegram bio: ' + r.bio;
+      $('idm-tgmsg').textContent = r.found ? ('Found: ' + (r.name || '@' + r.username) + (r.avatar ? ' · photo added' : ' · no public photo') + (r.bio ? ' · bio added to notes' : '')) : 'No public profile found for @' + r.username + '.';
+    } catch (e) { $('idm-tgmsg').textContent = 'Could not fetch: ' + e.message; }
+  },
+  async save() {
+    const name = $('idm-name').value.trim();
+    if (!name) { alert('Name required'); return; }
+    if (this.editing && this.lc(this.editing) !== this.lc(name)) {
+      if (!confirm('Rename "' + this.editing + '" to "' + name + '"? Every network and offer using the old name will be renamed too.')) return;
+    }
+    try {
+      await this.post({ _action: 'save', originalName: this.editing || '', name, emails: $('idm-emails').value, telegram: $('idm-tg').value.trim(),
+        phone: $('idm-phone').value.trim(), status: $('idm-status').value, mediaBuyerId: $('idm-mb').value.trim(),
+        domains: $('idm-domains').value, fbPages: $('idm-fb').value, notes: $('idm-notes').value, avatar: this.avatarUri || '' });
+      $('id-modal').classList.remove('open');
+      if (this.open_ && this.editing && this.lc(this.open_) === this.lc(this.editing)) this.open_ = name;
+      await this.load();
+    } catch (e) { alert('Save failed: ' + e.message); }
   },
 };
 
