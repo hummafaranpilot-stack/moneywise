@@ -259,6 +259,38 @@ no_cache_headers();
   .notesbox { font-size: 12.5px; line-height: 1.55; }
   .avrow { display: flex; align-items: center; gap: 10px; }
   .tgrow { display: flex; gap: 6px; } .tgrow input { flex: 1; }
+
+  #id-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .idcard2 { position: relative; overflow: hidden; background: var(--card); border-radius: 22px; padding: 26px 22px 22px; text-align: center; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04); border: 1px solid #eef2f7; transition: transform .15s, box-shadow .15s; }
+  .idcard2:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(15,23,42,.09); }
+  .idcard2 .blob { position: absolute; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(59,130,246,.22), rgba(59,130,246,0) 70%); pointer-events: none; }
+  .idcard2 .blob.tl { top: -60px; left: -60px; }
+  .idcard2 .blob.br { bottom: -60px; right: -60px; }
+  .idst { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .idst i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .idst.active { background: #dcfce7; color: #15803d; } .idst.active i { background: #16a34a; }
+  .idst.resting { background: #fef3c7; color: #b45309; } .idst.resting i { background: #f59e0b; }
+  .idst.banned { background: #fee2e2; color: #b91c1c; } .idst.banned i { background: #dc2626; }
+  .idring { display: inline-block; padding: 7px; border-radius: 50%; background: #e7efff; margin-bottom: 10px; position: relative; }
+  .idring .idav.ini { font-size: 30px !important; }
+  .idn { font-size: 19px; font-weight: 700; color: var(--text); }
+  .ide { font-size: 13px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .idstats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 14px 0; border-top: 1px solid #edf1f6; border-bottom: 1px solid #edf1f6; }
+  .idstats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .idstats > div + div { border-left: 1px solid #edf1f6; }
+  .idstats .ic svg { width: 22px; height: 22px; }
+  .idstats b { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.2; }
+  .idstats small { font-size: 12px; color: var(--muted); }
+  .idsub { display: flex; justify-content: center; flex-wrap: wrap; gap: 0; margin: 12px 0 14px; font-size: 12px; color: #475569; }
+  .idsub span { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; }
+  .idsub span + span { border-left: 1px solid #e2e8f0; }
+  .idsub svg { width: 14px; height: 14px; color: #475569; }
+  .idtags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .idtags span { display: inline-flex; align-items: center; gap: 6px; background: #f1f5fb; border-radius: 999px; padding: 4px 11px; font-size: 12px; color: var(--text); }
+  .idtags i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .idmb { margin-top: 12px; font-size: 11.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  body.dark .idcard2 { border-color: var(--line); } body.dark .idring { background: #1e3a5f; } body.dark .idtags span { background: var(--bg); }
 </style>
 </head>
 <body>
@@ -728,13 +760,28 @@ const ID = {
       const live = this.offersOf(p.name).filter(o => o.enabled !== false).length;
       const w = this.perf(p.name, 'week'), em = this.emailsOf(p)[0] || '';
       const st = p.status || 'active';
-      return `<div class="card idcard" data-open="${esc(p.name)}">
-        <div class="idtop">${this.avatar(p, 40)}<div class="idname"><b>${esc(p.name)}</b><span class="muted">${esc(em || 'no email yet')}</span></div><span class="status st-${st === 'active' ? 'approved' : st === 'resting' ? 'pending' : 'rejected'}">${st[0].toUpperCase() + st.slice(1)}</span></div>
-        <div class="drow"><span class="muted">Networks</span><span>${cnt.active} active · ${cnt.pending} pending · ${cnt.paused} paused</span></div>
-        <div class="drow"><span class="muted">Offers</span><span>${live} live</span></div>
-        <div class="drow"><span class="muted">This week</span><span>${w.sales} sales · ${this.money(w.approved)} approved</span></div>
-        <div class="tags">${nets.map(n => `<span class="tag"><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
-        ${p.mediaBuyerId ? `<div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${esc(p.mediaBuyerId)} <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></span></div>` : ''}
+      const icNet = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="15" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M8 13.5l2.6-4.2M13.4 9.3l2.6 4.2"/></svg>';
+      const icOff = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v3H3V9a2 2 0 0 1 2-2h2V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/><path d="M3 13.5h7v1.5h4v-1.5h7V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+      const icCal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1"/></svg>';
+      const icClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+      const icPause = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+      const icBars = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>';
+      return `<div class="idcard2" data-open="${esc(p.name)}">
+        <span class="blob tl"></span><span class="blob br"></span>
+        <span class="idst ${st}"><i></i>${st[0].toUpperCase() + st.slice(1)}</span>
+        <div class="idring">${this.avatar(p, 84)}</div>
+        <div class="idn">${esc(p.name)}</div>
+        <div class="ide">${esc(em || 'no email yet')}</div>
+        <div class="idstats">
+          <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
+          <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
+          <div><span class="ic" style="color:#3b82f6">${icCal}</span><b>${this.money(w.approved)}</b><small>This Week</small></div>
+        </div>
+        <div class="idsub">
+          <span>${icClock}${cnt.pending} Pending</span><span>${icPause}${cnt.paused} Paused</span><span>${icBars}${w.sales} Sales · ${this.money(w.approved)} Approved</span>
+        </div>
+        <div class="idtags">${nets.map(n => `<span><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
+        ${p.mediaBuyerId ? `<div class="idmb"><span class="muted">Media buyer ID</span> <span class="mono">${esc(p.mediaBuyerId)}</span> <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></div>` : ''}
       </div>`;
     }).join('') || `<div class="muted">${this.loaded ? 'No identities match.' : 'Loading…'}</div>`;
   },
