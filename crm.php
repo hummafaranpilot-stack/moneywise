@@ -511,18 +511,42 @@ no_cache_headers();
   .dlink code { font: 500 11px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ofc2 { cursor: pointer; }
 
-  .lb { display: flex; flex-direction: column; gap: 16px; max-width: 1200px; }
-  .lb-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 960px) { .lb-cols { grid-template-columns: 1fr; } }
+  /* ---- Link Builder ---- */
+  .lb { display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
   .lb .oe-box > header .grow { flex: 1; }
-  .lb-row { display: grid; grid-template-columns: 1fr auto 1.1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .lb-row input, .lb-row select { height: 36px; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 12.5px Inter, sans-serif; min-width: 0; }
-  .lb-eq { color: var(--muted); font-weight: 700; }
-  .lb-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; }
-  .lb-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-  .lb-opts code { font-size: 11.5px; }
-  .lb-save { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .lb-head { display: grid; grid-template-columns: 1fr 34px 1fr 34px; gap: 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+  .lb-row { display: grid; grid-template-columns: 1fr 34px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .lb-row input, .lb-row select, .lb-pb input { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 11px; background: var(--card); color: var(--text); font: 500 12.5px ui-monospace, Menlo, monospace; min-width: 0; width: 100%; }
+  .lb-row input:focus, .lb-row select:focus, .lb-pb input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .lb-row input.bad { border-color: #f87171; }
+  .lb-eq { color: var(--muted); font-weight: 700; text-align: center; }
+  .lb-row .del { height: 34px; width: 34px; padding: 0; justify-content: center; }
+  .lb-add { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  .lb-url { display: flex; flex-direction: column; gap: 10px; }
+  .lb-urlbox { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .lb-urlbox > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .lb-urlbox > div span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .lb-urlbox code { display: block; font: 500 12px/1.6 ui-monospace, Menlo, monospace; word-break: break-all; }
+  .lb-urlbox code .k { color: var(--blue); } .lb-urlbox code .m { color: #b45309; } .lb-urlbox code .b { color: var(--muted); }
+  .lb-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 4px; }
+  .lb-info > div { background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; min-width: 0; }
+  .lb-info small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .lb-info b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .lb-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+  .lb-tbl th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .lb-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .lb-tbl td.mono, .lb-pb .mono { font: 500 12px ui-monospace, Menlo, monospace; }
+  .lb-ok { margin-top: 8px; font-size: 11.5px; color: #15803d; background: #f0fdf4; border-radius: 8px; padding: 6px 9px; }
+  .lb-pb { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 12px; }
+  .lb-pb label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+  .lb-pb label small { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lb-save { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 -4px 14px rgba(15,23,42,.06); }
   .lb-save .grow { flex: 1; }
+  @media (max-width: 640px) {
+    .lb-head { display: none; }
+    .lb-row { grid-template-columns: 1fr 1fr 34px; } .lb-row .lb-eq { display: none; }
+    .lb-pb { grid-template-columns: 1fr; }
+  }
 
   .plo { display: flex; align-items: center; gap: 10px; }
   .plo img { width: 34px; height: 44px; object-fit: contain; flex: none; }
@@ -756,7 +780,7 @@ const VIEWS = {
 
   prelanders: { group: 'Campaigns', title: 'Pre-landers', live: true, render: () => PL.html(), mount: () => PL.mount() },
 
-  'link-builder': { group: 'Campaigns', title: 'Link Builder', live: true, render: () => `<div class="card" style="padding:40px;text-align:center"><b style="font-size:14px">Link Builder</b><div class="muted" style="margin-top:6px;font-size:12.5px">This page is waiting for its design.</div></div>` },
+  'link-builder': { group: 'Campaigns', title: 'Link Builder', live: true, render: () => LB.html(), mount: () => LB.mount() },
 
   clicks: { group: 'Tracking', title: 'Clicks', render: () =>
     `<div class="seg big"><button class="on">Today</button><button>Yesterday</button><button>7 days</button><button>30 days</button><button>All time</button></div>` +
@@ -1668,6 +1692,185 @@ const PL = {
   preview(o) { $('plm-title').textContent = o.name + (o.title ? ' · ' + o.title : ''); $('plm-if').src = 'prelander-preview.php?id=' + encodeURIComponent(o.id); this.width(390); $('pl-modal').classList.add('open'); },
   width(w) { $('plm-if').style.width = w + 'px'; $('plm-m').classList.toggle('on', w === 390); $('plm-d').classList.toggle('on', w !== 390); },
   closePreview() { $('pl-modal').classList.remove('open'); $('plm-if').src = 'about:blank'; },
+};
+
+// ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
+const LB = {
+  offers: [], nets: [], offerId: '', rows: [], pb: {}, dirty: false,
+  // Macros the admin picks for each network parameter, with what fills them.
+  MACROS: [
+    ['Click ID', [['{clickid}', 'Click ID'], ['{fbclid}', 'Facebook click ID'], ['{gclid}', 'Google click ID'], ['{ttclid}', 'TikTok click ID']]],
+    ['Campaign', [['{campaign_id}', 'Campaign ID'], ['{adset_id}', 'Ad set ID'], ['{ad_id}', 'Ad ID'], ['{ad_placement}', 'Ad placement']]],
+  ],
+  CLICK: ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'],
+  SOURCE: { '{fbclid}': 'Facebook', '{gclid}': 'Google', '{ttclid}': 'TikTok' },
+  lc: v => (v || '').toLowerCase().trim(),
+  find(id) { return this.offers.find(o => o.id === id); },
+  netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
+  netOf(o) { const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network)); return same.find(n => this.lc(n.identity) === this.lc(o.account)) || (same.length === 1 ? same[0] : null); },
+  dom(o) { return o.domain || 'moneywise2026.com'; },
+  hasPre(o) { return !!o.prelander && this.dom(o) !== 'direct'; },
+  // Postback always goes to the offer's own domain (direct offers fall back to the main one).
+  pbDomain(o) { const d = this.dom(o); return d === 'direct' ? 'moneywise2026.com' : d; },
+  macroOk(v) { return this.MACROS.some(([, l]) => l.some(([m]) => m === v)); },
+  // Keep { } [ ] readable in the URL so the network / ad platform can replace them.
+  enc: v => encodeURIComponent(v).replace(/%7B/g, '{').replace(/%7D/g, '}').replace(/%5B/g, '[').replace(/%5D/g, ']'),
+
+  html() {
+    return `<div class="lb">
+      <section class="oe-box">
+        <header><span class="oe-n">1</span><div><b>Offer</b><small>Choose the offer to build its traffic link</small></div></header>
+        <select id="lb-offer" class="ofsel" style="width:100%"></select>
+        <div id="lb-offerinfo" style="margin-top:10px"></div>
+      </section>
+      <section class="oe-box" id="lb-s2">
+        <header><span class="oe-n">2</span><div><b>Parameters</b><small>Left: the network's parameter name (click id, sub ids). Right: the macro that fills it.</small></div></header>
+        <div class="lb-head"><span>Network parameter</span><span></span><span>Macro</span><span></span></div>
+        <div id="lb-rows"></div>
+        <div class="lb-add"><button type="button" class="tool-btn" id="lb-addrow">${I.plus}Add parameter</button><span class="grow"></span><span class="muted" id="lb-copyfrom" style="font-size:11.5px"></span></div>
+      </section>
+      <section class="oe-box" id="lb-s3">
+        <header><span class="oe-n">3</span><div><b>Final URL</b><small>Ready to paste into the ad</small></div></header>
+        <div id="lb-out" class="lb-url"></div>
+      </section>
+      <section class="oe-box" id="lb-s4">
+        <header><span class="oe-n">4</span><div><b>Postback</b><small>Give this URL to the network. Enter the network's own macros for each value.</small></div></header>
+        <div class="lb-pb">
+          <label>Click ID macro <small>The network's macro that returns our click id</small><input id="lb-pb-clickid" placeholder="{sub1}"></label>
+          <label>Transaction ID macro <small>Unique id of the conversion</small><input id="lb-pb-txid" placeholder="{transaction_id}"></label>
+          <label>Payout macro <small>Amount paid for the conversion</small><input id="lb-pb-payout" placeholder="{payout}"></label>
+          <label>Status <small>Macro, or 1 if the network only fires on approved sales</small><input id="lb-pb-status" placeholder="1"></label>
+        </div>
+        <div id="lb-pbout" style="margin-top:12px"></div>
+      </section>
+      <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><button class="pbtn" id="lb-saveb">Save for this offer</button></div>
+    </div>`;
+  },
+  async mount() {
+    const get = u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => []);
+    const [o, n] = await Promise.all([get('offers-api.php'), get('networks-api.php?raw=1')]);
+    this.offers = (o || []).filter(x => !x.deleted && x.enabled !== false); this.nets = (n || []).filter(x => !x.deleted);
+    const grp = k => this.offers.filter(x => (x.priority ? 'fav' : x.stage === 'ready' ? 'ready' : 'other') === k).sort((a, b) => a.name.localeCompare(b.name));
+    const opt = x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.network || 'no network')}${Array.isArray(x.params) && x.params.length ? ' ✓' : ''}</option>`;
+    $('lb-offer').innerHTML = '<option value="">— choose an offer —</option>'
+      + [['fav', '★ Favourites'], ['ready', 'Ready to Launch'], ['other', 'All other offers']].map(([k, l]) => { const g = grp(k); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; }).join('');
+    $('lb-offer').onchange = e => { if (this.dirty && !confirm('Changes on this offer are not saved. Leave them?')) { e.target.value = this.offerId; return; } this.pick(e.target.value); };
+    $('lb-addrow').onclick = () => { this.rows.push({ key: '', val: this.rows.some(r => this.CLICK.includes(r.val)) ? '{campaign_id}' : '{fbclid}' }); this.touch(); this.drawRows(); const ins = $('lb-rows').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); };
+    ['clickid', 'txid', 'payout', 'status'].forEach(k => { $('lb-pb-' + k).oninput = e => { this.pb[k] = e.target.value.trim(); this.touch(); this.pbOut(); }; });
+    $('lb-saveb').onclick = () => this.save();
+    $('lb-out').onclick = $('lb-pbout').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
+    const want = this.offerId;
+    if (want && this.find(want)) { $('lb-offer').value = want; this.pick(want); } else this.pick('');
+  },
+  touch() { this.dirty = true; $('lb-msg').textContent = 'Changed, not saved.'; },
+  pick(id) {
+    this.offerId = id; this.dirty = false;
+    const o = this.find(id);
+    ['lb-s2', 'lb-s3', 'lb-s4'].forEach(s => $(s).style.opacity = o ? '' : '.5');
+    $('lb-saveb').disabled = !o;
+    if (!o) { $('lb-offerinfo').innerHTML = '<div class="oe-info muted">Choose an offer to start.</div>'; this.rows = []; this.pb = {}; $('lb-copyfrom').textContent = ''; this.fillPb(); this.drawRows(); $('lb-msg').textContent = ''; return; }
+    const n = this.netOf(o);
+    $('lb-offerinfo').innerHTML = `<div class="oe-info"><div class="oe-net"><i style="background:${esc((n && n.color) || '#94a3b8')}"></i><b>${esc(o.network || 'No network')}</b><span>· ${esc(o.account || '—')}</span>${n ? `<em class="st-${this.netState(n)}">${this.netState(n)}</em>` : ''}</div>
+      <div class="oe-netgrid"><span>Offer ID</span><b class="mono">${esc(o.id)}</b><span>Domain</span><b>${esc(this.dom(o) === 'direct' ? 'Direct (no MoneyWise domain)' : this.dom(o))}</b><span>Destination</span><b class="mono" title="${esc(o.link || '')}">${esc(o.link || '—')}</b><span>Pre-lander</span><b>${o.prelander === 'live' ? 'Live' : o.prelander === 'needed' ? 'Pending' : 'None'}</b></div></div>`;
+    // Saved mapping first; else copy the last saved mapping of an offer on the same network.
+    const clean = list => (list || []).filter(r => r && r.key).map(r => ({ key: r.key, val: this.macroOk(r.val) ? r.val : '{fbclid}' }));
+    let rows = clean(o.params), pb = o.postback || {}, msg = rows.length ? 'Saved settings loaded.' : '';
+    $('lb-copyfrom').textContent = '';
+    if (!rows.length) {
+      const twin = this.offers.filter(x => x.id !== o.id && this.lc(x.network) && this.lc(x.network) === this.lc(o.network) && Array.isArray(x.params) && x.params.length)
+        .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
+      if (twin) { rows = clean(twin.params); if (!o.postback) pb = { ...(twin.postback || {}) }; $('lb-copyfrom').textContent = 'Copied from ' + twin.name + ' (same network)'; msg = 'Filled from another ' + (o.network || '') + ' offer. Check it, then save.'; }
+    }
+    this.rows = rows.length ? rows : [{ key: '', val: '{fbclid}' }];
+    this.pb = { clickid: pb.clickid || '', txid: pb.txid || '', payout: pb.payout || '', status: pb.status || '' };
+    $('lb-msg').textContent = msg || 'New: add the network\'s parameters.';
+    this.fillPb(); this.drawRows();
+  },
+  fillPb() { ['clickid', 'txid', 'payout', 'status'].forEach(k => $('lb-pb-' + k).value = this.pb[k] || ''); },
+  drawRows() {
+    const keys = this.rows.map(r => this.lc(r.key));
+    $('lb-rows').innerHTML = this.rows.map((r, i) => `<div class="lb-row" data-i="${i}">
+      <input data-f="key" placeholder="e.g. sub1, click_id" value="${esc(r.key)}" spellcheck="false" autocomplete="off"${r.key && keys.indexOf(this.lc(r.key)) !== i ? ' class="bad" title="Same parameter twice"' : ''}>
+      <span class="lb-eq">=</span>
+      <select data-f="val">${this.MACROS.map(([g, l]) => `<optgroup label="${g}">${l.map(([v, t]) => `<option value="${v}"${v === r.val ? ' selected' : ''}>${v}  ·  ${t}</option>`).join('')}</optgroup>`).join('')}</select>
+      <button type="button" class="mini del" data-rm="${i}" title="Remove">✕</button></div>`).join('') || '<div class="muted" style="margin-bottom:8px">No parameters yet.</div>';
+    $('lb-rows').oninput = $('lb-rows').onchange = e => {
+      const row = e.target.closest('.lb-row'); if (!row || !e.target.dataset.f) return;
+      this.rows[+row.dataset.i][e.target.dataset.f] = e.target.dataset.f === 'key' ? e.target.value.replace(/[\s&=?#]/g, '') : e.target.value;
+      if (e.target.dataset.f === 'key' && e.target.value !== this.rows[+row.dataset.i].key) e.target.value = this.rows[+row.dataset.i].key;
+      this.touch();
+      if (e.type === 'change' && e.target.dataset.f === 'val') this.drawRows(); else this.out();
+    };
+    $('lb-rows').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { this.rows.splice(+b.dataset.rm, 1); this.touch(); this.drawRows(); } };
+    this.out();
+  },
+  used() { return this.rows.filter(r => r.key.trim()); },
+  base(o) { const d = this.dom(o); return d === 'direct' ? (o.link || '') : 'https://' + d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
+  build(o, variant) {
+    const base = this.base(o);
+    const parts = this.used().map(r => this.enc(r.key) + '=' + r.val);
+    if (variant === 'pre') parts.push('prelander=1'); else if (variant === 'direct') parts.push('prelander=0');
+    return base + (parts.length ? (base.includes('?') ? '&' : '?') + parts.join('&') : '');
+  },
+  // Same URL, coloured: base grey, parameter names blue, macros amber.
+  paint(url) {
+    const q = url.indexOf('?'); if (q < 0) return `<span class="b">${esc(url)}</span>`;
+    return `<span class="b">${esc(url.slice(0, q + 1))}</span>` + url.slice(q + 1).split('&').map(p => { const [k, ...v] = p.split('='); return `<span class="k">${esc(k)}</span>=<span class="${/^[{[]/.test(v.join('=')) ? 'm' : ''}">${esc(v.join('='))}</span>`; }).join('&amp;');
+  },
+  out() {
+    const o = this.find(this.offerId);
+    if (!o) { $('lb-out').innerHTML = '<div class="muted">The link appears here.</div>'; this.pbOut(); return; }
+    const list = this.hasPre(o) ? [['With pre-lander', this.build(o, 'pre')], ['Direct (no pre-lander)', this.build(o, 'direct')]] : [[this.dom(o) === 'direct' ? 'Direct link' : 'Traffic link', this.build(o, '')]];
+    const used = this.used(), click = used.find(r => this.CLICK.includes(r.val));
+    const srcs = [...new Set(used.map(r => this.SOURCE[r.val]).filter(Boolean))];
+    const dup = used.length !== new Set(used.map(r => this.lc(r.key))).size;
+    const warns = [];
+    if (!used.length) warns.push('No parameters: the network will not get a click id.');
+    else if (!click) warns.push('No parameter carries a click id ({clickid}, {fbclid}, {gclid} or {ttclid}). Conversions cannot be matched to clicks.');
+    if (dup) warns.push('The same parameter name is used twice.');
+    if (srcs.length > 1) warns.push('Click ids of different platforms (' + srcs.join(', ') + ') are mixed in one link.');
+    if (this.dom(o) === 'direct') warns.push('Direct domain: no MoneyWise redirect, so no US check and no click tracking.');
+    if (o.prelander === 'needed') warns.push('Pre-lander is pending, so only the direct link works for now.');
+    $('lb-out').innerHTML = list.map(([k, v]) => `<div class="lb-urlbox"><div><span>${k}</span><button type="button" class="mini" data-copy="${esc(v)}">${I.copy}Copy</button></div><code>${this.paint(v)}</code></div>`).join('')
+      + `<div class="lb-info">
+          <div><small>Domain</small><b>${esc(this.dom(o) === 'direct' ? 'Direct' : this.dom(o))}</b></div>
+          <div><small>Network</small><b>${esc(o.network || '—')}</b></div>
+          <div><small>Click ID goes in</small><b class="mono">${click ? esc(click.key) + ' = ' + esc(click.val) : '<span style="color:#b91c1c">not set</span>'}</b></div>
+          <div><small>Traffic source</small><b>${srcs.join(', ') || (click ? 'Any (generic {clickid})' : '—')}</b></div>
+        </div>`
+      + (used.length ? `<table class="lb-tbl"><thead><tr><th>Parameter</th><th>Macro</th><th>Filled with</th></tr></thead><tbody>${used.map(r => `<tr><td class="mono">${esc(r.key)}</td><td class="mono">${esc(r.val)}</td><td>${esc(this.MACROS.flatMap(([, l]) => l).find(([m]) => m === r.val)?.[1] || '')}</td></tr>`).join('')}</tbody></table>` : '')
+      + warns.map(w => `<div class="oe-warn">${esc(w)}</div>`).join('');
+    this.pbOut();
+  },
+  pbUrl(o) {
+    const v = (k, d) => this.enc(this.pb[k] || d);
+    return 'https://' + this.pbDomain(o) + '/postback.php?clickid=' + v('clickid', '{CLICK_ID}') + '&txid=' + v('txid', '{TRANSACTION_ID}') + '&payout=' + v('payout', '{PAYOUT}') + '&status=' + v('status', '1') + '&offer=' + this.enc(o.id);
+  },
+  pbOut() {
+    const o = this.find(this.offerId);
+    if (!o) { $('lb-pbout').innerHTML = ''; return; }
+    const click = this.used().find(r => this.CLICK.includes(r.val));
+    $('lb-pb-clickid').placeholder = click ? '{' + click.key + '}' : '{sub1}';
+    const url = this.pbUrl(o), miss = ['clickid', 'txid', 'payout'].filter(k => !this.pb[k]);
+    $('lb-pbout').innerHTML = `<div class="lb-urlbox"><div><span>Postback URL · ${esc(this.pbDomain(o))}</span><button type="button" class="mini" data-copy="${esc(url)}">${I.copy}Copy</button></div><code>${this.paint(url)}</code></div>`
+      + (click ? `<div class="oe-info" style="margin-top:8px;font-size:12px">Our click id goes to the network in <b class="mono">${esc(click.key)}</b>. In the postback, use the network's macro that sends <b class="mono">${esc(click.key)}</b> back (often <span class="mono">{${esc(click.key)}}</span>).</div>` : '')
+      + (this.dom(o) === 'direct' ? '<div class="oe-warn">This offer has no domain of its own, so the postback uses moneywise2026.com.</div>' : '')
+      + (miss.length ? `<div class="oe-warn">Fill in: ${miss.map(k => ({ clickid: 'Click ID', txid: 'Transaction ID', payout: 'Payout' })[k]).join(', ')}.</div>` : '<div class="lb-ok">Postback is complete.</div>');
+  },
+  async save() {
+    const o = this.find(this.offerId); if (!o) return;
+    const params = this.used().map(r => ({ key: r.key.trim(), val: r.val }));
+    const postback = { ...this.pb };
+    $('lb-saveb').disabled = true;
+    try {
+      const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id: o.id, params, postback }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      o.params = params; o.postback = postback; this.dirty = false;
+      const op = $('lb-offer').selectedOptions[0]; if (op && !op.textContent.endsWith(' ✓')) op.textContent += ' ✓';
+      $('lb-msg').textContent = '✓ Saved. This offer opens with these settings next time.';
+    } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
+    $('lb-saveb').disabled = false;
+  },
 };
 
 function show(route) {
