@@ -9,6 +9,7 @@ no_cache_headers();
 <head>
 <meta charset="utf-8">
 <title>MoneyWise — Statistics</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
   * { box-sizing: border-box; }
   body {

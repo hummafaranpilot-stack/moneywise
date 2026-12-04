@@ -10,6 +10,7 @@ no_cache_headers();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MoneyWise — Networks</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
   * { box-sizing: border-box; }
   html, body { overflow-x: hidden; }
