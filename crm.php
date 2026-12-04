@@ -538,6 +538,17 @@ no_cache_headers();
   .db-clock .t span { font-size: 13px; font-weight: 700; color: #4ade80; margin-left: 1px; }
   .db-clock .t small { font-size: 10.5px; font-weight: 700; color: #94a3b8; margin-left: 5px; font-family: Inter, sans-serif; }
   @keyframes dbPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+  .db-cbo { display: flex; flex-direction: column; gap: 10px; max-height: 318px; overflow: auto; padding-right: 4px; }
+  .db-cbr { display: flex; align-items: center; gap: 10px; }
+  .db-cbr .g { flex: 1; min-width: 0; }
+  .db-cbr .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 4px; }
+  .db-cbr .t > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .db-cbr .t span { white-space: nowrap; font-variant-numeric: tabular-nums; } .db-cbr .t em { font-style: normal; color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .db-cbr i { display: block; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .db-cbr u { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+  .db-cbr small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .db-cbt { display: flex; align-items: baseline; gap: 8px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: 13px; flex-wrap: wrap; }
+  .db-cbt span { font-weight: 600; } .db-cbt b { margin-left: auto; font-size: 16px; font-variant-numeric: tabular-nums; } .db-cbt small { width: 100%; text-align: right; font-size: 11px; color: var(--muted); }
   .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
@@ -1956,7 +1967,10 @@ const DB = {
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
-      <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
+      <div class="db-row r21">
+        <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
+        <section class="db-card"><header><b>Clicks by offer</b><small>Valid US clicks in the range</small></header><div id="db-cbo"></div></section>
+      </div>
       <div class="db-row r32">
         <section class="db-card"><header><b>Top offers</b><small>Top 6 by revenue in the range</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
@@ -2021,7 +2035,7 @@ const DB = {
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
-    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs();
+    this.chart(); NT.set(d.alerts || []); this.byOffer(); this.top(); this.conv(); this.favs();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
@@ -2041,6 +2055,16 @@ const DB = {
     const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('db-chart').appendChild(tipEl);
     $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
+  },
+  // Every offer that got a click; the valid clicks add up to the Clicks tile.
+  byOffer() {
+    const l = this.data.clicksByOffer || [], t = this.data.totals, max = Math.max(1, ...l.map(o => o.valid));
+    const sum = l.reduce((a, o) => a + o.valid, 0), blocked = l.reduce((a, o) => a + o.blocked, 0);
+    $('db-cbo').innerHTML = l.length ? `<div class="db-cbo">${l.map(o => `<div class="db-cbr" title="${esc(o.name)}: ${o.valid} valid${o.blocked ? ', ' + o.blocked + ' blocked' : ''}${o.conv ? ', ' + o.conv + ' conversions' : ''}">
+        ${this.dot(o)}<div class="g"><div class="t"><b>${esc(o.name)}</b><span><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em></span></div>
+        <i><u style="width:${o.valid / max * 100}%"></u></i>${o.blocked ? `<small>+${this.num(o.blocked)} blocked</small>` : ''}</div></div>`).join('')}</div>
+      <div class="db-cbt"><span>Total</span><b>${this.num(sum)}</b>${blocked ? `<small>+ ${this.num(blocked)} blocked = ${this.num(sum + blocked)} all clicks</small>` : ''}</div>`
+      : '<div class="db-empty">No clicks in this range.</div>';
   },
   dot(o) { return o.image ? `<img class="db-img" src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="db-img ph" style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`; },
   top() {

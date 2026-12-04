@@ -174,6 +174,14 @@ foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t);
 usort($top, fn($a, $b) => [$b['approvedUsd'] + $b['pendingUsd'], $b['conv'], $b['valid']] <=> [$a['approvedUsd'] + $a['pendingUsd'], $a['conv'], $a['valid']]);
 $top = array_slice($top, 0, 6);
 
+// ---------- clicks by offer: every offer with a click in the range; valid ones add up to the Clicks tile ----------
+$clicksByOffer = [];
+foreach ($offerStats as $id => $t) {
+    if (!$t['clicks']) continue;
+    $clicksByOffer[] = $offerInfo($id) + ['valid' => $t['valid'], 'blocked' => $t['blocked'], 'conv' => $t['conv']];
+}
+usort($clicksByOffer, fn($a, $b) => [$b['valid'], $b['blocked']] <=> [$a['valid'], $a['blocked']]);
+
 // ---------- favourites ----------
 $favs = [];
 foreach ($offers as $o) {
@@ -239,6 +247,7 @@ echo json_encode([
     'blockedReasons' => $blockedReasons,
     'series' => $out,
     'topOffers' => $top,
+    'clicksByOffer' => $clicksByOffer,
     'favourites' => $favs,
     'alerts' => $alerts,
     'latestConversions' => $latestConv,
