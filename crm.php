@@ -234,6 +234,7 @@ no_cache_headers();
   <div class="side-scroll">
     <div class="side-head">CAMPAIGNS</div>
     <a class="nav-item" href="#networks" data-route="networks"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.2" y2="16.8"/><line x1="12" y1="7.5" x2="17.8" y2="16.8"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>Networks</a>
+    <a class="nav-item" href="#identities" data-route="identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
     <a class="nav-item" href="#offers" data-route="offers"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</a>
     <a class="nav-item" href="#prelanders" data-route="prelanders"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>Pre-landers</a>
     <a class="nav-item" href="#link-builder" data-route="link-builder"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Link Builder</a>
@@ -245,7 +246,6 @@ no_cache_headers();
     <a class="nav-item" href="#domains" data-route="domains"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>Domains</a>
 
     <div class="side-head">ACCOUNTS</div>
-    <a class="nav-item" href="#identities" data-route="identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
     <a class="nav-item" href="#fb-pages" data-route="fb-pages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 8h-2a2 2 0 0 0-2 2v11"/><line x1="9" y1="13" x2="15" y2="13"/></svg>FB Pages / Ad Accounts</a>
 
     <div class="side-head">TOOLS</div>
@@ -397,7 +397,7 @@ const VIEWS = {
     `<div class="cards">${[['moneywise2026.com', 'Main', 34], ['mindframemedia.in', 'Parked', 6], ['risingmax.net', 'Parked', 21], ['trk.supplynutraplus.com', 'Parked', 2]].map(([d, t, n]) =>
       `<div class="card dcard"><div class="pb-head"><b>${d}</b>${pill('SSL active', 'approved')}</div><div class="drow"><span class="muted">Type</span>${t}</div><div class="drow"><span class="muted">Offers on it</span>${n}</div><div class="drow"><span class="muted">Root page</span>${d === 'risingmax.net' ? 'Server is Running!' : 'Blank'}</div><div class="drow"><span class="muted">Link format</span>${mono(d === 'moneywise2026.com' ? '/{id}' : '/offerid={id}')}</div></div>`).join('')}</div>` },
 
-  identities: { group: 'Accounts', title: 'Identities', render: () =>
+  identities: { group: 'Campaigns', title: 'Identities', render: () =>
     toolbar('Search identities…', '<span class="grow"></span>' + primary('Add Identity')) +
     `<div class="cards">${[['Ryan Foster', 'ryanfoster@risingmax.net', ['Mobidea', 'MobPlus', 'Ad BRT', 'Coastal Vista'], 'RF_SA_US_934831'], ['Rajpurohit', 'rajpurohit.sharma.pvt@gmail.com', ['ClickStack', 'VIP Response', 'Orbio World'], '—'], ['David Jordan', 'contact@supplynutraplus.com', ['ClickStack'], '—']].map(([n, e, nets, mb]) =>
       `<div class="card dcard"><div class="pb-head"><span class="avatar" style="background:var(--blue)">${n.split(' ').map(x => x[0]).join('')}</span><b>${n}</b></div><div class="drow"><span class="muted">Email</span>${e}</div><div class="drow"><span class="muted">Media buyer ID</span>${mb}</div><div class="tags">${nets.map(x => `<span class="tag">${x}</span>`).join('')}</div></div>`).join('')}</div>` },
