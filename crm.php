@@ -404,6 +404,21 @@ no_cache_headers();
   .ofc-lnk span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mini.ok { background: #dcfce7; color: #15803d; border-color: #86efac; }
   .ofsel { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 13px Inter, sans-serif; }
+
+  .ofc-head { align-items: center; }
+  .ofc-head b { flex: 1; min-width: 0; }
+  .ofc-img { width: 44px; height: 58px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 6px rgba(15,23,42,.15)); }
+  .pimg-row { display: flex; gap: 14px; align-items: center; }
+  .pimg-prev { width: 84px; height: 110px; flex: none; border: 1px dashed var(--line); border-radius: 12px; display: grid; place-items: center; background: var(--bg); font-size: 11px; text-align: center; }
+  .pimg-prev img { max-width: 76px; max-height: 102px; object-fit: contain; }
+  .pimg-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pimg-btns .pbtn, .pimg-btns .tool-btn { height: 32px; }
+  .pimg-btns .idm-hint { flex-basis: 100%; }
+  .pimg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 4px; }
+  .pimg-c { height: 96px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: grid; place-items: center; cursor: pointer; padding: 4px; }
+  .pimg-c img { max-width: 100%; max-height: 86px; object-fit: contain; }
+  .pimg-c:hover { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+  .pimg-c.best { border-color: #86efac; }
 </style>
 </head>
 <body>
@@ -539,6 +554,21 @@ no_cache_headers();
         <div class="idm-field"><span class="idm-lbl">Unique ID</span><input id="ofm-id" class="mono-in" placeholder="e.g. reviril_adbrt"></div>
         <div class="idm-field"><span class="idm-lbl">Domain</span><select id="ofm-domain" class="ofsel"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select></div>
         <div class="idm-field full"><span class="idm-lbl">Destination link <em>the network's tracking link</em></span><input id="ofm-link" class="mono-in" placeholder="https://…"></div>
+      </div>
+      <div class="idm-sec">
+        <div class="idm-sechead">Product image</div>
+        <div class="idm-field full">
+          <div class="pimg-row">
+            <div class="pimg-prev" id="ofm-img"></div>
+            <div class="pimg-btns">
+              <button type="button" class="pbtn" id="ofm-find" onclick="OF.findImages()">Find on offer site</button>
+              <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload<input type="file" accept="image/*" hidden onchange="OF.uploadImage(this)"></label>
+              <button type="button" class="tool-btn" onclick="OF.clearImage()">Remove</button>
+              <span class="idm-hint" id="ofm-imgmsg"></span>
+            </div>
+          </div>
+          <div class="pimg-grid" id="ofm-cands"></div>
+        </div>
       </div>
       <div class="idm-sec">
         <div class="idm-sechead">Network & status</div>
@@ -1246,7 +1276,7 @@ const OF = {
     const id = esc(o.id);
     return `<div class="ofc${off ? ' off' : ''}" style="--c:${esc(color)}">
       <div class="ofc-top"><span class="ofc-rib">${esc(o.network || 'No network')}${o.account ? ' · ' + esc(o.account) : ''}</span>${ns === 'pending' ? '<span class="ofc-np" title="Network is pending">pending</span>' : ''}${this.stageSelect(o)}</div>
-      <div class="ofc-head"><b>${esc(o.name)}</b><span class="ofc-po">${esc(o.payout || '—')}</span></div>
+      <div class="ofc-head">${o.image ? `<img class="ofc-img" src="${esc(o.image)}" alt="" loading="lazy">` : ''}<b>${esc(o.name)}</b><span class="ofc-po">${esc(o.payout || '—')}</span></div>
       <div class="ofc-ctl">
         <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
         <button class="ofc-star${o.priority ? ' on' : ''}" data-act="star" data-id="${id}" title="${o.priority ? 'Favourite · click to remove' : 'Make Favourite'}">★</button>
@@ -1306,10 +1336,53 @@ const OF = {
     $('ofm-stage').innerHTML = this.stageOpts(sv).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
     $('ofm-stage').value = sv;
     if ($('ofm-stage').selectedIndex < 0) $('ofm-stage').value = '';
+    this.showImage(o && !clone ? o.image || '' : '');
+    $('ofm-cands').innerHTML = '';
+    $('ofm-imgmsg').textContent = this.editingId ? '' : 'Save the offer first, then add its picture.';
     $('of-modal').classList.add('open');
     (clone ? $('ofm-id') : $('ofm-name')).focus();
   },
   close() { $('of-modal').classList.remove('open'); },
+  showImage(src) { $('ofm-img').innerHTML = src ? `<img src="${esc(src)}" alt="">` : '<span class="muted">No picture</span>'; },
+  async imgApi(body) {
+    const r = await fetch('offer-image.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  },
+  imageSaved(path) { const o = this.find(this.editingId); if (o) o.image = path; this.showImage(path); this.draw(); },
+  async findImages() {
+    if (!this.editingId) { $('ofm-imgmsg').textContent = 'Save the offer first, then add its picture.'; return; }
+    $('ofm-imgmsg').textContent = 'Opening the offer site…'; $('ofm-cands').innerHTML = '';
+    try {
+      const r = await this.imgApi({ _action: 'candidates', id: this.editingId });
+      if (!r.candidates.length) { $('ofm-imgmsg').textContent = 'No images found on ' + r.finalUrl; return; }
+      $('ofm-imgmsg').textContent = 'Click the bottle picture to use it:';
+      $('ofm-cands').innerHTML = r.candidates.map(c => `<button type="button" class="pimg-c${c.score > 2 ? ' best' : ''}" data-url="${esc(c.url)}" title="${esc(c.url)}"><img src="${esc(c.url)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('');
+      $('ofm-cands').onclick = async e => {
+        const b = e.target.closest('[data-url]'); if (!b) return;
+        $('ofm-imgmsg').textContent = 'Saving…';
+        try { const s = await this.imgApi({ _action: 'save', id: this.editingId, url: b.dataset.url }); this.imageSaved(s.image); $('ofm-imgmsg').textContent = '✓ Picture saved'; $('ofm-cands').innerHTML = ''; }
+        catch (err) { $('ofm-imgmsg').textContent = 'Could not save: ' + err.message; }
+      };
+    } catch (e) { $('ofm-imgmsg').textContent = 'Could not open the site: ' + e.message; }
+  },
+  uploadImage(input) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    if (!this.editingId) { $('ofm-imgmsg').textContent = 'Save the offer first, then add its picture.'; return; }
+    const rd = new FileReader();
+    rd.onload = async () => {
+      $('ofm-imgmsg').textContent = 'Saving…';
+      try { const s = await this.imgApi({ _action: 'save', id: this.editingId, data: rd.result }); this.imageSaved(s.image); $('ofm-imgmsg').textContent = '✓ Picture saved'; }
+      catch (err) { $('ofm-imgmsg').textContent = 'Could not save: ' + err.message; }
+    };
+    rd.readAsDataURL(f);
+  },
+  async clearImage() {
+    if (!this.editingId) return;
+    try { await this.imgApi({ _action: 'clear', id: this.editingId }); this.imageSaved(''); $('ofm-imgmsg').textContent = 'Picture removed'; } catch (e) { alert('Failed: ' + e.message); }
+  },
   unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
   async save() {
     const name = $('ofm-name').value.trim(), link = $('ofm-link').value.trim();
