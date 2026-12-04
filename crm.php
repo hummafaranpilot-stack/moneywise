@@ -1325,7 +1325,6 @@ const OF = {
         <div class="ofc2-head"><b>${esc(o.name)}</b><span class="ofc2-po">${esc(o.payout || '—')}</span></div>
         <div class="ofc2-ctl">
           <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
-          <button class="ofc-star${o.priority ? ' on' : ''}" data-act="star" data-id="${id}" title="${o.priority ? 'Favourite · click to remove' : 'Make Favourite'}">★</button>
           <span class="grow"></span>
           <button class="ofc2-btn" data-act="edit" data-id="${id}">${icPen}Edit</button>
           <button class="ofc2-btn ic" data-act="clone" data-id="${id}" title="Clone">${I.copy}</button>
