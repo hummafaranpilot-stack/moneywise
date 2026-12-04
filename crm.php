@@ -359,6 +359,7 @@ no_cache_headers();
   .idnets { padding-top: 2px; }
   .idnets + .idnets { margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf1f6; }
   .idnets-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .idnets-h b { font-weight: 700; opacity: .6; margin-left: 3px; }
   .idtags .none { background: none !important; font-size: 11px; }
 </style>
 </head>
@@ -875,13 +876,13 @@ const ID = {
         </div>
         ${(() => {
           // Running networks (Active + Pending) first; Paused ones below a line.
-          // Dot shows the network's state: green active, yellow pending, red paused.
-          const DOT = { active: '#22c55e', pending: '#f59e0b', paused: '#ef4444' };
-          const pill = n => `<span title="${this.netState(n)}"><i style="background:${DOT[this.netState(n)]}"></i>${esc(n.name)}</span>`;
-          const run = nets.filter(n => this.netState(n) !== 'paused'), off = nets.filter(n => this.netState(n) === 'paused');
+          // Dot = the network's own color. Three compartments by state.
+          const pill = n => `<span><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}</span>`;
           if (!nets.length) return '<div class="idtags"><span class="muted">No networks</span></div>';
-          return `<div class="idnets"><div class="idnets-h">Active &amp; Pending</div><div class="idtags">${run.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`
-            + `<div class="idnets off"><div class="idnets-h">Paused</div><div class="idtags">${off.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`;
+          return [['active', 'Active', '#16a34a'], ['pending', 'Pending', '#d97706'], ['paused', 'Paused', '#dc2626']].map(([st, label, c]) => {
+            const list = nets.filter(n => this.netState(n) === st);
+            return `<div class="idnets"><div class="idnets-h" style="color:${c}">${label} <b>${list.length}</b></div><div class="idtags">${list.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`;
+          }).join('');
         })()}
         ${p.mediaBuyerId ? `<div class="idmb"><span class="muted">Media buyer ID</span> <span class="mono">${esc(p.mediaBuyerId)}</span> <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></div>` : ''}
       </div>`;
@@ -915,8 +916,8 @@ const ID = {
         <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
       </div>
       ${(() => { const row = n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`;
-        const run = nets.filter(n => this.netState(n) !== 'paused'), off = nets.filter(n => this.netState(n) === 'paused');
-        return `<div class="dsec"><h4>Networks · Active &amp; Pending (${run.length})</h4>${run.map(row).join('') || '<div class="muted">None</div>'}</div><div class="dsec"><h4>Networks · Paused (${off.length})</h4>${off.map(row).join('') || '<div class="muted">None</div>'}</div>`; })()}
+        return [['active', 'Active'], ['pending', 'Pending'], ['paused', 'Paused']].map(([st, label]) => { const l = nets.filter(n => this.netState(n) === st);
+          return `<div class="dsec"><h4>Networks · ${label} (${l.length})</h4>${l.map(row).join('') || '<div class="muted">None</div>'}</div>`; }).join(''); })()}
       <div class="dsec"><h4>Offers (${offers.length})</h4>${offers.map(o => {
           const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + (dom === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
           return `<div class="drow"><span>${o.enabled === false ? '<span class="muted">' + esc(o.name) + ' (off)</span>' : esc(o.name)}${o.prelander ? ` <span class="ndot" title="Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}" style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></span>` : ''}</span><span><button class="mini" data-copy="${esc(link)}">${I.copy}Link</button></span></div>`; }).join('') || '<div class="muted">None</div>'}</div>
