@@ -17,7 +17,11 @@ no_cache_headers();
 header('Content-Type: application/json');
 
 const DASH_TZ = 'America/New_York';
+// Conversions are counted only from this moment (NY). Earlier postbacks are still received and
+// stored by postback.php as usual; the dashboard just leaves them out of every number.
+const CONV_COUNT_FROM = '2026-12-07 00:00:00';
 $tz = new DateTimeZone(DASH_TZ);
+$convFromTs = (new DateTimeImmutable(CONV_COUNT_FROM, $tz))->getTimestamp();
 $now = new DateTimeImmutable('now', $tz);
 $today = $now->setTime(0, 0);
 $monday = $today->modify('-' . ((int) $today->format('N') - 1) . ' days');
@@ -80,6 +84,10 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     ];
 }
 $conversions = array_values($conversions);
+// Last postback of any age, for the "no postback" alert; then drop conversions before the count start.
+$lastPostbackTs = null;
+foreach ($conversions as $c) { if (!$lastPostbackTs || $c['lastTs'] > $lastPostbackTs) $lastPostbackTs = $c['lastTs']; }
+$conversions = array_values(array_filter($conversions, fn($c) => strtotime($c['ts']) >= $convFromTs));
 
 // ---------- totals ----------
 function empty_totals() {
@@ -132,12 +140,10 @@ foreach ($clicks as $c) {
 }
 
 $latestConv = [];
-$lastPostbackTs = null;
 foreach ($conversions as $c) {
     $t = strtotime($c['ts']);
     if (!$t) continue;
     $id = $c['offerId'];
-    if (!$lastPostbackTs || $c['lastTs'] > $lastPostbackTs) $lastPostbackTs = $c['lastTs'];
     if ($t >= $s0 && $t < $e0) {
         add_conv($cur, $c);
         $offerRow($id); add_conv($offerStats[$id], $c);
@@ -198,7 +204,7 @@ foreach ($networks as $n) {
 foreach ($favs as $f) {
     $o = $offersById[$f['id']];
     if ($f['todayValid'] === 0 && (int) $now->format('G') >= 10) $alerts[] = ['level' => 'warn', 'kind' => 'offer', 'text' => $f['name'] . ': no clicks today (favourite)'];
-    if ($fav[$f['id']]['valid3d'] ?? 0) {
+    if (($fav[$f['id']]['valid3d'] ?? 0) && $threeDaysTs >= $convFromTs) {
         if (($fav[$f['id']]['valid3d'] ?? 0) >= 50 && ($fav[$f['id']]['conv3d'] ?? 0) === 0)
             $alerts[] = ['level' => 'bad', 'kind' => 'postback', 'text' => $f['name'] . ': ' . $fav[$f['id']]['valid3d'] . ' clicks in 3 days, no conversion. Check the postback.'];
     }
@@ -231,6 +237,7 @@ echo json_encode([
     'to' => $end->format('c'),
     'now' => $now->format('c'),
     'byDay' => $byDay,
+    'convFrom' => (new DateTimeImmutable(CONV_COUNT_FROM, $tz))->format('c'),
     'totals' => rates($cur),
     'prev' => rates($prev),
     'blockedReasons' => $blockedReasons,

@@ -1914,7 +1914,7 @@ const DB = {
       ['EPC', this.money(t.epc), delta(t.epc, p.epc), 'approved $ per valid click'],
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
-      + `<div class="db-vs">Change is against the ${esc(this.PREV[d.range])}.</div>`;
+      + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
     this.chart(); this.alerts(); this.top(); this.conv(); this.favs(); this.clicks();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
