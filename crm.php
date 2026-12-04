@@ -510,6 +510,19 @@ no_cache_headers();
   .dlink { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 72%; }
   .dlink code { font: 500 11px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ofc2 { cursor: pointer; }
+
+  .lb { display: flex; flex-direction: column; gap: 16px; max-width: 1200px; }
+  .lb-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .lb-cols { grid-template-columns: 1fr; } }
+  .lb .oe-box > header .grow { flex: 1; }
+  .lb-row { display: grid; grid-template-columns: 1fr auto 1.1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .lb-row input, .lb-row select { height: 36px; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 12.5px Inter, sans-serif; min-width: 0; }
+  .lb-eq { color: var(--muted); font-weight: 700; }
+  .lb-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; }
+  .lb-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .lb-opts code { font-size: 11.5px; }
+  .lb-save { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .lb-save .grow { flex: 1; }
 </style>
 </head>
 <body>
@@ -521,8 +534,8 @@ no_cache_headers();
     <a class="nav-item" href="#networks" data-route="networks"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="6.2" y2="16.8"/><line x1="12" y1="7.5" x2="17.8" y2="16.8"/><line x1="7.5" y1="19" x2="16.5" y2="19"/></svg>Networks</a>
     <a class="nav-item" href="#identities" data-route="identities"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Identities</a>
     <a class="nav-item" href="#offers" data-route="offers"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</a>
-    <a class="nav-item" href="#prelanders" data-route="prelanders"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>Pre-landers</a>
     <a class="nav-item" href="#link-builder" data-route="link-builder"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Link Builder</a>
+    <a class="nav-item" href="#prelanders" data-route="prelanders"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>Pre-landers</a>
 
     <div class="side-head">TRACKING</div>
     <a class="nav-item" href="#clicks" data-route="clicks"><svg class="i" viewBox="0 0 24 24"><path d="M9 9l11 4-5 2-2 5z"/><path d="M5 3v3M3 5h3M8 4l1 2M4 8l2 1"/></svg>Clicks</a>
@@ -742,23 +755,7 @@ const VIEWS = {
       ['Triple Green Farms', 'ClickStack', '—', 'CBD', pill('Pending', 'pending'), '<button class="mini">Request build</button>'],
     ]) },
 
-  'link-builder': { group: 'Campaigns', title: 'Link Builder', render: () =>
-    `<div class="split">
-      <div class="card"><div class="card-head">Build a traffic link</div><div class="card-body form">
-        <label>Offer<select><option>Reviril (Adbrt) · risingmax.net</option></select></label>
-        <label>Network parameters<div class="maprow"><span>aff_click_id</span><select><option>{fbclid}</option></select></div>
-          <div class="maprow"><span>sub_id1</span><select><option>{campaign_id}</option></select></div>
-          <div class="maprow"><span>sub_id2</span><select><option>{ad_placement}</option></select></div>
-          <div class="maprow"><span>sub_id3</span><select><option>Media Buyer ID</option></select></div></label>
-        <label class="row"><input type="checkbox" checked> Pre-lander</label>
-        <label class="row"><input type="checkbox" checked> Add &amp;fbclid={fbclid} at the end</label>
-      </div></div>
-      <div class="card"><div class="card-head">Generated link</div><div class="card-body">
-        <div class="url">https://risingmax.net/offerid=reviril_adbrt?aff_click_id={fbclid}&amp;sub_id1={campaign_id}&amp;sub_id2={ad_placement}&amp;sub_id3=RF_SA_US_934831&amp;prelander=1&amp;fbclid={fbclid}</div>
-        <div class="btnrow"><button class="pbtn">${I.copy}Copy link</button><button class="tool-btn">${I.copy}Copy direct (no pre-lander)</button></div>
-        <div class="hint">Saved per offer, so the same mapping is ready next time.</div>
-      </div></div>
-    </div>` },
+  'link-builder': { group: 'Campaigns', title: 'Link Builder', live: true, render: () => LB.html(), mount: () => LB.mount() },
 
   clicks: { group: 'Tracking', title: 'Clicks', render: () =>
     `<div class="seg big"><button class="on">Today</button><button>Yesterday</button><button>7 days</button><button>30 days</button><button>All time</button></div>` +
@@ -1604,6 +1601,136 @@ const OF = {
     };
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
+  },
+};
+
+// ---------- Link Builder (live: per-offer parameter mapping saved on the offer as "params") ----------
+const LB = {
+  offers: [], nets: [], ids: [], offerId: '', rows: [], pre: true, fbEnd: true, dirty: false,
+  MACROS: [['{fbclid}', '{fbclid} · click id'], ['{campaign_id}', '{campaign_id}'], ['{ad_placement}', '{ad_placement}'], ['@mb', 'Media buyer ID'], ['@text', 'Fixed text…']],
+  // Known network parameter names; picked by the offer's network name or destination link.
+  PRESETS: [
+    { test: /adbrt|ad brt/i, label: 'Ad BRT', rows: [['aff_click_id', '{fbclid}'], ['sub_id1', '{campaign_id}'], ['sub_id2', '{ad_placement}'], ['sub_id3', '@mb']] },
+    { test: /o18\.link|offer18|coastal/i, label: 'Offer18', rows: [['aff_click_id', '{fbclid}'], ['aff_sub1', '{fbclid}'], ['aff_sub2', '@mb']] },
+    { test: /mobidea|lisaberroller/i, label: 'Mobidea', rows: [['pub_click_id', '{fbclid}'], ['pub_sub_id', '{ad_placement}']] },
+    { test: /mobplus|bolo2vas/i, label: 'MobPlus', rows: [['cid', '{fbclid}'], ['sc', '{ad_placement}'], ['s1', '{campaign_id}'], ['s2', '{fbclid}']] },
+    { test: /apritrun|vip response/i, label: 'apritrun (VIP)', rows: [['click_id', '{fbclid}'], ['sub_id', '{campaign_id}'], ['sub_id2', '{ad_placement}']] },
+    { test: /clickstack|everflow|equantis|orbio|c2ctrkepcs|mxr92kus|adperf247|b9n2wtrk/i, label: 'Everflow', rows: [['sub1', '{campaign_id}'], ['sub2', '{ad_placement}'], ['sub3', '{fbclid}']] },
+    { test: /clickdealer|perflead/i, label: 'CAKE (ClickDealer)', rows: [['s1', '{campaign_id}'], ['s2', '{fbclid}']] },
+  ],
+  lc: v => (v || '').toLowerCase().trim(),
+  find(id) { return this.offers.find(o => o.id === id); },
+  netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
+  netOf(o) { const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network)); return same.find(n => this.lc(n.identity) === this.lc(o.account)) || (same.length === 1 ? same[0] : null); },
+  mbOf(o) { const p = this.ids.find(x => this.lc(x.name) === this.lc(o.account)); return (p && p.mediaBuyerId) || ''; },
+  preset(o) { const hay = (o.network || '') + ' ' + (o.link || ''); return this.PRESETS.find(p => p.test.test(hay)) || null; },
+
+  html() {
+    return `<div class="lb">
+      <section class="oe-box lb-pick">
+        <header><span class="oe-n">1</span><div><b>Offer</b><small>Favourites, Ready and Active offers</small></div></header>
+        <select id="lb-offer" class="ofsel" style="width:100%"></select>
+        <div id="lb-offerinfo" class="oe-info" style="margin-top:10px"></div>
+      </section>
+      <div class="lb-cols">
+        <section class="oe-box">
+          <header><span class="oe-n">2</span><div><b>Parameters</b><small>Network parameter name → what we send</small></div>
+            <span class="grow"></span><select id="lb-preset" class="fsel"><option value="">Load preset…</option></select></header>
+          <div id="lb-rows"></div>
+          <button type="button" class="tool-btn" id="lb-addrow" style="margin-top:8px">${I.plus}Add parameter</button>
+          <div class="lb-opts">
+            <label><input type="checkbox" id="lb-fbend" checked> Add <code>&amp;fbclid={fbclid}</code> at the end</label>
+            <label id="lb-prewrap"><input type="checkbox" id="lb-pre" checked> Pre-lander link too</label>
+          </div>
+        </section>
+        <section class="oe-box">
+          <header><span class="oe-n">3</span><div><b>Links</b><small>Copy into the Facebook ad</small></div></header>
+          <div id="lb-out" class="oe-links"></div>
+          <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><button class="pbtn" id="lb-saveb">Save mapping for this offer</button></div>
+        </section>
+      </div>
+    </div>`;
+  },
+  async mount() {
+    const get = u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => []);
+    const [o, n, ids] = await Promise.all([get('offers-api.php'), get('networks-api.php?raw=1'), get('identities-api.php')]);
+    this.offers = (o || []).filter(x => !x.deleted && x.enabled !== false); this.nets = (n || []).filter(x => !x.deleted); this.ids = ids || [];
+    // Offers of paused networks are left out, same as the Offers tab.
+    this.offers = this.offers.filter(x => { const nn = this.netOf(x); return !nn || this.netState(nn) !== 'paused'; });
+    const grp = k => this.offers.filter(x => (x.priority ? 'fav' : x.stage === 'ready' ? 'ready' : 'active') === k).sort((a, b) => a.name.localeCompare(b.name));
+    const opt = x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.network || 'no network')}</option>`;
+    $('lb-offer').innerHTML = '<option value="">— choose an offer —</option>'
+      + [['fav', '★ Favourites'], ['ready', 'Ready to Launch'], ['active', 'Active']].map(([k, l]) => { const g = grp(k); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; }).join('');
+    $('lb-preset').innerHTML = '<option value="">Load preset…</option>' + this.PRESETS.map((p, i) => `<option value="${i}">${p.label}</option>`).join('');
+    $('lb-offer').onchange = e => this.pick(e.target.value);
+    $('lb-preset').onchange = e => { if (e.target.value !== '') { this.rows = this.PRESETS[+e.target.value].rows.map(r => ({ key: r[0], val: r[1], text: '' })); this.dirty = true; this.drawRows(); } e.target.value = ''; };
+    $('lb-addrow').onclick = () => { this.rows.push({ key: '', val: '{fbclid}', text: '' }); this.dirty = true; this.drawRows(); };
+    $('lb-fbend').onchange = e => { this.fbEnd = e.target.checked; this.dirty = true; this.out(); };
+    $('lb-pre').onchange = e => { this.pre = e.target.checked; this.out(); };
+    $('lb-saveb').onclick = () => this.save();
+    if (this.offerId && this.find(this.offerId)) { $('lb-offer').value = this.offerId; this.pick(this.offerId); } else this.pick('');
+  },
+  pick(id) {
+    this.offerId = id; this.dirty = false;
+    const o = this.find(id);
+    if (!o) { $('lb-offerinfo').innerHTML = '<span class="muted">Choose an offer to build its link.</span>'; this.rows = []; this.drawRows(); return; }
+    const n = this.netOf(o), mb = this.mbOf(o);
+    $('lb-offerinfo').innerHTML = `<div class="oe-net"><i style="background:${esc((n && n.color) || '#94a3b8')}"></i><b>${esc(o.network || 'No network')}</b><span>· ${esc(o.account || '—')}</span>${n ? `<em class="st-${this.netState(n)}">${this.netState(n)}</em>` : ''}</div>
+      <div class="oe-netgrid"><span>Destination</span><b class="mono">${esc(o.link || '—')}</b><span>Domain</span><b>${esc(o.domain || 'moneywise2026.com')}</b><span>Media buyer ID</span><b>${mb ? esc(mb) : '<span class="muted">not set on the identity</span>'}</b></div>`;
+    const saved = Array.isArray(o.params) && o.params.length;
+    const p = this.preset(o);
+    this.rows = saved ? o.params.map(r => ({ key: r.key, val: r.val, text: r.text || '' })) : p ? p.rows.map(r => ({ key: r[0], val: r[1], text: '' })) : [{ key: '', val: '{fbclid}', text: '' }];
+    this.fbEnd = o.fbclidEnd !== false; $('lb-fbend').checked = this.fbEnd;
+    const hasPre = !!o.prelander && (o.domain || '') !== 'direct';
+    $('lb-prewrap').style.display = hasPre ? '' : 'none';
+    $('lb-msg').textContent = saved ? 'Saved mapping loaded.' : p ? p.label + ' preset loaded (not saved yet).' : 'No preset for this network: add its parameters.';
+    this.drawRows();
+  },
+  drawRows() {
+    $('lb-rows').innerHTML = this.rows.map((r, i) => `<div class="lb-row" data-i="${i}">
+      <input class="mono-in" data-f="key" placeholder="param name" value="${esc(r.key)}">
+      <span class="lb-eq">=</span>
+      <select data-f="val">${this.MACROS.map(([v, l]) => `<option value="${v}"${v === r.val ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      ${r.val === '@text' ? `<input data-f="text" placeholder="value" value="${esc(r.text)}">` : '<span></span>'}
+      <button type="button" class="mini del" data-rm="${i}" title="Remove">✕</button></div>`).join('') || '<div class="muted">No parameters.</div>';
+    $('lb-rows').oninput = $('lb-rows').onchange = e => {
+      const row = e.target.closest('.lb-row'); if (!row || !e.target.dataset.f) return;
+      const r = this.rows[+row.dataset.i]; r[e.target.dataset.f] = e.target.value; this.dirty = true;
+      if (e.type === 'change' && e.target.dataset.f === 'val') this.drawRows(); else this.out();
+    };
+    $('lb-rows').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { this.rows.splice(+b.dataset.rm, 1); this.dirty = true; this.drawRows(); } };
+    this.out();
+  },
+  valueOf(r, o) { return r.val === '@mb' ? (this.mbOf(o) || 'MEDIA_BUYER_ID') : r.val === '@text' ? r.text : r.val; },
+  enc: v => encodeURIComponent(v).replace(/%7B/g, '{').replace(/%7D/g, '}'),
+  build(o, variant) {
+    const d = o.domain || 'moneywise2026.com';
+    const base = d === 'direct' ? (o.link || '') : 'https://' + d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
+    const parts = this.rows.filter(r => r.key.trim()).map(r => this.enc(r.key.trim()) + '=' + this.enc(this.valueOf(r, o)));
+    if (variant === 'pre') parts.push('prelander=1'); else if (variant === 'direct') parts.push('prelander=0');
+    if (this.fbEnd && !this.rows.some(r => r.key.trim() === 'fbclid')) parts.push('fbclid={fbclid}');
+    return base + (parts.length ? (base.includes('?') ? '&' : '?') + parts.join('&') : '');
+  },
+  out() {
+    const o = this.find(this.offerId);
+    if (!o) { $('lb-out').innerHTML = '<div class="muted">The links appear here.</div>'; return; }
+    const hasPre = !!o.prelander && (o.domain || '') !== 'direct';
+    const list = hasPre && this.pre ? [['With pre-lander', this.build(o, 'pre')], ['Direct (no pre-lander)', this.build(o, 'direct')]] : [['Traffic link', this.build(o, '')]];
+    if ((o.domain || '') === 'direct') list[0][0] = 'Direct link (no MoneyWise redirect: no US check, no click tracking)';
+    $('lb-out').innerHTML = list.map(([k, v]) => `<div class="oe-link"><span>${k}</span><code>${esc(v)}</code><button type="button" class="mini" data-copy="${esc(v)}">${I.copy}Copy</button></div>`).join('')
+      + (this.rows.some(r => r.val === '@mb') && !this.mbOf(o) ? '<div class="oe-warn">This identity has no Media buyer ID yet. Set it on the Identities tab.</div>' : '');
+    $('lb-out').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
+    if (this.dirty) $('lb-msg').textContent = 'Changed, not saved.';
+  },
+  async save() {
+    const o = this.find(this.offerId); if (!o) return;
+    const params = this.rows.filter(r => r.key.trim()).map(r => ({ key: r.key.trim(), val: r.val, text: r.val === '@text' ? r.text : '' }));
+    try {
+      const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id: o.id, params, fbclidEnd: this.fbEnd }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      o.params = params; o.fbclidEnd = this.fbEnd; this.dirty = false;
+      $('lb-msg').textContent = '✓ Saved. This offer opens with these parameters next time.';
+    } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
   },
 };
 
