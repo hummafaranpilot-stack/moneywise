@@ -118,7 +118,7 @@ $rows = array_slice($rows, ($page - 1) * PAGE_SIZE, PAGE_SIZE);
 $out = array_map(function ($c) use ($offers) {
     $o = $offers[$c['offerId'] ?? ''] ?? null;
     return [
-        'ts' => $c['ts'], 'offerId' => $c['offerId'] ?? '', 'offerName' => $o['name'] ?? ($c['offerId'] ?? ''), 'network' => $o['network'] ?? '',
+        'ts' => $c['ts'], 'offerId' => $c['offerId'] ?? '', 'offerName' => $o['name'] ?? ($c['offerId'] ?? ''), 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '', 'offerDomain' => $o['domain'] ?? '',
         'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
         'ip' => $c['ip'] ?? '', 'country' => $c['country'] ?? null, 'region' => $c['region'] ?? null, 'city' => $c['city'] ?? null, 'zip' => $c['zip'] ?? null,
         'valid' => !empty($c['valid']), 'reason' => $c['reason'] ?? null, 'prelander' => !empty($c['prelander']), 's2' => $c['s2'] ?? '',

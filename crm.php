@@ -671,6 +671,7 @@ no_cache_headers();
   .br-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; cursor: help; vertical-align: middle; }
   .br-ic svg { width: 22px; height: 22px; display: block; }
   .br-ic:hover { background: var(--bg); }
+  .ck-via b { display: block; font-weight: 500; font-size: 12.5px; } .ck-via small { display: block; font-size: 11px; color: var(--muted); }
   .ck-dev { display: flex; align-items: center; gap: 7px; } .ck-dev svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
   .ck-dev small, .ck-sm { display: block; font-size: 11px; color: var(--muted); }
   .ck-drawer { width: 480px; }
@@ -2126,8 +2127,8 @@ const DB = {
       const r = await fetch('clicks-api.php?range=' + this.range); if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json(); if (my !== this.seq || !$('db-clicks')) return;
       const l = (d.rows || []).slice(0, 10);
-      $('db-clicks').innerHTML = l.length ? `<table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${l.map(c => `<tr onclick="CK.range=DB.range;location.hash='clicks'">
-        <td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
+      $('db-clicks').innerHTML = l.length ? `<table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Via</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${l.map(c => `<tr onclick="CK.range=DB.range;location.hash='clicks'">
+        <td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
         <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
         <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
         <td>${CK.brIcon(c)}</td><td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
@@ -2194,6 +2195,11 @@ const CK = {
     duckduckgo: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#DE5833"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm0 .984C18.083.984 23.016 5.916 23.016 12S18.084 23.016 12 23.016.984 18.084.984 12C.984 5.917 5.916.984 12 .984zm0 .938C6.434 1.922 1.922 6.434 1.922 12c0 4.437 2.867 8.205 6.85 9.55-.237-.82-.776-2.753-1.6-6.052-1.184-4.741-2.064-8.606 2.379-9.813.047-.011.064-.064.03-.093-.514-.467-1.382-.548-2.233-.38a.06.06 0 0 1-.07-.058c0-.011 0-.023.011-.035.205-.286.572-.507.822-.64a1.843 1.843 0 0 0-.607-.335c-.059-.022-.059-.12-.006-.144.006-.006.012-.012.024-.012 1.749-.233 3.586.292 4.49 1.448.011.011.023.017.035.023 2.968.635 3.509 4.837 3.328 5.998a9.607 9.607 0 0 0 2.346-.576c.746-.286 1.008-.222 1.101-.053.1.193-.018.513-.28.81-.496.567-1.393 1.01-2.974 1.137-.546.044-1.029.024-1.445.006-.789-.035-1.339-.059-1.633.39-.192.298-.041.998 1.487 1.22 1.09.157 2.078.047 2.798-.034.643-.07 1.073-.118 1.172.069.21.402-.996 1.207-3.066 1.224-.158 0-.315-.006-.467-.011-1.283-.065-2.227-.414-2.816-.735a.094.094 0 0 1-.035-.017c-.105-.059-.31.045-.188.267.07.134.444.478 1.004.776-.058.466.087 1.184.338 2l.088-.016c.041-.009.087-.019.134-.025.507-.082.775.012.926.175.717-.536 1.913-1.294 2.03-1.154.583.694.66 2.332.53 2.99-.004.012-.017.024-.04.035-.274.117-1.783-.296-1.783-.511-.059-1.075-.26-1.173-.493-1.225h-.156c.006.006.012.018.018.03l.052.12c.093.257.24 1.063.13 1.26-.112.199-.835.297-1.284.303-.443.006-.543-.158-.637-.408-.07-.204-.103-.675-.103-.95a.857.857 0 0 1 .012-.216c-.134.058-.333.193-.397.281-.017.262-.017.682.123 1.149.07.221-1.518 1.164-1.74.99-.227-.181-.634-1.952-.459-2.67-.187.017-.338.075-.42.191-.367.508.093 2.933.582 3.248.257.169 1.54-.553 2.176-1.095.105.145.305.158.553.158.326-.012.782-.06 1.103-.158.192.45.423.972.613 1.388 4.47-1.032 7.803-5.037 7.803-9.82 0-5.566-4.512-10.078-10.078-10.078zm1.791 5.646c-.42 0-.678.146-.795.332-.023.047.047.094.094.07.14-.075.357-.161.701-.156.328.006.516.09.67.159l.023.01c.041.017.088-.03.059-.065-.134-.18-.332-.35-.752-.35zm-5.078.198a1.24 1.24 0 0 0-.522.082c-.454.169-.67.526-.67.76 0 .051.112.057.141.011.081-.123.21-.31.617-.478.408-.17.73-.146.951-.094.047.012.083-.041.041-.07a.989.989 0 0 0-.558-.211zm5.434 1.423a.651.651 0 0 0-.655.647.652.652 0 0 0 1.307 0 .646.646 0 0 0-.652-.647zm.283.262h.008a.17.17 0 0 1 .17.17c0 .093-.077.17-.17.17a.17.17 0 0 1-.17-.17c0-.09.072-.165.162-.17zm-5.358.076a.752.752 0 0 0-.758.758c0 .42.338.758.758.758s.758-.337.758-.758a.756.756 0 0 0-.758-.758zm.328.303h.01c.112 0 .2.089.2.2 0 .11-.088.197-.2.197a.195.195 0 0 1-.197-.198c0-.107.082-.194.187-.199z"/></g></svg>',
     other: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#94a3b8"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M5.5 12h13M12 5.5c2 2 2 11 0 13M12 5.5c-2 2-2 11 0 13" stroke="#fff" stroke-width="1.3" fill="none"/></svg>',
   },
+  // Which of our domains the click came in on, and the offer's identity · network.
+  via(c) {
+    const host = (c.host || '').replace(/^www\./, '') || (c.offerDomain && c.offerDomain !== 'direct' ? c.offerDomain : '') || '';
+    return `<span class="ck-via"><b>${host ? esc(host) : '<span class="muted">—</span>'}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')}</small></span>`;
+  },
   brKey(c) {
     const a = (c.app || '').toLowerCase(), b = (c.browser || '').toLowerCase();
     if (a === 'facebook') return 'facebook'; if (a === 'instagram') return 'instagram'; if (a === 'messenger') return 'messenger';
@@ -2222,7 +2228,7 @@ const CK = {
       <section class="db-card"><header><b>Clicks over time</b><small id="ck-chsub"></small></header><div id="ck-chart"></div></section>
       <div class="ck-grid" id="ck-bd"></div>
       <section class="db-card"><header><b>All clicks</b><small id="ck-count"></small><span class="ck-pg" id="ck-pg"></span></header>
-        <div class="db-tblwrap"><table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Placement</th><th>Result</th><th>Conversion</th></tr></thead><tbody id="ck-rows"></tbody></table></div>
+        <div class="db-tblwrap"><table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Via</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Placement</th><th>Result</th><th>Conversion</th></tr></thead><tbody id="ck-rows"></tbody></table></div>
         <div class="ck-pgfoot" id="ck-pg2"></div>
       </section>
       <div class="drawer-back" id="ck-drawer" onclick="if(event.target===this) CK.close()"><div class="drawer ck-drawer" id="ck-panel"></div></div>
@@ -2312,6 +2318,7 @@ const CK = {
     $('ck-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
       <td>${esc(DB.time(c.ts))}</td>
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
+      <td>${this.via(c)}</td>
       <td>${esc(this.where(c))}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
       <td>${c.ua ? `<span class="ck-dev">${this.DEV[c.device] || this.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
       <td>${this.brIcon(c)}</td>
@@ -2319,7 +2326,7 @@ const CK = {
       <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
       <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(this.REASON[c.reason] || c.reason || 'Blocked')}</span>`}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
       <td>${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : '<span class="muted">—</span>'}</td>
-    </tr>`).join('') || `<tr><td colspan="9"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="10"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
   open(i) {
     const c = this.rows[i]; if (!c) return;
@@ -2328,7 +2335,7 @@ const CK = {
     const params = c.params && typeof c.params === 'object' ? Object.entries(c.params) : [];
     const ts = new Date(c.ts);
     $('ck-panel').innerHTML = `
-      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId)}</small></div></div><button class="icon-btn" onclick="CK.close()">✕</button></div>
+      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')} · ${esc(c.offerId)}</small></div></div><button class="icon-btn" onclick="CK.close()">✕</button></div>
       <div class="ck-dres">${c.valid ? `<span class="status st-approved">${c.prelander ? 'Valid · saw pre-lander' : 'Valid · redirected'}</span>` : `<span class="status st-rejected">Blocked · ${esc(this.REASON[c.reason] || c.reason || '')}</span>`}
         ${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">Converted · ${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : ''}</div>
       <div class="dsec"><h4>When</h4>${kv('New York', esc(DB.ny(c.ts, { dateStyle: 'medium', timeStyle: 'medium' })))}${kv('Pakistan', esc(ts.toLocaleString('en-US', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'medium' })))}${c.tz ? kv('Visitor\'s time', esc(ts.toLocaleString('en-US', { timeZone: c.tz, timeStyle: 'short' })) + ' <span class="muted">' + esc(c.tz) + '</span>') : ''}</div>
