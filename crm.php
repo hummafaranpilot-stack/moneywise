@@ -511,6 +511,80 @@ no_cache_headers();
   .dlink code { font: 500 11px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ofc2 { cursor: pointer; }
 
+  /* ---- Dashboard ---- */
+  body[data-route="dashboard"] #page-title, body[data-route="dashboard"] #crumbs { display: none; }
+  .db { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 6px auto 0; transition: opacity .2s; }
+  .db.loading { opacity: .55; }
+  .db-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .db-top h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .db-top p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .db-filter { display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+  .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+  .db-filter button:hover { color: var(--text); }
+  .db-filter button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.28); }
+  .db-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .db-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+  .db-kpi small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .db-kpi b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
+  .db-kpi > div { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); min-width: 0; }
+  .db-kpi > div > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .db-d { font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 6px; flex: none; }
+  .db-d.up { background: var(--green-soft); color: var(--green-ink); } .db-d.down { background: var(--red-soft); color: #b91c1c; } .db-d.flat { background: var(--bg); color: var(--muted); }
+  body.dark .db-d.down { color: #fca5a5; }
+  .db-vs { grid-column: 1 / -1; font-size: 11px; color: var(--muted); margin-top: -4px; text-align: right; }
+  .db-row { display: grid; gap: 16px; align-items: start; }
+  .db-row.r21 { grid-template-columns: 2fr 1fr; } .db-row.r32 { grid-template-columns: 3fr 2fr; }
+  .db-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-width: 0; }
+  .db-card > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .db-card > header b { font-size: 14px; } .db-card > header small { color: var(--muted); font-size: 11.5px; }
+  .db-card > header a { margin-left: auto; font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; }
+  .db-scroll { max-height: 384px; overflow: auto; }
+  #db-chart { position: relative; display: flex; flex-direction: column; gap: 18px; }
+  .db-chh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .db-chh b { font-size: 12.5px; } .db-chh span { font-size: 11.5px; color: var(--muted); }
+  .db-plot { position: relative; height: 120px; border-bottom: 1px solid var(--line); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 50%; }
+  .db-ymax { position: absolute; top: -2px; left: 0; font-size: 10px; color: var(--muted); background: var(--card); padding-right: 4px; z-index: 1; }
+  .db-col { position: absolute; bottom: 0; top: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; }
+  .db-col i { display: block; width: 100%; max-width: 26px; min-height: 0; border-radius: 4px 4px 0 0; transition: opacity .15s; }
+  .db-col:hover i { opacity: .75; } .db-col:hover { background: color-mix(in srgb, var(--blue) 6%, transparent); }
+  .db-xax { position: relative; height: 18px; }
+  .db-xax span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .db-tip { position: absolute; display: none; pointer-events: none; z-index: 5; background: #0f172a; color: #fff; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .db-al { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; padding: 9px 10px; border-radius: 10px; margin-bottom: 6px; background: var(--bg); }
+  .db-al.bad { background: var(--red-soft); } .db-al.warn { background: var(--amber-soft); }
+  .db-al > span { flex: none; }
+  .db-empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 22px 0; }
+  .db-tblwrap { overflow-x: auto; }
+  .db-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .db-tbl th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .db-tbl td { padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .db-tbl tr:last-child td { border-bottom: 0; }
+  .db-tbl .n { text-align: right; font-variant-numeric: tabular-nums; } .db-tbl td.ok { color: var(--green-ink); font-weight: 600; }
+  .db-of { display: flex; align-items: center; gap: 9px; } .db-of b { font-weight: 600; } .db-of small { display: block; font-size: 11px; color: var(--muted); }
+  .db-img { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: var(--bg); flex: none; }
+  .db-img.ph { display: grid; place-items: center; color: #fff; font-size: 10.5px; font-weight: 700; }
+  .db-li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .db-li:last-child { border-bottom: 0; }
+  .db-li .g { flex: 1; min-width: 0; } .db-li .g b { display: block; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .db-li .g small { font-size: 11px; color: var(--muted); }
+  .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
+  .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .db-fv { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .db-fvh { display: flex; align-items: center; gap: 10px; } .db-fvh .db-img { width: 38px; height: 38px; }
+  .db-fvh b { display: block; font-size: 13px; } .db-fvh small { font-size: 11px; color: var(--muted); }
+  .db-fvn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .db-fvn > div { background: var(--bg); border-radius: 10px; padding: 7px 9px; }
+  .db-fvn small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .db-fvn b { font-size: 17px; font-variant-numeric: tabular-nums; } .db-fvn span { font-size: 11px; color: var(--muted); margin-left: 3px; }
+  .db-cap > div { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; } .db-cap span { color: var(--muted); }
+  .db-cap i { display: block; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+  .db-cap em { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+  .db-cap em.near { background: var(--amber); } .db-cap em.full { background: var(--red); }
+  .db-fvf { font-size: 11px; color: var(--muted); }
+  @media (max-width: 1200px) { .db-kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 960px) { .db-row.r21, .db-row.r32 { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
+
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
   .lb { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 6px auto 0; }
@@ -846,7 +920,7 @@ const copyBtn = () => `<button class="mini">${I.copy}</button>`;
 const NETS = [['Mobidea', 'Ryan Foster', '#7c3aed'], ['MobPlus', 'Ryan Foster', '#0891b2'], ['Ad BRT', 'Ryan Foster', '#4f46e5'], ['ClickStack', 'Rajpurohit', '#b45309'], ['VIP Response', 'Rajpurohit', '#15803d'], ['Coastal Vista', 'Ryan Foster', '#65a30d']];
 
 const VIEWS = {
-  dashboard: { group: 'Overview', title: 'Dashboard', live: true, render: () => '' },
+  dashboard: { group: 'Overview', title: 'Dashboard', live: true, render: () => DB.html(), mount: () => DB.mount() },
 
   offers: { group: 'Campaigns', title: 'Offers', live: true, render: () => OF.html(), mount: () => OF.mount() },
 
@@ -1766,6 +1840,136 @@ const PL = {
   preview(o) { $('plm-title').textContent = o.name + (o.title ? ' · ' + o.title : ''); $('plm-if').src = 'prelander-preview.php?id=' + encodeURIComponent(o.id); this.width(390); $('pl-modal').classList.add('open'); },
   width(w) { $('plm-if').style.width = w + 'px'; $('plm-m').classList.toggle('on', w === 390); $('plm-d').classList.toggle('on', w !== 390); },
   closePreview() { $('pl-modal').classList.remove('open'); $('plm-if').src = 'about:blank'; },
+};
+
+// ---------- Dashboard (live: dashboard-api.php, all in New York time) ----------
+const DB = {
+  range: 'today', data: null, seq: 0,
+  RANGES: [['today', 'Today'], ['yesterday', 'Yesterday'], ['this_week', 'This week'], ['last_week', 'Last week'], ['7d', '7 days'], ['30d', '30 days']],
+  PREV: { today: 'yesterday', yesterday: 'day before', this_week: 'last week, same time', last_week: 'week before', '7d': 'previous 7 days', '30d': 'previous 30 days' },
+  TZ: 'America/New_York',
+  money: v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }),
+  num: v => Number(v || 0).toLocaleString('en-US'),
+  ny(iso, opt) { return new Date(iso).toLocaleString('en-US', { timeZone: this.TZ, ...opt }); },
+  time(iso) {
+    const d = new Date(iso), today = this.ny(new Date().toISOString(), { dateStyle: 'medium' }) === this.ny(iso, { dateStyle: 'medium' });
+    return today ? this.ny(iso, { hour: 'numeric', minute: '2-digit' }) : this.ny(iso, { month: 'short', day: 'numeric' }) + ', ' + this.ny(iso, { hour: 'numeric', minute: '2-digit' });
+  },
+  html() {
+    const h = +this.ny(new Date().toISOString(), { hour: 'numeric', hour12: false }) % 24;
+    return `<div class="db">
+      <div class="db-top">
+        <div><h2>Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, Sadaqat</h2><p id="db-sub">New York time</p></div>
+        <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="db-kpis" id="db-kpis"></div>
+      <div class="db-row r21">
+        <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
+        <section class="db-card"><header><b>Alerts</b><small id="db-alcount"></small></header><div id="db-alerts" class="db-scroll"></div></section>
+      </div>
+      <div class="db-row r32">
+        <section class="db-card"><header><b>Top offers</b><small>By revenue in the range</small></header><div id="db-top" class="db-tblwrap"></div></section>
+        <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
+      </div>
+      <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
+      <section class="db-card"><header><b>Latest clicks</b><a href="#clicks">All →</a></header><div id="db-clicks" class="db-tblwrap"></div></section>
+    </div>`;
+  },
+  mount() {
+    $('db-filter').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.load(); } };
+    this.load();
+  },
+  async load() {
+    document.querySelectorAll('#db-filter [data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === this.range));
+    document.querySelector('.db').classList.add('loading');
+    const my = ++this.seq;
+    try {
+      const r = await fetch('dashboard-api.php?range=' + this.range);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (my !== this.seq || !$('db-kpis')) return;
+      this.data = d; this.draw();
+    } catch (e) { if ($('db-kpis')) $('db-kpis').innerHTML = `<div class="oe-warn">Could not load the dashboard: ${esc(e.message)}</div>`; }
+    const el = document.querySelector('.db'); if (el) el.classList.remove('loading');
+  },
+  draw() {
+    const d = this.data, t = d.totals, p = d.prev;
+    const fmtD = (iso, end) => { const x = new Date(new Date(iso).getTime() - (end ? 1000 : 0)); return this.ny(x.toISOString(), { weekday: 'short', month: 'short', day: 'numeric' }); };
+    const a = fmtD(d.from), b = fmtD(d.to, true);
+    $('db-sub').textContent = (a === b ? a : a + ' – ' + b) + ' · New York time (now ' + this.ny(d.now, { hour: 'numeric', minute: '2-digit' }) + ')';
+    // KPI tiles with change vs the previous period of the same length.
+    const delta = (c, q, inv) => {
+      if (!q && !c) return '<span class="db-d flat">—</span>';
+      if (!q) return '<span class="db-d up">new</span>';
+      const pc = Math.round((c - q) / q * 100), up = pc >= 0;
+      return `<span class="db-d ${pc === 0 ? 'flat' : (up !== !!inv) ? 'up' : 'down'}">${pc === 0 ? '0%' : (up ? '▲ ' : '▼ ') + Math.abs(pc) + '%'}</span>`;
+    };
+    const blocked = Object.entries(d.blockedReasons || {}).map(([k, v]) => k + ' ' + v).join(', ');
+    const tiles = [
+      ['Clicks (valid US)', this.num(t.valid), delta(t.valid, p.valid), t.blocked ? `<span title="${esc(blocked)}">${this.num(t.blocked)} blocked</span>` : 'none blocked'],
+      ['Conversions', this.num(t.conv), delta(t.conv, p.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
+      ['Approved', this.money(t.approvedUsd), delta(t.approvedUsd, p.approvedUsd), 'before: ' + this.money(p.approvedUsd)],
+      ['Pending', this.money(t.pendingUsd), delta(t.pendingUsd, p.pendingUsd), 'waiting for approval'],
+      ['Conversion rate', t.cr + '%', delta(t.cr, p.cr), 'conversions ÷ valid clicks'],
+      ['EPC', this.money(t.epc), delta(t.epc, p.epc), 'approved $ per valid click'],
+    ];
+    $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
+      + `<div class="db-vs">Change is against the ${esc(this.PREV[d.range])}.</div>`;
+    this.chart(); this.alerts(); this.top(); this.conv(); this.favs(); this.clicks();
+  },
+  // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
+  chart() {
+    const d = this.data, s = d.series;
+    const lab = k => d.byDay ? this.ny(k + 'T12:00:00Z', { month: 'short', day: 'numeric' }).replace(/^(\w+) /, '$1 ') : (k % 12 || 12) + (k < 12 ? 'a' : 'p');
+    const tip = (x) => d.byDay ? this.ny(x.key + 'T12:00:00Z', { weekday: 'short', month: 'short', day: 'numeric' }) : ((x.key % 12) || 12) + ':00 ' + (x.key < 12 ? 'AM' : 'PM');
+    const one = (key, title, color, fmt) => {
+      const max = Math.max(1, ...s.map(x => x[key])), W = 100 / s.length, total = s.reduce((a, x) => a + x[key], 0);
+      const every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
+      return `<div class="db-ch"><div class="db-chh"><b>${title}</b><span>${fmt(total)} total · peak ${fmt(Math.max(...s.map(x => x[key])))}</span></div>
+        <div class="db-plot"><span class="db-ymax">${fmt(max)}</span>
+        ${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}: ${this.num(x.valid)} clicks · ${this.num(x.conv)} conv · ${this.money(x.approvedUsd)} approved"><i style="height:${x[key] / max * 100}%;background:${color}"></i></div>`).join('')}
+        </div><div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
+    };
+    $('db-chsub').textContent = d.byDay ? 'Per day' : 'Per hour';
+    $('db-chart').innerHTML = one('valid', 'Valid clicks', 'var(--blue)', v => this.num(v)) + one('conv', 'Conversions', 'var(--teal)', v => this.num(v));
+    const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('db-chart').appendChild(tipEl);
+    $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
+    $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
+  },
+  alerts() {
+    const al = this.data.alerts || [], ic = { bad: '⛔', warn: '⚠️', info: 'ℹ️' };
+    $('db-alcount').textContent = al.length ? al.length + ' to look at' : '';
+    $('db-alerts').innerHTML = al.map(a => `<div class="db-al ${a.level}"${a.route ? ` onclick="location.hash='${a.route}'" style="cursor:pointer"` : ''}><span>${ic[a.level]}</span><div>${esc(a.text)}</div></div>`).join('')
+      || '<div class="db-empty">✓ All clear. Nothing needs attention.</div>';
+  },
+  dot(o) { return o.image ? `<img class="db-img" src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="db-img ph" style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`; },
+  top() {
+    const l = this.data.topOffers || [];
+    $('db-top').innerHTML = l.length ? `<table class="db-tbl"><thead><tr><th>Offer</th><th class="n">Clicks</th><th class="n">Conv</th><th class="n">CR</th><th class="n">Approved</th><th class="n">Pending</th></tr></thead><tbody>
+      ${l.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div></td><td class="n">${this.num(o.valid)}</td><td class="n">${this.num(o.conv)}</td><td class="n">${o.cr}%</td><td class="n ok">${this.money(o.approvedUsd)}</td><td class="n">${this.money(o.pendingUsd)}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="db-empty">No clicks or conversions in this range.</div>';
+  },
+  conv() {
+    const l = this.data.latestConversions || [];
+    $('db-conv').innerHTML = l.map(c => `<div class="db-li">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
+      || '<div class="db-empty">No conversions in this range.</div>';
+  },
+  favs() {
+    const l = this.data.favourites || [];
+    const bar = (v, max, label) => { if (!max) return ''; const pc = Math.min(100, v / max * 100); return `<div class="db-cap"><div><span>${label}</span><b>${label.startsWith('Threshold $') ? this.money(v) + ' / ' + this.money(max) : this.num(v) + ' / ' + this.num(max)}</b></div><i><em class="${pc >= 100 ? 'full' : pc >= 80 ? 'near' : ''}" style="width:${pc}%"></em></i></div>`; };
+    $('db-fav').innerHTML = l.map(o => `<div class="db-fv">
+        <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div>
+        <div class="db-fvn"><div><small>Today</small><b>${this.num(o.todayValid)}</b><span>clicks</span></div><div><small>Today</small><b>${this.num(o.todayConv)}</b><span>conv</span></div><div><small>This week</small><b>${this.num(o.weekConv)}</b><span>conv</span></div></div>
+        ${bar(o.todayConv, o.dailyCap, 'Daily cap')}${bar(o.weekConv, o.cap, 'Weekly cap')}${o.threshold ? bar(o.thresholdType === 'balance' ? o.weekUsd : o.weekConv, o.threshold, o.thresholdType === 'balance' ? 'Threshold $' : 'Threshold') : ''}
+        <div class="db-fvf">Last click ${o.lastClick ? esc(this.time(o.lastClick)) : '—'} · last conversion ${o.lastConv ? esc(this.time(o.lastConv)) : '—'}</div>
+      </div>`).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
+  },
+  clicks() {
+    const l = this.data.latestClicks || [];
+    $('db-clicks').innerHTML = l.length ? `<table class="db-tbl"><thead><tr><th>Time</th><th>Offer</th><th>Location</th><th>Result</th></tr></thead><tbody>
+      ${l.map(c => `<tr><td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot(c)}<b>${esc(c.name)}</b></div></td><td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}</td><td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(c.reason || 'blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="db-empty">No clicks in this range.</div>';
+  },
 };
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
