@@ -68,6 +68,15 @@ no_cache_headers();
   .icon-btn svg.i { width: 18px; height: 18px; }
   .kbd { font-size: 10px; color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 3px 7px; }
   .topbar .grow { flex: 1; }
+  .nt-wrap { position: relative; }
+  #nt-btn.on { background: var(--card); color: var(--text); }
+  .badge-dot.bad { background: #ef4444; }
+  .nt-panel { display: none; position: absolute; right: -8px; top: calc(100% + 10px); width: 360px; max-width: calc(100vw - 24px); background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,.18); z-index: 60; overflow: hidden; }
+  .nt-panel.open { display: block; animation: lbIn .15s ease; }
+  .nt-head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .nt-head b { font-size: 13.5px; } .nt-head span { font-size: 11.5px; color: var(--muted); }
+  .nt-list { max-height: 420px; overflow: auto; padding: 8px; }
+  .nt-list .db-al:last-child { margin-bottom: 0; }
   .badge-dot { position: absolute; top: -3px; right: -3px; background: #10b981; color: #fff; font-size: 9px; font-weight: 700; border-radius: 999px; min-width: 15px; height: 15px; display: grid; place-items: center; border: 2px solid var(--bg); }
   .content { padding: 0 24px 28px; }
   .page-title { font-size: 17px; font-weight: 600; margin: 4px 0 4px; }
@@ -518,16 +527,16 @@ no_cache_headers();
   .db-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .db-top h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
   .db-top p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
-  .db-clock { display: flex; align-items: center; gap: 22px; padding: 12px 20px 12px 18px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.22); border: 1px solid rgba(255,255,255,.06); }
-  .db-clock .l { display: flex; flex-direction: column; gap: 6px; }
-  .db-clock .z { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #cbd5e1; }
-  .db-clock .z i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: dbPulse 2s infinite; }
+  .db-clock { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 12px; border-radius: 12px; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; box-shadow: 0 4px 14px rgba(15,23,42,.18); border: 1px solid rgba(255,255,255,.06); }
+  .db-clock .l { display: flex; flex-direction: column; gap: 3px; }
+  .db-clock .z { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .1em; color: #cbd5e1; }
+  .db-clock .z i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: dbPulse 2s infinite; }
   .db-clock .z em { font-style: normal; font-weight: 700; color: #64748b; letter-spacing: .04em; }
-  .db-clock .l > span:last-child { font-size: 13px; color: #e2e8f0; }
+  .db-clock .l > span:last-child { font-size: 11px; color: #e2e8f0; }
   .db-clock .t { display: flex; align-items: baseline; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
-  .db-clock .t b { font-size: 36px; font-weight: 800; letter-spacing: .02em; line-height: 1; }
-  .db-clock .t span { font-size: 20px; font-weight: 700; color: #4ade80; margin-left: 1px; }
-  .db-clock .t small { font-size: 13px; font-weight: 700; color: #94a3b8; margin-left: 8px; font-family: Inter, sans-serif; }
+  .db-clock .t b { font-size: 22px; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+  .db-clock .t span { font-size: 13px; font-weight: 700; color: #4ade80; margin-left: 1px; }
+  .db-clock .t small { font-size: 10.5px; font-weight: 700; color: #94a3b8; margin-left: 5px; font-family: Inter, sans-serif; }
   @keyframes dbPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
   .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
@@ -594,7 +603,7 @@ no_cache_headers();
   .db-fvf { font-size: 11px; color: var(--muted); }
   @media (max-width: 1200px) { .db-kpis { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 960px) { .db-row.r21, .db-row.r32 { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { .db-clock { width: 100%; justify-content: space-between; } .db-clock .t b { font-size: 30px; } .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
+  @media (max-width: 600px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
 
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
@@ -755,7 +764,8 @@ no_cache_headers();
     <div class="grow"></div>
     <button class="icon-btn" onclick="toggleDark()" title="Dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn" title="Theme"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.1-.9-1.4-.9-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
-    <button class="icon-btn" title="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="badge-dot">2</span></button>
+    <div class="nt-wrap"><button class="icon-btn" id="nt-btn" title="Notifications" onclick="NT.toggle(event)"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="badge-dot" id="nt-badge" style="display:none"></span></button>
+      <div class="nt-panel" id="nt-panel"><div class="nt-head"><b>Notifications</b><span id="nt-count"></span></div><div class="nt-list" id="nt-list"><div class="db-empty">Loading…</div></div></div></div>
     <div class="avatar" style="background:var(--blue)">SA</div>
   </div>
 
@@ -1853,6 +1863,31 @@ const PL = {
   closePreview() { $('pl-modal').classList.remove('open'); $('plm-if').src = 'about:blank'; },
 };
 
+// ---------- Notifications (topbar bell): the dashboard's alerts, refreshed every 5 minutes ----------
+const NT = {
+  list: [], timer: null,
+  IC: { bad: '⛔', warn: '⚠️', info: 'ℹ️' },
+  async load() {
+    try { const r = await fetch('dashboard-api.php?range=today'); if (r.ok) this.set((await r.json()).alerts || []); } catch (e) {}
+  },
+  set(list) {
+    this.list = list;
+    const n = list.length, bad = list.filter(a => a.level === 'bad').length;
+    const b = $('nt-badge'); b.style.display = n ? '' : 'none'; b.textContent = n > 99 ? '99+' : n; b.classList.toggle('bad', bad > 0);
+    $('nt-count').textContent = n ? n + ' to look at' : '';
+    $('nt-list').innerHTML = list.map(a => `<div class="db-al ${a.level}"${a.route ? ` data-route="${esc(a.route)}" style="cursor:pointer"` : ''}><span>${this.IC[a.level] || 'ℹ️'}</span><div>${esc(a.text)}</div></div>`).join('')
+      || '<div class="db-empty">✓ All clear. Nothing needs attention.</div>';
+  },
+  toggle(e) { e.stopPropagation(); const p = $('nt-panel'); p.classList.toggle('open'); $('nt-btn').classList.toggle('on', p.classList.contains('open')); },
+  close() { $('nt-panel').classList.remove('open'); $('nt-btn').classList.remove('on'); },
+  init() {
+    $('nt-panel').onclick = e => { e.stopPropagation(); const r = e.target.closest('[data-route]'); if (r) { location.hash = r.dataset.route; this.close(); } };
+    document.addEventListener('click', () => this.close());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') this.close(); });
+    this.load(); this.timer = setInterval(() => this.load(), 5 * 60 * 1000);
+  },
+};
+
 // ---------- Dashboard (live: dashboard-api.php, all in New York time) ----------
 const DB = {
   range: 'today', data: null, seq: 0,
@@ -1875,12 +1910,9 @@ const DB = {
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
-      <div class="db-row r21">
-        <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
-        <section class="db-card"><header><b>Alerts</b><small id="db-alcount"></small></header><div id="db-alerts" class="db-scroll"></div></section>
-      </div>
+      <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
       <div class="db-row r32">
-        <section class="db-card"><header><b>Top offers</b><small>By revenue in the range</small></header><div id="db-top" class="db-tblwrap"></div></section>
+        <section class="db-card"><header><b>Top offers</b><small>Top 6 by revenue in the range</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
@@ -1942,7 +1974,7 @@ const DB = {
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
-    this.chart(); this.alerts(); this.top(); this.conv(); this.favs(); this.clicks();
+    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs(); this.clicks();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
@@ -1962,12 +1994,6 @@ const DB = {
     const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('db-chart').appendChild(tipEl);
     $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
-  },
-  alerts() {
-    const al = this.data.alerts || [], ic = { bad: '⛔', warn: '⚠️', info: 'ℹ️' };
-    $('db-alcount').textContent = al.length ? al.length + ' to look at' : '';
-    $('db-alerts').innerHTML = al.map(a => `<div class="db-al ${a.level}"${a.route ? ` onclick="location.hash='${a.route}'" style="cursor:pointer"` : ''}><span>${ic[a.level]}</span><div>${esc(a.text)}</div></div>`).join('')
-      || '<div class="db-empty">✓ All clear. Nothing needs attention.</div>';
   },
   dot(o) { return o.image ? `<img class="db-img" src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="db-img ph" style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`; },
   top() {
@@ -2342,6 +2368,7 @@ function toggleDark() {
 }
 try { if (localStorage.getItem('mw-crm-dark')) document.body.classList.add('dark'); } catch (_) {}
 show(location.hash.slice(1));
+NT.init();
 </script>
 </body>
 </html>

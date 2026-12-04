@@ -17,11 +17,9 @@ no_cache_headers();
 header('Content-Type: application/json');
 
 const DASH_TZ = 'America/New_York';
-// Conversions are counted only from this moment (NY). Earlier postbacks are still received and
-// stored by postback.php as usual; the dashboard just leaves them out of every number.
-const CONV_COUNT_FROM = '2026-12-07 00:00:00';
 $tz = new DateTimeZone(DASH_TZ);
-$convFromTs = (new DateTimeImmutable(CONV_COUNT_FROM, $tz))->getTimestamp();
+// Conversions count only from CONV_COUNT_FROM (includes/postbacks.php, Mon 7 Dec 2026 12:00 AM NY).
+$convFromTs = strtotime(CONV_COUNT_FROM);
 $now = new DateTimeImmutable('now', $tz);
 $today = $now->setTime(0, 0);
 $monday = $today->modify('-' . ((int) $today->format('N') - 1) . ' days');
@@ -175,7 +173,7 @@ $offerInfo = function ($id) use ($offersById) {
 $top = [];
 foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t);
 usort($top, fn($a, $b) => [$b['approvedUsd'] + $b['pendingUsd'], $b['conv'], $b['valid']] <=> [$a['approvedUsd'] + $a['pendingUsd'], $a['conv'], $a['valid']]);
-$top = array_slice($top, 0, 10);
+$top = array_slice($top, 0, 6);
 
 // ---------- favourites ----------
 $favs = [];
@@ -237,7 +235,7 @@ echo json_encode([
     'to' => $end->format('c'),
     'now' => $now->format('c'),
     'byDay' => $byDay,
-    'convFrom' => (new DateTimeImmutable(CONV_COUNT_FROM, $tz))->format('c'),
+    'convFrom' => (new DateTimeImmutable(CONV_COUNT_FROM))->setTimezone($tz)->format('c'),
     'totals' => rates($cur),
     'prev' => rates($prev),
     'blockedReasons' => $blockedReasons,

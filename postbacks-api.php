@@ -52,6 +52,7 @@ foreach ($postbacks as $i => $pb) {
 }
 
 $filtered = array_filter($conversions, function ($c) use ($from, $to) {
+    if (!conversion_counts($c['firstTs'])) return false; // before the count start (see includes/postbacks.php)
     $d = date_key($c['firstTs']);
     if ($from && $d < $from) return false;
     if ($to && $d > $to) return false;
