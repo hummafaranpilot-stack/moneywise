@@ -189,6 +189,7 @@ no_cache_headers();
   .seg.big { margin-bottom: 12px; }
   .seg.big button { padding: 4px 10px; font-size: 12px; }
 
+  #nw-state button { padding: 0 12px; height: 32px; font-size: 12px; }
   .fsel { height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; background: var(--card); color: var(--text); font: 500 12px Inter, sans-serif; }
   .nw-table td { vertical-align: middle; }
   .nw-table tr.dim td:not(.keep) { opacity: .5; }
@@ -457,7 +458,7 @@ const NW = {
     return `<div id="nw-kpis" class="kpis"></div>
       <div class="tools">
         <label class="search">${I.search}<input id="nw-q" placeholder="Search name, identity, email, FB page, notes…" value="${esc(this.q)}"></label>
-        <select id="nw-state" class="fsel"><option value="">All states</option><option value="active">Active</option><option value="pending">Pending</option><option value="paused">Paused</option></select>
+        <div class="seg" id="nw-state">${[['active', 'Active'], ['pending', 'Pending'], ['', 'All']].map(([v, l]) => `<button data-v="${v}" class="${v === this.state ? 'on' : ''}">${l}</button>`).join('')}</div>
         <select id="nw-ident" class="fsel"><option value="">All identities</option></select>
         <span class="grow"></span>
         <button class="pbtn" id="nw-add">${I.plus}Add Network</button>
@@ -469,7 +470,12 @@ const NW = {
   },
   mount() {
     $('nw-q').oninput = e => { this.q = e.target.value; this.draw(); };
-    $('nw-state').value = this.state; $('nw-state').onchange = e => { this.state = e.target.value; this.draw(); };
+    $('nw-state').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      this.state = b.dataset.v;
+      $('nw-state').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      this.draw();
+    };
     $('nw-ident').onchange = e => { this.ident = e.target.value; this.draw(); };
     $('nw-add').onclick = () => this.open(null, false);
     this.load();
