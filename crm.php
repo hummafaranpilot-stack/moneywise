@@ -600,6 +600,7 @@ no_cache_headers();
               <button type="button" class="pbtn" id="ofm-find" onclick="OF.findImages()">Find on offer site</button>
               <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload<input type="file" accept="image/*" hidden onchange="OF.uploadImage(this)"></label>
               <button type="button" class="tool-btn" onclick="OF.clearImage()">Remove</button>
+              <div class="pfx" style="flex-basis:100%"><span>Image link</span><input id="ofm-imgurl" placeholder="Paste image address, press Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();OF.saveImageUrl()}"><button type="button" class="mini" style="margin-right:6px" onclick="OF.saveImageUrl()">Use</button></div>
               <span class="idm-hint" id="ofm-imgmsg"></span>
             </div>
           </div>
@@ -1383,7 +1384,7 @@ const OF = {
     $('ofm-stage').value = sv;
     if ($('ofm-stage').selectedIndex < 0) $('ofm-stage').value = '';
     this.showImage(o && !clone ? o.image || '' : '');
-    $('ofm-cands').innerHTML = '';
+    $('ofm-cands').innerHTML = ''; $('ofm-imgurl').value = '';
     $('ofm-imgmsg').textContent = this.editingId ? '' : 'Save the offer first, then add its picture.';
     $('of-modal').classList.add('open');
     (clone ? $('ofm-id') : $('ofm-name')).focus();
@@ -1424,6 +1425,15 @@ const OF = {
       catch (err) { $('ofm-imgmsg').textContent = 'Could not save: ' + err.message; }
     };
     rd.readAsDataURL(f);
+  },
+  async saveImageUrl() {
+    const url = $('ofm-imgurl').value.trim();
+    if (!url) return;
+    if (!this.editingId) { $('ofm-imgmsg').textContent = 'Save the offer first, then add its picture.'; return; }
+    if (!/^https?:\/\//i.test(url)) { $('ofm-imgmsg').textContent = 'Paste a full link starting with https://'; return; }
+    $('ofm-imgmsg').textContent = 'Saving…';
+    try { const s = await this.imgApi({ _action: 'save', id: this.editingId, url }); this.imageSaved(s.image); $('ofm-imgurl').value = ''; $('ofm-imgmsg').textContent = '✓ Picture saved'; }
+    catch (e) { $('ofm-imgmsg').textContent = 'Could not save: ' + e.message; }
   },
   async clearImage() {
     if (!this.editingId) return;
