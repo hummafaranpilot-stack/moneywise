@@ -203,6 +203,9 @@ no_cache_headers();
   .stl { display: block; font-size: 10.5px; font-weight: 600; margin-top: 3px; white-space: nowrap; }
   .stl.ok { color: #16a34a; } .stl.warn { color: #b45309; } .stl.off { color: var(--muted); } .stl.sm { font-weight: 500; margin-top: 0; }
   .pm-pills { display: flex; gap: 4px; margin-top: 3px; }
+  .meta-line { display: flex; align-items: center; gap: 6px; line-height: 1.5; white-space: nowrap; }
+  .meta-line + .meta-line { margin-top: 3px; }
+  .mi { width: 14px; height: 14px; flex: none; }
   .mback { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
   .mback.open { display: flex; }
   .mbox { background: var(--card); border-radius: 12px; width: 560px; max-width: 100%; max-height: 92vh; overflow-y: auto; border: 1px solid var(--line); }
@@ -425,6 +428,8 @@ const NW = {
   list: [], loaded: false, q: '', state: '', ident: '', editingId: null, clone: false,
   TERMS: ['Weekly Net-0', 'Weekly Net-1', 'Weekly Net-2', 'Weekly Net-3', 'Weekly Net-4', 'Weekly Net-5', 'Weekly Net-6', 'Monthly Net-7', 'Monthly Net-15', 'Monthly Net-30'],
   METHODS: ['Wire', 'ACH', 'USDT'],
+  FB: '<svg class="mi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19v-6h2l.3-2.4h-2.3V9.1c0-.7.2-1.2 1.2-1.2h1.2V5.8c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2V13h2v6h2.4z"/></svg>',
+  TRK: '<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
   METHOD_TONE: { wire: ['#eff6ff', '#1d4ed8', '#bfdbfe'], ach: ['#f5f3ff', '#6d28d9', '#ddd6fe'], usdt: ['#ecfdf5', '#047857', '#a7f3d0'] },
 
   state_(n) { return n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'); },
@@ -491,7 +496,7 @@ const NW = {
       const st = this.state_(n), id = esc(n.id);
       let label = st === 'active' ? '<span class="stl ok">Active</span>' : st === 'paused' ? '<span class="stl off">Paused</span>'
         : `<span class="stl warn">Pending · ${esc(this.fmtDate(n.pendingSince))}</span><span class="stl warn sm">${this.daysSince(n.pendingSince)}d ago</span>`;
-      const meta = (n.fbPage || n.trackerDomain) ? (n.fbPage ? `<div>${esc(n.fbPage)}</div>` : '') + (n.trackerDomain ? `<div class="muted">${esc(n.trackerDomain)}</div>` : '') : '<span class="muted">—</span>';
+      const meta = (n.fbPage || n.trackerDomain) ? (n.fbPage ? `<div class="meta-line" title="FB Page">${NW.FB}${esc(n.fbPage)}</div>` : '') + (n.trackerDomain ? `<div class="meta-line" title="Tracker Domain">${NW.TRK}${esc(n.trackerDomain)}</div>` : '') : '<span class="muted">—</span>';
       return `<tr class="${st === 'paused' ? 'dim' : ''}">
         <td class="keep"><button class="tri ${st}" data-cycle="${id}" title="Click: Active → Pending → Paused"><span></span></button>${label}</td>
         <td><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span><b>${esc(n.name)}</b></td>
