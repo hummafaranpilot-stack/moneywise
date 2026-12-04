@@ -859,7 +859,7 @@ const ID = {
         <div class="idring">${this.avatar(p, 82)}</div>
         <div class="idn">${esc(p.name)}</div>
         <div class="ide">${esc(em || 'no email yet')}</div>
-        ${p.phone ? `<div class="idph">${esc(p.phone)}${p.phoneProvider ? ` <span>· ${esc(p.phoneProvider)}</span>` : ''}</div>` : ''}
+        ${p.phone ? `<div class="idph">${esc(p.phone)}</div>` : ''}
         <div class="idstats">
           <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
           <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
