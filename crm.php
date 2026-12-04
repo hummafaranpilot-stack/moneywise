@@ -605,6 +605,40 @@ no_cache_headers();
   @media (max-width: 960px) { .db-row.r21, .db-row.r32 { grid-template-columns: 1fr; } }
   @media (max-width: 600px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
 
+  /* ---- Clicks ---- */
+  body[data-route="clicks"] #page-title, body[data-route="clicks"] #crumbs { display: none; }
+  .ck-bar { display: flex; flex-direction: column; gap: 10px; }
+  .ck-f { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ck-f .ofsel { height: 36px; } .ck-f select { min-width: 170px; } .ck-f input { flex: 1; min-width: 220px; }
+  .ck-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ck-bd { padding-bottom: 12px; }
+  .ck-br { padding: 5px 6px; margin: 0 -6px; border-radius: 8px; }
+  .ck-br[data-bf] { cursor: pointer; } .ck-br[data-bf]:hover { background: var(--bg); }
+  .ck-bt { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 4px; }
+  .ck-bt span { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ck-bt span svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+  .ck-bt b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; } .ck-bt em { font-style: normal; color: var(--muted); font-weight: 500; margin-left: 6px; font-size: 11px; }
+  .ck-br > i { display: block; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .ck-br > i u { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+  .ck-pg { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .ck-pgfoot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding-top: 10px; }
+  .ck-pgfoot:empty { display: none; }
+  .ck-tbl tbody tr { cursor: pointer; } .ck-tbl tbody tr:hover td { background: var(--bg); }
+  .ck-tbl td { vertical-align: middle; }
+  .ck-dev { display: flex; align-items: center; gap: 7px; } .ck-dev svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+  .ck-dev small, .ck-sm { display: block; font-size: 11px; color: var(--muted); }
+  .ck-drawer { width: 480px; }
+  .ck-dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
+  .ck-dh b { font-size: 15px; } .ck-dh small { display: block; font-size: 11.5px; color: var(--muted); }
+  .ck-dh .db-img { width: 40px; height: 40px; }
+  .ck-dres { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 6px; }
+  .ck-drawer .drow > span:last-child { text-align: right; min-width: 0; }
+  .ck-wrap { word-break: break-all; }
+  .ck-drawer a { color: var(--blue); text-decoration: none; }
+  .ck-ua { font: 500 11.5px/1.5 ui-monospace, Menlo, monospace; background: var(--bg); border-radius: 8px; padding: 8px 10px; word-break: break-all; }
+  @media (max-width: 1100px) { .ck-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .ck-grid { grid-template-columns: 1fr; } .ck-f select, .ck-f input { flex: 1 1 100%; } }
+
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
   .lb { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 6px auto 0; }
@@ -951,15 +985,7 @@ const VIEWS = {
 
   'link-builder': { group: 'Campaigns', title: 'Link Builder', live: true, render: () => LB.html(), mount: () => LB.mount() },
 
-  clicks: { group: 'Tracking', title: 'Clicks', render: () =>
-    `<div class="seg big"><button class="on">Today</button><button>Yesterday</button><button>7 days</button><button>30 days</button><button>All time</button></div>` +
-    kpis([chip('Clicks', 412), chip('Valid (US)', 398, 'ok'), chip('Blocked', 14, 'bad'), chip('With pre-lander', 211, 'info')]) +
-    toolbar('Search offer, city, S2…', btn(I.filter + 'Offer') + btn(I.filter + 'Status')) +
-    table(['Time', 'Offer', 'IP', 'City', 'State', 'Status', 'S2', 'Conversion'], [
-      ['20:35', 'triplegreenfarms', '172.90.110.44', 'Orange', 'California', pill('Redirected', 'approved'), mono('IwZXh0bgNhZW0B…'), '<span class="muted">—</span>'],
-      ['20:31', 'reviril_adbrt', '50.126.47.117', 'Marion', 'Iowa', pill('Pre-lander', 'info'), mono('IwY2xjawV02O…'), pill('approved $150', 'approved')],
-      ['20:28', 'zenuva', '81.22.14.9', 'Lahore', '—', pill('non-us-ip', 'rejected'), '<span class="muted">—</span>', '<span class="muted">—</span>'],
-    ]) },
+  clicks: { group: 'Tracking', title: 'Clicks', live: true, render: () => CK.html(), mount: () => CK.mount() },
 
   conversions: { group: 'Tracking', title: 'Conversions', render: () =>
     kpis([chip('Conversions', 104), chip('Approved', 56, 'ok'), chip('Pending', 44, 'warn'), chip('Approved $', '$5,041', 'ok'), chip('Pending $', '$6,936', 'warn')]) +
@@ -1916,7 +1942,6 @@ const DB = {
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
-      <section class="db-card"><header><b>Latest clicks</b><a href="#clicks">All →</a></header><div id="db-clicks" class="db-tblwrap"></div></section>
     </div>`;
   },
   // Live New York clock; stops by itself once the Dashboard is left.
@@ -1974,7 +1999,7 @@ const DB = {
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
-    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs(); this.clicks();
+    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
@@ -2017,12 +2042,156 @@ const DB = {
         <div class="db-fvf">Last click ${o.lastClick ? esc(this.time(o.lastClick)) : '—'} · last conversion ${o.lastConv ? esc(this.time(o.lastConv)) : '—'}</div>
       </div>`).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
   },
-  clicks() {
-    const l = this.data.latestClicks || [];
-    $('db-clicks').innerHTML = l.length ? `<table class="db-tbl"><thead><tr><th>Time</th><th>Offer</th><th>Location</th><th>Result</th></tr></thead><tbody>
-      ${l.map(c => `<tr><td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot(c)}<b>${esc(c.name)}</b></div></td><td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}</td><td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(c.reason || 'blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="db-empty">No clicks in this range.</div>';
+
+};
+
+// ---------- Clicks (live: clicks-api.php, all in New York time) ----------
+const CK = {
+  range: 'today', offer: '', status: '', q: '', page: 1, data: null, rows: [], seq: 0, qTimer: null,
+  STATUS: [['', 'All clicks'], ['valid', 'Valid (US)'], ['blocked', 'Blocked'], ['prelander', 'Saw pre-lander'], ['converted', 'Converted']],
+  REASON: { 'non-us-ip': 'Non-US IP', 'geo-lookup-failed': 'Geo lookup failed', 'offer-not-found': 'Offer not found', 'offer-disabled': 'Offer disabled', 'network-disabled': 'Network disabled' },
+  DEV: {
+    Mobile: '<svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>',
+    Tablet: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="11" y1="17" x2="13" y2="17"/></svg>',
+    Desktop: '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+    Bot: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><line x1="12" y1="4" x2="12" y2="8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
+    Unknown: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
   },
+  html() {
+    return `<div class="db ck">
+      <div class="db-top"><div><h2>Clicks</h2><p id="ck-sub">New York time</p></div></div>
+      <div class="ck-bar">
+        <div class="db-filter" id="ck-range">${DB.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
+        <div class="ck-f">
+          <select id="ck-offer" class="ofsel"><option value="">All offers</option></select>
+          <select id="ck-status" class="ofsel">${this.STATUS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+          <input id="ck-q" class="ofsel" placeholder="Search IP, city, state, zip, ISP, device, click id…">
+        </div>
+      </div>
+      <div class="db-kpis" id="ck-kpis"></div>
+      <section class="db-card"><header><b>Clicks over time</b><small id="ck-chsub"></small></header><div id="ck-chart"></div></section>
+      <div class="ck-grid" id="ck-bd"></div>
+      <section class="db-card"><header><b>All clicks</b><small id="ck-count"></small><span class="ck-pg" id="ck-pg"></span></header>
+        <div class="db-tblwrap"><table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Placement</th><th>Result</th><th>Conversion</th></tr></thead><tbody id="ck-rows"></tbody></table></div>
+        <div class="ck-pgfoot" id="ck-pg2"></div>
+      </section>
+      <div class="drawer-back" id="ck-drawer" onclick="if(event.target===this) CK.close()"><div class="drawer ck-drawer" id="ck-panel"></div></div>
+    </div>`;
+  },
+  mount() {
+    $('ck-range').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.page = 1; this.load(); } };
+    $('ck-offer').onchange = e => { this.offer = e.target.value; this.page = 1; this.load(); };
+    $('ck-status').onchange = e => { this.status = e.target.value; this.page = 1; this.load(); };
+    $('ck-q').value = this.q; $('ck-status').value = this.status;
+    $('ck-q').oninput = e => { clearTimeout(this.qTimer); this.qTimer = setTimeout(() => { this.q = e.target.value.trim(); this.page = 1; this.load(); }, 300); };
+    $('ck-rows').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
+    document.querySelector('.ck').addEventListener('click', e => {
+      const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { this.page = +p.dataset.pg; this.load(true); }
+      const f = e.target.closest('[data-bf]'); if (f) { if (f.dataset.bf === 'offer') { this.offer = f.dataset.v; $('ck-offer').value = this.offer; } else { $('ck-q').value = this.q = f.dataset.v; } this.page = 1; this.load(); }
+    });
+    this.load();
+  },
+  async load(rowsOnly) {
+    document.querySelectorAll('#ck-range [data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === this.range));
+    const el = document.querySelector('.ck'); el.classList.add('loading');
+    const my = ++this.seq;
+    try {
+      const u = 'clicks-api.php?' + new URLSearchParams({ range: this.range, offer: this.offer, status: this.status, q: this.q, page: this.page });
+      const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (my !== this.seq || !$('ck-kpis')) return;
+      this.data = d; this.rows = d.rows || [];
+      if (!rowsOnly) this.draw();
+      this.table();
+      if (rowsOnly) document.querySelector('.ck-tbl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { if ($('ck-kpis')) $('ck-kpis').innerHTML = `<div class="oe-warn">Could not load clicks: ${esc(e.message)}</div>`; }
+    const el2 = document.querySelector('.ck'); if (el2) el2.classList.remove('loading');
+  },
+  draw() {
+    const d = this.data, t = d.totals;
+    const fmtD = (iso, end) => DB.ny(new Date(new Date(iso).getTime() - (end ? 1000 : 0)).toISOString(), { weekday: 'short', month: 'short', day: 'numeric' });
+    const a = fmtD(d.from), b = fmtD(d.to, true);
+    $('ck-sub').textContent = (a === b ? a : a + ' – ' + b) + ' · New York time';
+    const sel = $('ck-offer'); if (sel.options.length <= 1) { sel.innerHTML = '<option value="">All offers</option>' + (d.offers || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''); sel.value = this.offer; }
+    const pc = (v, of) => of ? Math.round(v / of * 100) + '%' : '—';
+    const tiles = [
+      ['Total clicks', DB.num(t.total), 'everything that hit a link'],
+      ['Valid (US)', DB.num(t.valid), pc(t.valid, t.total) + ' of total'],
+      ['Blocked', DB.num(t.blocked), pc(t.blocked, t.total) + ' of total'],
+      ['Saw pre-lander', DB.num(t.prelander), pc(t.prelander, t.valid) + ' of valid'],
+      ['Unique IPs', DB.num(t.uniqueIps), t.total ? (t.total / Math.max(1, t.uniqueIps)).toFixed(2) + ' clicks per IP' : '—'],
+      ['Converted', DB.num(t.converted), pc(t.converted, t.valid) + ' of valid'],
+    ];
+    $('ck-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
+    // Chart: valid clicks per hour/day, blocked in the tooltip (one measure, one axis).
+    const s = d.series, max = Math.max(1, ...s.map(x => x.valid)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
+    const lab = k => d.byDay ? DB.ny(k + 'T12:00:00Z', { month: 'short', day: 'numeric' }) : (k % 12 || 12) + (k < 12 ? 'a' : 'p');
+    const tip = x => (d.byDay ? DB.ny(x.key + 'T12:00:00Z', { weekday: 'short', month: 'short', day: 'numeric' }) : ((x.key % 12) || 12) + ':00 ' + (x.key < 12 ? 'AM' : 'PM')) + `: ${DB.num(x.valid)} valid · ${DB.num(x.blocked)} blocked`;
+    $('ck-chsub').textContent = (d.byDay ? 'Valid clicks per day' : 'Valid clicks per hour') + ' · hover for blocked';
+    $('ck-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.valid / max * 100}%;background:var(--blue)"></i></div>`).join('')}</div>
+      <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
+    const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('ck-chart').appendChild(tipEl); $('ck-chart').style.position = 'relative';
+    $('ck-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('ck-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
+    $('ck-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
+    // Breakdowns: horizontal bars, click a row to filter.
+    const B = d.breakdowns || {};
+    const card = (title, key, list, opt = {}) => {
+      const tot = list.reduce((a, r) => a + r[1], 0);
+      return `<section class="db-card ck-bd"><header><b>${title}</b>${opt.sub ? `<small>${opt.sub}</small>` : ''}</header>${list.length ? list.map(r => {
+        const name = opt.label ? opt.label(r) : r[0];
+        return `<div class="ck-br"${opt.filter ? ` data-bf="${opt.filter}" data-v="${esc(opt.filter === 'offer' ? r[0] : r[0])}" title="Filter by ${esc(name)}"` : ''}><div class="ck-bt"><span>${opt.icon ? opt.icon(r[0]) : ''}${esc(name)}</span><b>${DB.num(r[1])}<em>${Math.round(r[1] / tot * 100)}%</em></b></div><i><u style="width:${r[1] / list[0][1] * 100}%"></u></i></div>`;
+      }).join('') : `<div class="db-empty">${opt.empty || 'No data yet.'}</div>`}</section>`;
+    };
+    const noUa = 'Recorded for new clicks from now on.';
+    $('ck-bd').innerHTML = card('Device', 'device', B.device || [], { icon: k => this.DEV[k] || this.DEV.Unknown, empty: noUa, filter: 'q' })
+      + card('Operating system', 'os', B.os || [], { empty: noUa, filter: 'q' })
+      + card('Browser', 'browser', B.browser || [], { empty: noUa, filter: 'q' })
+      + card('Opened in app', 'app', B.app || [], { sub: 'Ad apps\' in-app browsers', empty: noUa })
+      + card('Top states', 'state', B.state || [], { sub: 'Valid clicks', filter: 'q' })
+      + card('Offers', 'offer', B.offer || [], { label: r => r[2] || r[0], filter: 'offer' })
+      + card('Placement', 'placement', B.placement || [], { sub: 'From the link\'s {ad_placement}', empty: 'No placement in the links yet.', filter: 'q' })
+      + card('ISP', 'isp', B.isp || [], { empty: noUa, filter: 'q' })
+      + card('Blocked reasons', 'reason', B.reason || [], { label: r => this.REASON[r[0]] || r[0], empty: 'Nothing blocked.' });
+  },
+  where(c) { return [c.city, c.region].filter(Boolean).join(', ') || c.country || '—'; },
+  table() {
+    const d = this.data;
+    $('ck-count').textContent = DB.num(d.matched) + ' click' + (d.matched === 1 ? '' : 's') + (this.q ? ' matching "' + this.q + '"' : '');
+    const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Prev</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Next ›</button>`;
+    $('ck-pg').innerHTML = d.pages > 1 ? pg : ''; $('ck-pg2').innerHTML = d.pages > 1 ? pg : '';
+    $('ck-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
+      <td>${esc(DB.time(c.ts))}</td>
+      <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
+      <td>${esc(this.where(c))}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
+      <td>${c.ua ? `<span class="ck-dev">${this.DEV[c.device] || this.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
+      <td>${c.ua ? esc(c.browser) : '<span class="muted">—</span>'}</td>
+      <td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
+      <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
+      <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(this.REASON[c.reason] || c.reason || 'Blocked')}</span>`}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
+      <td>${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : '<span class="muted">—</span>'}</td>
+    </tr>`).join('') || `<tr><td colspan="9"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
+  },
+  open(i) {
+    const c = this.rows[i]; if (!c) return;
+    const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : v}</span></div>`;
+    const yn = v => v === null || v === undefined ? null : v ? '<b style="color:#b45309">Yes</b>' : 'No';
+    const params = c.params && typeof c.params === 'object' ? Object.entries(c.params) : [];
+    const ts = new Date(c.ts);
+    $('ck-panel').innerHTML = `
+      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId)}</small></div></div><button class="icon-btn" onclick="CK.close()">✕</button></div>
+      <div class="ck-dres">${c.valid ? `<span class="status st-approved">${c.prelander ? 'Valid · saw pre-lander' : 'Valid · redirected'}</span>` : `<span class="status st-rejected">Blocked · ${esc(this.REASON[c.reason] || c.reason || '')}</span>`}
+        ${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">Converted · ${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : ''}</div>
+      <div class="dsec"><h4>When</h4>${kv('New York', esc(DB.ny(c.ts, { dateStyle: 'medium', timeStyle: 'medium' })))}${kv('Pakistan', esc(ts.toLocaleString('en-US', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'medium' })))}${c.tz ? kv('Visitor\'s time', esc(ts.toLocaleString('en-US', { timeZone: c.tz, timeStyle: 'short' })) + ' <span class="muted">' + esc(c.tz) + '</span>') : ''}</div>
+      <div class="dsec"><h4>Device</h4>${c.ua ? kv('Type', esc(c.device)) + kv('Model', esc(c.model)) + kv('OS', esc(c.os)) + kv('Browser', esc(c.browser)) + kv('Opened in app', esc(c.app || 'No (regular browser)')) + kv('Language', esc(c.lang)) : '<div class="muted" style="font-size:12px">Not recorded for this click (device details are saved for new clicks).</div>'}</div>
+      <div class="dsec"><h4>Location &amp; network</h4>${kv('City', esc(c.city))}${kv('State', esc(c.region))}${kv('Zip', esc(c.zip))}${kv('Country', esc(c.country))}${kv('IP', `<span class="mono">${esc(c.ip)}</span> <button class="mini" data-copy="${esc(c.ip)}">${I.copy}</button>`)}${kv('ISP', esc(c.isp))}${c.org && c.org !== c.isp ? kv('Organisation', esc(c.org)) : ''}${kv('Mobile data', yn(c.mobile))}${kv('Proxy / VPN', yn(c.proxy))}${kv('Data center', yn(c.hosting))}${c.lat != null ? kv('Map', `<a href="https://www.google.com/maps?q=${encodeURIComponent(c.lat + ',' + c.lon)}" target="_blank" rel="noopener">${esc(c.lat)}, ${esc(c.lon)} ↗</a>`) : ''}</div>
+      <div class="dsec"><h4>Tracking</h4>${kv('Click ID', c.s2 ? `<span class="mono ck-wrap">${esc(c.s2)}</span> <button class="mini" data-copy="${esc(c.s2)}">${I.copy}</button>` : null)}${kv('Placement', esc(c.placement))}${kv('Campaign', esc(c.campaign))}${kv('Domain', esc(c.host))}${kv('Came from', c.ref ? `<span class="ck-wrap">${esc(c.ref)}</span>` : null)}</div>
+      ${params.length ? `<div class="dsec"><h4>Link parameters</h4>${params.map(([k, v]) => kv(`<span class="mono">${esc(k)}</span>`, `<span class="mono ck-wrap">${esc(v)}</span>`)).join('')}</div>` : ''}
+      ${c.conversion ? `<div class="dsec"><h4>Conversion</h4>${kv('Status', esc(c.conversion.status))}${kv('Payout', DB.money(c.conversion.payout))}${kv('Postback', esc(DB.ny(c.conversion.ts, { dateStyle: 'medium', timeStyle: 'short' })) + ' NY')}</div>` : ''}
+      ${c.ua ? `<div class="dsec"><h4>User agent</h4><div class="ck-ua">${esc(c.ua)}</div></div>` : ''}`;
+    $('ck-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
+    $('ck-drawer').classList.add('open');
+  },
+  close() { const d = $('ck-drawer'); if (d) d.classList.remove('open'); },
 };
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------

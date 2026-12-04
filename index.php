@@ -44,7 +44,7 @@ function geo_lookup($ip) {
     $cached = geo_cache_get($ip);
     if ($cached !== null) return $cached;
 
-    $url = 'http://ip-api.com/json/' . urlencode($ip) . '?fields=status,message,country,countryCode,regionName,city,zip,query';
+    $url = 'http://ip-api.com/json/' . urlencode($ip) . '?fields=status,message,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,mobile,proxy,hosting,query';
     $ctx = stream_context_create(['http' => ['timeout' => 3]]);
     $body = @file_get_contents($url, false, $ctx);
     if ($body === false) return null;
@@ -54,7 +54,37 @@ function geo_lookup($ip) {
     return $j;
 }
 
+// What the visitor's browser sent, kept with every click for the Clicks page:
+// user agent (device / OS / browser), referrer, language, our domain and the link's parameters.
+function click_meta() {
+    $clip = fn($v, $n) => substr((string) $v, 0, $n);
+    $params = [];
+    foreach ($_GET as $k => $v) {
+        if ($k === 'offer') continue;
+        if (count($params) >= 30) break;
+        $params[$clip($k, 60)] = is_array($v) ? '' : $clip($v, 300);
+    }
+    return [
+        'ua' => $clip($_SERVER['HTTP_USER_AGENT'] ?? '', 500),
+        'ref' => $clip($_SERVER['HTTP_REFERER'] ?? '', 300),
+        'lang' => $clip($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', 60),
+        'host' => $clip($_SERVER['HTTP_HOST'] ?? '', 100),
+        'params' => $params,
+    ];
+}
+
+// Network details of the IP from the geo lookup: ISP, mobile / proxy / hosting flags, timezone, coordinates.
+function geo_meta($geo) {
+    if (!$geo) return [];
+    return [
+        'isp' => $geo['isp'] ?? null, 'org' => $geo['org'] ?? null,
+        'mobile' => $geo['mobile'] ?? null, 'proxy' => $geo['proxy'] ?? null, 'hosting' => $geo['hosting'] ?? null,
+        'tz' => $geo['timezone'] ?? null, 'lat' => $geo['lat'] ?? null, 'lon' => $geo['lon'] ?? null,
+    ];
+}
+
 function append_click($record) {
+    $record += click_meta();
     $clicks = db_read('clicks-log.json', []);
     $clicks[] = $record;
     db_write('clicks-log.json', $clicks);
@@ -214,7 +244,7 @@ if (!$isUs) {
         'ts' => gmdate('c'), 'offerId' => $offerId, 'ip' => $ip,
         'country' => $geo['country'] ?? null, 'region' => $geo['regionName'] ?? null, 'city' => $geo['city'] ?? null, 'zip' => $geo['zip'] ?? null,
         'valid' => false, 'redirected' => false, 'reason' => $geo ? 'non-us-ip' : 'geo-lookup-failed', 's2' => $s2,
-    ]);
+    ] + geo_meta($geo));
     header('Content-Type: text/html');
     render_rejected();
     exit;
@@ -241,7 +271,7 @@ $finalUrl = $scheme . '://' . $host . $path . ($query ? '?' . $query : '');
 $prelanderFile = __DIR__ . '/prelanders/' . basename($offerId) . '.html';
 $showPrelander = $wantPrelander && $offer && !empty($offer['prelander']) && is_file($prelanderFile);
 
-append_click(['ts' => gmdate('c'), 'offerId' => $offerId, 'ip' => $ip, 'country' => $geo['country'], 'region' => $geo['regionName'], 'city' => $geo['city'], 'zip' => $geo['zip'] ?? null, 'valid' => true, 'redirected' => true, 'reason' => null, 's2' => $s2, 'prelander' => $showPrelander]);
+append_click(['ts' => gmdate('c'), 'offerId' => $offerId, 'ip' => $ip, 'country' => $geo['country'], 'region' => $geo['regionName'], 'city' => $geo['city'], 'zip' => $geo['zip'] ?? null, 'valid' => true, 'redirected' => true, 'reason' => null, 's2' => $s2, 'prelander' => $showPrelander] + geo_meta($geo));
 
 // Same referrer either way: the network only ever sees "https://<our domain>/".
 header('Referrer-Policy: origin');

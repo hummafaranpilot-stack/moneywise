@@ -107,7 +107,6 @@ else { for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['valid' => 0, 'conv' 
 
 $offerStats = [];
 $blockedReasons = [];
-$latestClicks = [];
 $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs = $now->getTimestamp();
 $threeDaysTs = $nowTs - 3 * 86400;
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
@@ -127,7 +126,6 @@ foreach ($clicks as $c) {
         $offerRow($id); add_click($offerStats[$id], $c);
         if (!empty($c['valid'])) { $k = bucket_key($t, $byDay, $tz); if (isset($series[$k])) $series[$k]['valid']++; }
         else { $r = $c['reason'] ?? 'other'; $blockedReasons[$r] = ($blockedReasons[$r] ?? 0) + 1; }
-        $latestClicks[] = $c;
     } elseif ($t >= $ps && $t < $pe) add_click($prev, $c);
     if (!empty($c['valid'])) {
         $favRow($id);
@@ -220,9 +218,7 @@ usort($alerts, fn($a, $b) => $rank[$a['level']] <=> $rank[$b['level']]);
 
 // ---------- latest ----------
 usort($latestConv, fn($a, $b) => strcmp($b['ts'], $a['ts']));
-usort($latestClicks, fn($a, $b) => strcmp($b['ts'], $a['ts']));
 $latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched']] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
-$latestClicks = array_map(fn($c) => ['ts' => $c['ts'], 'valid' => !empty($c['valid']), 'reason' => $c['reason'] ?? null, 'city' => $c['city'] ?? '', 'region' => $c['region'] ?? '', 'prelander' => !empty($c['prelander'])] + $offerInfo($c['offerId'] ?? ''), array_slice($latestClicks, 0, 10));
 
 $out = [];
 foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'valid' => $v['valid'], 'conv' => $v['conv'], 'approvedUsd' => round($v['approvedUsd'], 2)];
@@ -244,5 +240,4 @@ echo json_encode([
     'favourites' => $favs,
     'alerts' => $alerts,
     'latestConversions' => $latestConv,
-    'latestClicks' => $latestClicks,
 ]);
