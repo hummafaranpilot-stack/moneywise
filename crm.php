@@ -359,9 +359,6 @@ no_cache_headers();
   .idnets { padding-top: 2px; }
   .idnets + .idnets { margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf1f6; }
   .idnets-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-  .idnets.off .idtags span { opacity: .6; }
-  .idtags span.pending { background: #fffbeb; }
-  .idtags em { font-style: normal; font-size: 9.5px; color: #b45309; font-weight: 600; }
   .idtags .none { background: none !important; font-size: 11px; }
 </style>
 </head>
@@ -878,7 +875,9 @@ const ID = {
         </div>
         ${(() => {
           // Running networks (Active + Pending) first; Paused ones below a line.
-          const pill = n => `<span class="${this.netState(n)}"><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}${this.netState(n) === 'pending' ? ' <em>pending</em>' : ''}</span>`;
+          // Dot shows the network's state: green active, yellow pending, red paused.
+          const DOT = { active: '#22c55e', pending: '#f59e0b', paused: '#ef4444' };
+          const pill = n => `<span title="${this.netState(n)}"><i style="background:${DOT[this.netState(n)]}"></i>${esc(n.name)}</span>`;
           const run = nets.filter(n => this.netState(n) !== 'paused'), off = nets.filter(n => this.netState(n) === 'paused');
           if (!nets.length) return '<div class="idtags"><span class="muted">No networks</span></div>';
           return `<div class="idnets"><div class="idnets-h">Active &amp; Pending</div><div class="idtags">${run.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`
