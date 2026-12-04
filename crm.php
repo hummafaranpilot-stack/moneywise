@@ -523,6 +523,15 @@ no_cache_headers();
   .lb-opts code { font-size: 11.5px; }
   .lb-save { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .lb-save .grow { flex: 1; }
+
+  .plo { display: flex; align-items: center; gap: 10px; }
+  .plo img { width: 34px; height: 44px; object-fit: contain; flex: none; }
+  .plo-ph { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; flex: none; }
+  .plm { background: var(--card); border-radius: 16px; width: 1180px; max-width: 100%; height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+  .plm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .plm-head .grow { flex: 1; }
+  .plm-frame { flex: 1; overflow: auto; background: var(--bg); display: flex; justify-content: center; padding: 14px; }
+  .plm-frame iframe { border: 1px solid var(--line); background: #fff; border-radius: 10px; height: 100%; min-height: 600px; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -745,15 +754,7 @@ const VIEWS = {
 
   networks: { group: 'Campaigns', title: 'Networks', live: true, render: () => NW.html(), mount: () => NW.mount() },
 
-  prelanders: { group: 'Campaigns', title: 'Pre-landers', render: () =>
-    kpis([chip('Pre-landers', 11), chip('Live', 9, 'ok'), chip('Pending', 2, 'warn')]) +
-    toolbar('Search pre-landers…', btn(I.filter + 'Status') + btn(I.filter + 'Topic')) +
-    table(['Offer', 'Network', 'Article title', 'Topic', 'Status', 'Links'], [
-      ['Reviril (Adbrt)', 'Ad BRT', 'The Late Night Habit Quietly Draining Energy…', 'Male vitality', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
-      ['Radiant CBD RF', 'Coastal Vista', 'Why More Adults Over 50 Are Rethinking…', 'CBD / rest', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
-      ['GlycoMode BS CS', 'ClickStack', 'The Hidden Link Between Everyday Stress…', 'Blood sugar', pill('Live', 'approved'), `<button class="mini">${I.eye}Preview</button> <button class="mini">${I.copy}Pre</button>`],
-      ['Triple Green Farms', 'ClickStack', '—', 'CBD', pill('Pending', 'pending'), '<button class="mini">Request build</button>'],
-    ]) },
+  prelanders: { group: 'Campaigns', title: 'Pre-landers', live: true, render: () => PL.html(), mount: () => PL.mount() },
 
   'link-builder': { group: 'Campaigns', title: 'Link Builder', live: true, render: () => `<div class="card" style="padding:40px;text-align:center"><b style="font-size:14px">Link Builder</b><div class="muted" style="margin-top:6px;font-size:12.5px">This page is waiting for its design.</div></div>` },
 
@@ -1604,6 +1605,70 @@ const OF = {
   },
 };
 
+
+// ---------- Pre-landers (live: prelanders-api.php; status saved on the offer) ----------
+const PL = {
+  list: [], q: '', f: '', loaded: false,
+  lc: v => (v || '').toLowerCase().trim(),
+  async load() { const r = await fetch('prelanders-api.php'); this.list = r.ok ? await r.json() : []; this.loaded = true; this.draw(); },
+  html() {
+    return `<div id="pl-kpis" class="kpis"></div>
+      <div class="tools nw-tools">
+        <label class="search">${I.search}<input id="pl-q" placeholder="Search offer, network, article title…" value="${esc(this.q)}"></label>
+        <div class="seg" id="pl-f">${[['', 'All'], ['live', 'Live'], ['pending', 'Pending']].map(([v, l]) => `<button data-v="${v}" class="${v === this.f ? 'on' : ''}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="nw-table">
+        <thead><tr><th>Offer</th><th>Article</th><th>Status</th><th>Page</th><th></th></tr></thead>
+        <tbody id="pl-rows"><tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Loading…</td></tr></tbody>
+      </table></div></div>
+      <div class="mback" id="pl-modal" onclick="if(event.target===this) PL.closePreview()">
+        <div class="plm"><div class="plm-head"><b id="plm-title">Preview</b><span class="grow"></span>
+          <div class="seg"><button class="on" id="plm-m" onclick="PL.width(390)">Mobile</button><button id="plm-d" onclick="PL.width(1100)">Desktop</button></div>
+          <button class="icon-btn" onclick="PL.closePreview()">✕</button></div>
+          <div class="plm-frame"><iframe id="plm-if" title="Pre-lander preview"></iframe></div></div></div>`;
+  },
+  mount() {
+    $('pl-q').oninput = e => { this.q = e.target.value; this.draw(); };
+    $('pl-f').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.f = b.dataset.v; $('pl-f').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
+    $('pl-rows').onclick = e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const o = this.list.find(x => x.id === b.dataset.id); if (!o) return;
+      if (b.dataset.act === 'preview') this.preview(o);
+      else { navigator.clipboard.writeText(b.dataset.act === 'pre' ? o.preLink : o.directLink).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); }
+    };
+    $('pl-rows').onchange = e => { const t = e.target; if (t.dataset && t.dataset.status) this.setStatus(t.dataset.status, t.value); };
+    this.load();
+  },
+  draw() {
+    if (!$('pl-rows')) return;
+    const L = this.list, q = this.lc(this.q);
+    const rows = L.filter(o => (!this.f || o.status === this.f) && (!q || [o.name, o.id, o.network, o.identity, o.title, o.masthead].some(v => this.lc(v).includes(q))));
+    $('pl-kpis').innerHTML = chip('Pre-landers', L.length) + chip('Live', L.filter(o => o.status === 'live').length, 'ok')
+      + chip('Pending', L.filter(o => o.status === 'pending').length, 'warn') + chip('Page not built', L.filter(o => !o.built).length, 'bad');
+    $('pl-rows').innerHTML = rows.map(o => {
+      const id = esc(o.id), dir = o.domain === 'direct';
+      return `<tr class="${o.enabled ? '' : 'dim'}">
+        <td><div class="plo">${o.image ? `<img src="${esc(o.image)}" alt="">` : `<span class="plo-ph" style="background:${esc(o.color)}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`}
+          <div><b>${esc(o.name)}</b><div class="muted" style="font-size:11.5px"><span class="ndot" style="background:${esc(o.color)}"></span>${esc(o.network || 'No network')}${o.identity ? ' · ' + esc(o.identity) : ''}</div></div></div></td>
+        <td class="notes">${o.built ? `<b style="color:var(--text);font-weight:600">${esc(o.title)}</b><div class="muted" style="font-size:11.5px">${esc(o.masthead)}</div>` : '<span class="muted">—</span>'}</td>
+        <td><select class="stsel ${o.status === 'live' ? 'active' : 'pending'}" data-status="${id}"><option value="live"${o.status === 'live' ? ' selected' : ''}>Live</option><option value="needed"${o.status === 'pending' ? ' selected' : ''}>Pending</option></select></td>
+        <td>${o.built ? `<span class="status st-approved">Built</span><div class="muted" style="font-size:11px;margin-top:2px">${new Date(o.builtAt).toLocaleDateString()}</div>` : '<span class="status st-rejected">Not built</span>'}</td>
+        <td class="acts">${o.built ? `<button class="mini" data-act="preview" data-id="${id}">${I.eye}Preview</button>` : ''}${dir ? '<span class="muted" style="font-size:11px">direct domain</span>' : `<button class="mini" data-act="pre" data-id="${id}">${I.copy}Pre</button><button class="mini" data-act="direct" data-id="${id}">${I.copy}Direct</button>`}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">${this.loaded ? 'No pre-landers match. Turn on the Pre-lander switch on an offer to see it here.' : 'Loading…'}</td></tr>`;
+  },
+  async setStatus(id, v) {
+    const o = this.list.find(x => x.id === id); if (!o) return;
+    const prev = o.status; o.status = v === 'live' ? 'live' : 'pending'; this.draw();
+    try {
+      const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id, prelander: v }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } catch (e) { o.status = prev; this.draw(); alert('Failed: ' + e.message); }
+  },
+  preview(o) { $('plm-title').textContent = o.name + (o.title ? ' · ' + o.title : ''); $('plm-if').src = 'prelander-preview.php?id=' + encodeURIComponent(o.id); this.width(390); $('pl-modal').classList.add('open'); },
+  width(w) { $('plm-if').style.width = w + 'px'; $('plm-m').classList.toggle('on', w === 390); $('plm-d').classList.toggle('on', w !== 390); },
+  closePreview() { $('pl-modal').classList.remove('open'); $('plm-if').src = 'about:blank'; },
+};
 
 function show(route) {
   const key = VIEWS[route] ? route : 'offers';
