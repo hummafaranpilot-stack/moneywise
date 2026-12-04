@@ -518,7 +518,18 @@ no_cache_headers();
   .db-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .db-top h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
   .db-top p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
-  .db-filter { display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+  .db-clock { display: flex; align-items: center; gap: 22px; padding: 12px 20px 12px 18px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.22); border: 1px solid rgba(255,255,255,.06); }
+  .db-clock .l { display: flex; flex-direction: column; gap: 6px; }
+  .db-clock .z { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #cbd5e1; }
+  .db-clock .z i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: dbPulse 2s infinite; }
+  .db-clock .z em { font-style: normal; font-weight: 700; color: #64748b; letter-spacing: .04em; }
+  .db-clock .l > span:last-child { font-size: 13px; color: #e2e8f0; }
+  .db-clock .t { display: flex; align-items: baseline; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+  .db-clock .t b { font-size: 36px; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+  .db-clock .t span { font-size: 20px; font-weight: 700; color: #4ade80; margin-left: 1px; }
+  .db-clock .t small { font-size: 13px; font-weight: 700; color: #94a3b8; margin-left: 8px; font-family: Inter, sans-serif; }
+  @keyframes dbPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+  .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
   .db-filter button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.28); }
@@ -583,7 +594,7 @@ no_cache_headers();
   .db-fvf { font-size: 11px; color: var(--muted); }
   @media (max-width: 1200px) { .db-kpis { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 960px) { .db-row.r21, .db-row.r32 { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
+  @media (max-width: 600px) { .db-clock { width: 100%; justify-content: space-between; } .db-clock .t b { font-size: 30px; } .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
 
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
@@ -1859,9 +1870,10 @@ const DB = {
     const h = +this.ny(new Date().toISOString(), { hour: 'numeric', hour12: false }) % 24;
     return `<div class="db">
       <div class="db-top">
-        <div><h2>Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, Sadaqat</h2><p id="db-sub">New York time</p></div>
-        <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
+        <div><h2 id="db-hi">Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, Sadaqat</h2><p id="db-sub">New York time</p></div>
+        <div class="db-clock" title="Live New York time"><div class="l"><span class="z"><i></i>NEW YORK <em id="db-ctz">EST</em></span><span id="db-cdate"></span></div><div class="t"><b id="db-chm">--:--</b><span id="db-cs">:--</span><small id="db-cap">AM</small></div></div>
       </div>
+      <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
       <div class="db-row r21">
         <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
@@ -1875,7 +1887,22 @@ const DB = {
       <section class="db-card"><header><b>Latest clicks</b><a href="#clicks">All →</a></header><div id="db-clicks" class="db-tblwrap"></div></section>
     </div>`;
   },
+  // Live New York clock; stops by itself once the Dashboard is left.
+  tick() {
+    if (!$('db-chm')) { clearInterval(this.timer); this.timer = null; return; }
+    const now = new Date(), parts = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: this.TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZoneName: 'short', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+      .formatToParts(now).forEach(x => parts[x.type] = x.value);
+    $('db-chm').textContent = parts.hour + ':' + parts.minute;
+    $('db-cs').textContent = ':' + parts.second;
+    $('db-cap').textContent = (parts.dayPeriod || '').toUpperCase();
+    $('db-ctz').textContent = parts.timeZoneName || '';
+    $('db-cdate').textContent = parts.weekday + ', ' + parts.month + ' ' + parts.day + ', ' + parts.year;
+    const h = +new Intl.DateTimeFormat('en-US', { timeZone: this.TZ, hour: 'numeric', hourCycle: 'h23' }).format(now);
+    $('db-hi').textContent = 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', Sadaqat';
+  },
   mount() {
+    clearInterval(this.timer); this.tick(); this.timer = setInterval(() => this.tick(), 1000);
     $('db-filter').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.load(); } };
     this.load();
   },
