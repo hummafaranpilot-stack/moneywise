@@ -636,6 +636,9 @@ no_cache_headers();
   .ck-pgfoot:empty { display: none; }
   .ck-tbl tbody tr { cursor: pointer; } .ck-tbl tbody tr:hover td { background: var(--bg); }
   .ck-tbl td { vertical-align: middle; }
+  .br-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; cursor: help; vertical-align: middle; }
+  .br-ic svg { width: 22px; height: 22px; display: block; }
+  .br-ic:hover { background: var(--bg); }
   .ck-dev { display: flex; align-items: center; gap: 7px; } .ck-dev svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
   .ck-dev small, .ck-sm { display: block; font-size: 11px; color: var(--muted); }
   .ck-drawer { width: 480px; }
@@ -2087,7 +2090,7 @@ const DB = {
         <td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
         <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
         <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
-        <td>${c.ua ? esc(c.browser) : '<span class="muted">—</span>'}</td><td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
+        <td>${CK.brIcon(c)}</td><td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
         <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
         : '<div class="db-empty">No clicks in this range.</div>';
     } catch (e) { if ($('db-clicks')) $('db-clicks').innerHTML = `<div class="db-empty">Could not load clicks: ${esc(e.message)}</div>`; }
@@ -2116,6 +2119,37 @@ const CK = {
     Desktop: '<svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
     Bot: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><line x1="12" y1="4" x2="12" y2="8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
     Unknown: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  },
+  // Browser shown as an icon; the full details (browser, app, OS, model) on hover.
+  BR: {
+    facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19v-6h2l.3-2.4h-2.3V9.1c0-.7.2-1.2 1.2-1.2h1.2V5.8c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2V13h2v6h2.4z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igg)"/><rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.1" cy="7.9" r="1" fill="#fff"/></svg>',
+    messenger: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0084FF"/><path fill="#fff" d="M6.5 14.6l3.4-3.6 2 2 3.6-2-3.4 3.6-2-2z"/></svg>',
+    safari: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#1E90FF"/><circle cx="12" cy="12" r="9.3" fill="#fff"/><path d="M15.8 8.2l-2.6 5-2.4-2.4z" fill="#ef4444"/><path d="M8.2 15.8l2.6-5 2.4 2.4z" fill="#94a3b8"/></svg>',
+    chrome: '<svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 0 1 9.5 5.5H12a5.5 5.5 0 0 0-4.8 2.8L4 3.8A11 11 0 0 1 12 1z" fill="#EA4335"/><path d="M21.5 6.5A11 11 0 0 1 12 23l4.8-8.2a5.5 5.5 0 0 0 0-5.6z" fill="#FBBC04"/><path d="M12 23A11 11 0 0 1 4 3.8l4.8 8.3A5.5 5.5 0 0 0 16.8 14.8z" fill="#34A853"/><circle cx="12" cy="12" r="4.2" fill="#fff"/><circle cx="12" cy="12" r="3.3" fill="#4285F4"/></svg>',
+    samsung: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7A5CFA"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 15.5c3-1 9-4 14-8" stroke="#fff" stroke-width="2" fill="none"/></svg>',
+    edge: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0C8ED9"/><path d="M6 13.5c0-4 3-6.5 6.5-6.5 3.3 0 5.5 2.3 5.5 4.8H9.5c.3 2.7 3.7 4.3 7.5 2.7v2.6c-5 2-11 .2-11-3.6z" fill="#fff"/></svg>',
+    firefox: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#FF7139"/><circle cx="12.5" cy="12.5" r="6" fill="#7542E5"/><path d="M5 9c1.5-3 4-4.5 7-4.5-2 1-2.5 3-2 4" fill="#FFBD4F"/></svg>',
+    opera: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#FF1B2D"/><ellipse cx="12" cy="12" rx="4" ry="7" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#000"/><path d="M13.5 5.5v8.3a2.5 2.5 0 1 1-2-2.4V9a5 5 0 1 0 4.5 5V9.6c1 .7 2 1 3 1V8.2c-1.9 0-3.3-1.3-3.5-2.7z" fill="#fff"/></svg>',
+    snapchat: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FFFC00"/><path d="M12 5.5c2.4 0 3.8 1.8 3.8 3.9v1.4l1.2-.3c.4 0 .6.4.2.7l-1.2.6c.4 1.4 1.6 2.4 2.7 2.8-.3.5-1.2.6-1.9.7-.2.6-.3.9-.8.8-1.4-.3-2 .9-4 .9s-2.6-1.2-4-.9c-.5.1-.6-.2-.8-.8-.7-.1-1.6-.2-1.9-.7 1.1-.4 2.3-1.4 2.7-2.8l-1.2-.6c-.4-.3-.2-.7.2-.7l1.2.3V9.4c0-2.1 1.4-3.9 3.8-3.9z" fill="#fff" stroke="#000" stroke-width=".7"/></svg>',
+    pinterest: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#E60023"/><path d="M12.3 5C8.4 5 6.5 7.8 6.5 10.1c0 1.4.5 2.6 1.6 3.1.2.1.4 0 .4-.2l.2-.6c.1-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2.1 1.6-3.9 4.1-3.9 2.2 0 3.5 1.4 3.5 3.2 0 2.4-1.1 4.4-2.6 4.4-.9 0-1.5-.7-1.3-1.6.2-1 .7-2.2.7-2.9 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.1 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.4 0 3.1 0 3.2l.2.1c.1-.1 1.3-1.6 1.7-3.1l.6-2.4c.3.6 1.2 1.1 2.2 1.1 2.9 0 4.8-2.6 4.8-6.1C18.5 7.5 16.2 5 12.3 5z" fill="#fff"/></svg>',
+    google: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff" stroke="#e2e8f0"/><path d="M19 12.2c0-.5 0-1-.1-1.4H12v2.7h3.9a3.4 3.4 0 0 1-1.5 2.2v1.8h2.4c1.4-1.3 2.2-3.2 2.2-5.3z" fill="#4285F4"/><path d="M12 19.2c2 0 3.7-.7 4.8-1.8l-2.4-1.8c-.6.4-1.5.7-2.4.7-1.9 0-3.4-1.3-4-3H5.6v1.9A7.2 7.2 0 0 0 12 19.2z" fill="#34A853"/><path d="M8 13.3a4.3 4.3 0 0 1 0-2.7V8.7H5.6a7.2 7.2 0 0 0 0 6.5z" fill="#FBBC04"/><path d="M12 7.7c1 0 2 .4 2.7 1.1l2.1-2.1A7.2 7.2 0 0 0 5.6 8.7L8 10.6c.6-1.7 2.1-2.9 4-2.9z" fill="#EA4335"/></svg>',
+    webview: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3DDC84"/><rect x="6.5" y="9" width="11" height="8" rx="1.5" fill="#fff"/><circle cx="9.5" cy="7" r=".9" fill="#fff"/><circle cx="14.5" cy="7" r=".9" fill="#fff"/></svg>',
+    other: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#94a3b8"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="#fff" stroke-width="1.4" fill="none"/></svg>',
+  },
+  brKey(c) {
+    const a = (c.app || '').toLowerCase(), b = (c.browser || '').toLowerCase();
+    if (a === 'facebook') return 'facebook'; if (a === 'instagram') return 'instagram'; if (a === 'messenger') return 'messenger';
+    if (a === 'tiktok') return 'tiktok'; if (a === 'snapchat') return 'snapchat'; if (a === 'pinterest') return 'pinterest'; if (a === 'google app') return 'google';
+    for (const k of ['safari', 'chrome', 'samsung', 'edge', 'firefox', 'opera']) if (b.startsWith(k)) return k;
+    if (b.includes('webview')) return 'webview';
+    return 'other';
+  },
+  brIcon(c) {
+    if (!c || !c.ua) return '<span class="muted">—</span>';
+    const tip = [c.browser, c.app ? 'opened in the ' + c.app + ' app' : '', c.os, c.model, c.device].filter(Boolean).join(' · ');
+    return `<span class="br-ic" title="${esc(tip)}" data-tip="${esc(tip)}">${this.BR[this.brKey(c)]}</span>`;
   },
   html() {
     return `<div class="db ck">
@@ -2224,7 +2258,7 @@ const CK = {
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
       <td>${esc(this.where(c))}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
       <td>${c.ua ? `<span class="ck-dev">${this.DEV[c.device] || this.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
-      <td>${c.ua ? esc(c.browser) : '<span class="muted">—</span>'}</td>
+      <td>${this.brIcon(c)}</td>
       <td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
       <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
       <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(this.REASON[c.reason] || c.reason || 'Blocked')}</span>`}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
