@@ -96,6 +96,17 @@ if ($action === 'candidates') {
     if (!preg_match('#^https?://#i', $link)) $link = 'https://' . ltrim($link, '/');
     [$html, $final] = fetch_url($link);
     if ($html === null) fail(502, 'could not open the offer link');
+    // Some trackers hand off with a meta refresh or window.location instead of a 302: follow those too.
+    for ($hop = 0; $hop < 5 && $html !== null; $hop++) {
+        $next = '';
+        if (preg_match('#http-equiv=["\']refresh["\'][^>]*content=["\'][^"\']*url=([^"\'>]+)#i', $html, $mm)) $next = html_entity_decode($mm[1]);
+        elseif (preg_match('#(?:window\.)?location(?:\.href)?\s*=\s*["\']([^"\']+)["\']#i', $html, $mm)) $next = json_decode('"' . $mm[1] . '"') ?: stripslashes($mm[1]);
+        elseif (preg_match('#\bvar\s+url\s*=\s*["\']([^"\']+)["\']|let\s+url\s*=\s*["\']([^"\']+)["\']#i', $html, $mm)) $next = json_decode('"' . ($mm[1] ?: $mm[2]) . '"') ?: '';
+        if ($next === '' || strlen($html) > 60000) break;
+        [$h2, $f2] = fetch_url(resolve_url($final, $next));
+        if ($h2 === null) break;
+        $html = $h2; $final = $f2;
+    }
     preg_match_all('#(?:src|data-src|data-lazy-src|content|href)=["\']([^"\']+\.(?:png|jpe?g|webp)(?:\?[^"\']*)?)["\']#i', $html, $m);
     $seen = [];
     foreach ($m[1] as $u) {
