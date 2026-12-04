@@ -623,6 +623,15 @@ no_cache_headers();
   .db-li .g small { font-size: 11px; color: var(--muted); }
   .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
   .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+  .db-fr > .db-card { min-width: 300px; }
+  .db-wk { margin-left: auto; align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .db-wk.nx { background: var(--blue-soft); color: var(--blue); }
+  .db-cks { display: flex; flex-wrap: wrap; gap: 5px; }
+  .db-ck { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .db-ck.ok { background: var(--green-soft); color: var(--green-ink); } .db-ck.warn { background: var(--amber-soft); color: var(--amber-ink); } .db-ck.no { background: var(--red-soft); color: #b91c1c; }
+  body.dark .db-ck.no { color: #fca5a5; }
+  @media (max-width: 960px) { .db-fr { grid-template-columns: 1fr !important; } .db-fr > .db-card { min-width: 0; } }
   .db-fv { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
   .db-fvh { display: flex; align-items: center; gap: 10px; } .db-fvh .db-img { width: 38px; height: 38px; }
   .db-fvh b { display: block; font-size: 13px; } .db-fvh small { font-size: 11px; color: var(--muted); }
@@ -2008,7 +2017,10 @@ const DB = {
         <section class="db-card"><header><b>Offers</b><small>Every offer with a click in the range · by conversions, then clicks</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
-      <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
+      <div class="db-fr" id="db-fr">
+        <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
+        <section class="db-card"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
+      </div>
       <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
     </div>`;
   },
@@ -2068,7 +2080,7 @@ const DB = {
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
-    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs();
+    this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
@@ -2122,6 +2134,20 @@ const DB = {
         <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
         : '<div class="db-empty">No clicks in this range.</div>';
     } catch (e) { if ($('db-clicks')) $('db-clicks').innerHTML = `<div class="db-empty">Could not load clicks: ${esc(e.message)}</div>`; }
+  },
+  // Offers set "Ready" for a launch week, with a launch checklist. Both boxes share the row by their number of offers.
+  ready() {
+    const d = this.data, l = d.ready || [], f = (d.favourites || []).length;
+    const wk = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    $('db-rdsub').textContent = 'Next week starts ' + wk(d.nextMonday) + (l.length ? ' · ' + l.length + ' offer' + (l.length === 1 ? '' : 's') : '');
+    $('db-fr').style.gridTemplateColumns = `${Math.max(1, f)}fr ${Math.max(1, l.length)}fr`;
+    const chk = (ok, label, warn) => `<span class="db-ck ${ok ? 'ok' : warn ? 'warn' : 'no'}">${ok ? '✓' : warn ? '!' : '✕'} ${label}</span>`;
+    $('db-ready').innerHTML = l.map(o => `<div class="db-fv">
+        <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}</small></div>
+          <span class="db-wk${o.nextWeek ? ' nx' : ''}">${o.readyWeek ? (o.nextWeek ? 'Next week' : 'Week of ' + esc(wk(o.readyWeek))) : 'No week'}</span></div>
+        <div class="db-cks">${chk(o.linkSet, 'Link &amp; postback')}${chk(o.prelander === 'live' || !o.prelander, o.prelander === 'live' ? 'Pre-lander live' : o.prelander === 'needed' ? 'Pre-lander pending' : 'No pre-lander', o.prelander === 'needed')}${chk(o.netState === 'active', 'Network ' + (o.netState || 'unknown'), o.netState === 'pending')}</div>
+        <div class="db-fvf">${[o.payout ? 'Payout ' + esc(o.payout) : '', o.dailyCap != null ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null ? 'Cap ' + esc(o.cap) + '/week' : '', esc(o.domain)].filter(Boolean).join(' · ')}</div>
+      </div>`).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
   },
   favs() {
     const l = this.data.favourites || [];

@@ -191,6 +191,23 @@ foreach ($offers as $o) {
 }
 usort($favs, fn($a, $b) => [$b['weekConv'], $b['todayValid']] <=> [$a['weekConv'], $a['todayValid']]);
 
+// ---------- ready to launch (stage "ready", by their launch week) ----------
+$nextMonday = $monday->modify('+7 days')->format('Y-m-d');
+$ready = [];
+foreach ($offers as $o) {
+    if (($o['stage'] ?? '') !== 'ready' || !empty($o['priority']) || ($o['enabled'] ?? true) === false) continue;
+    $n = offer_network($o, $networks);
+    $ready[] = $offerInfo($o['id']) + [
+        'readyWeek' => $o['readyWeek'] ?? '', 'nextWeek' => ($o['readyWeek'] ?? '') === $nextMonday,
+        'account' => $o['account'] ?? '', 'payout' => $o['payout'] ?? '', 'domain' => $o['domain'] ?? 'moneywise2026.com',
+        'linkSet' => !empty($o['params']) && !empty($o['postback']['clickid'] ?? ''),
+        'prelander' => $o['prelander'] ?? '',
+        'netState' => $n ? (($n['enabled'] ?? true) === false ? 'paused' : (!empty($n['pendingSince']) ? 'pending' : 'active')) : '',
+        'dailyCap' => ($o['dailyCap'] ?? '') === '' ? null : $o['dailyCap'], 'cap' => ($o['cap'] ?? '') === '' ? null : $o['cap'],
+    ];
+}
+usort($ready, fn($a, $b) => [$a['readyWeek'] ?: '9', $a['name']] <=> [$b['readyWeek'] ?: '9', $b['name']]);
+
 // ---------- alerts ----------
 $alerts = [];
 $days = fn($iso) => $iso ? floor(($nowTs - strtotime($iso)) / 86400) : null;
@@ -242,6 +259,8 @@ echo json_encode([
     'series' => $out,
     'topOffers' => $top,
     'favourites' => $favs,
+    'ready' => $ready,
+    'nextMonday' => $nextMonday,
     'alerts' => $alerts,
     'latestConversions' => $latestConv,
 ]);
