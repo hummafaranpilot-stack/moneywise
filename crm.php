@@ -512,8 +512,26 @@ no_cache_headers();
   .ofc2 { cursor: pointer; }
 
   /* ---- Link Builder ---- */
-  .lb { display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
+  body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
+  .lb { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 6px auto 0; }
+  .lb .oe-box { padding: 18px 22px 22px; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: opacity .2s; }
+  .lb .oe-box > header { padding-bottom: 14px; margin-bottom: 16px; }
   .lb .oe-box > header .grow { flex: 1; }
+  .lb .oe-n { width: 30px; height: 30px; border-radius: 10px; font-size: 13px; }
+  .lb .oe-box.done .oe-n { background: #dcfce7; color: #15803d; }
+  .lb .oe-box.off { opacity: .55; pointer-events: none; }
+  .lb-hero { text-align: center; padding: 10px 0 2px; }
+  .lb-hero .ico { width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--blue), #6366f1); color: #fff; box-shadow: 0 8px 20px rgba(59,130,246,.3); }
+  .lb-hero .ico svg { width: 24px; height: 24px; stroke: #fff; }
+  .lb-hero h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .lb-hero p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .lb-steps { display: flex; align-items: center; justify-content: center; gap: 0; margin: 4px auto 2px; }
+  .lb-steps .st { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .lb-steps .st i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 700; background: var(--card); border: 1.5px solid var(--line); color: var(--muted); }
+  .lb-steps .st.done { color: var(--text); } .lb-steps .st.done i { background: #22c55e; border-color: #22c55e; color: #fff; }
+  .lb-steps .st.now { color: var(--blue); } .lb-steps .st.now i { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+  .lb-steps .ln { width: 46px; height: 2px; background: var(--line); margin: 0 10px; border-radius: 2px; }
+  .lb-steps .ln.done { background: #22c55e; }
   .lb-head { display: grid; grid-template-columns: 1fr 34px 1fr 34px; gap: 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
   .lb-row { display: grid; grid-template-columns: 1fr 34px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
   .lb-row input, .lb-row select, .lb-pb input { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 11px; background: var(--card); color: var(--text); font: 500 12.5px ui-monospace, Menlo, monospace; min-width: 0; width: 100%; }
@@ -540,9 +558,12 @@ no_cache_headers();
   .lb-pb { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 12px; }
   .lb-pb label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
   .lb-pb label small { font-weight: 400; color: var(--muted); font-size: 11px; }
-  .lb-save { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: 0 -4px 14px rgba(15,23,42,.06); }
+  .lb-save { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
+  .lb-save .pbtn { height: 38px; padding: 0 20px; border-radius: 11px; }
   .lb-save .grow { flex: 1; }
   @media (max-width: 640px) {
+    .lb-steps .st span { display: none; } .lb-steps .ln { width: 28px; margin: 0 6px; }
+    .lb .oe-box { padding: 14px 14px 16px; }
     .lb-head { display: none; }
     .lb-row { grid-template-columns: 1fr 1fr 34px; } .lb-row .lb-eq { display: none; }
     .lb-pb { grid-template-columns: 1fr; }
@@ -1718,7 +1739,13 @@ const LB = {
 
   html() {
     return `<div class="lb">
-      <section class="oe-box">
+      <div class="lb-hero">
+        <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></div>
+        <h2>Link Builder</h2>
+        <p>Build an offer's traffic link and its postback in four steps</p>
+      </div>
+      <div class="lb-steps" id="lb-steps"></div>
+      <section class="oe-box" id="lb-s1">
         <header><span class="oe-n">1</span><div><b>Offer</b><small>Choose the offer to build its traffic link</small></div></header>
         <select id="lb-offer" class="ofsel" style="width:100%"></select>
         <div id="lb-offerinfo" style="margin-top:10px"></div>
@@ -1766,7 +1793,7 @@ const LB = {
   pick(id) {
     this.offerId = id; this.dirty = false;
     const o = this.find(id);
-    ['lb-s2', 'lb-s3', 'lb-s4'].forEach(s => $(s).style.opacity = o ? '' : '.5');
+    ['lb-s2', 'lb-s3', 'lb-s4'].forEach(s => $(s).classList.toggle('off', !o));
     $('lb-saveb').disabled = !o;
     if (!o) { $('lb-offerinfo').innerHTML = '<div class="oe-info muted">Choose an offer to start.</div>'; this.rows = []; this.pb = {}; $('lb-copyfrom').textContent = ''; this.fillPb(); this.drawRows(); $('lb-msg').textContent = ''; return; }
     const n = this.netOf(o);
@@ -1846,8 +1873,17 @@ const LB = {
     const v = (k, d) => this.enc(this.pb[k] || d);
     return 'https://' + this.pbDomain(o) + '/postback.php?clickid=' + v('clickid', '{CLICK_ID}') + '&txid=' + v('txid', '{TRANSACTION_ID}') + '&payout=' + v('payout', '{PAYOUT}') + '&status=' + v('status', '1') + '&offer=' + this.enc(o.id);
   },
+  steps() {
+    const o = this.find(this.offerId), click = o && this.used().some(r => this.CLICK.includes(r.val));
+    const done = [!!o, !!click, !!click, !!o && ['clickid', 'txid', 'payout'].every(k => this.pb[k])];
+    const now = done.indexOf(false);
+    $('lb-steps').innerHTML = ['Offer', 'Parameters', 'Final URL', 'Postback'].map((l, i) => (i ? `<span class="ln${done[i - 1] ? ' done' : ''}"></span>` : '')
+      + `<span class="st${done[i] ? ' done' : i === now ? ' now' : ''}"><i>${done[i] ? '✓' : i + 1}</i><span>${l}</span></span>`).join('');
+    done.forEach((d, i) => $('lb-s' + (i + 1)).classList.toggle('done', d));
+  },
   pbOut() {
     const o = this.find(this.offerId);
+    this.steps();
     if (!o) { $('lb-pbout').innerHTML = ''; return; }
     const click = this.used().find(r => this.CLICK.includes(r.val));
     $('lb-pb-clickid').placeholder = click ? '{' + click.key + '}' : '{sub1}';
@@ -1882,6 +1918,7 @@ function show(route) {
   if (v.mount) v.mount();
   document.querySelectorAll('.side .nav-item').forEach(a => a.classList.toggle('on', a.dataset.route === key));
   document.title = 'MoneyWise — ' + v.title;
+  document.body.dataset.route = key;
   document.body.classList.remove('side-open');
 }
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
