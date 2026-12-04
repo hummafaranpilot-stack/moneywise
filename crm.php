@@ -2883,11 +2883,13 @@ const LB = {
   CLICK: ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'],
   SOURCE: { '{fbclid}': 'Facebook', '{gclid}': 'Google', '{ttclid}': 'TikTok' },
   // Postback values: [our param, label, example network macro, hint]. Required ones first.
+  // Only the click id is required (it matches the conversion to our click). Without a transaction id
+  // each click counts once; without a status macro the postback says status=1 (approved).
   REQ: [
-    ['clickid', 'Click ID', '{aff_click_id}', 'Macro that returns our click id'],
-    ['txid', 'Transaction ID', '{transaction_id}', 'Unique id of the conversion'],
-    ['payout', 'Payout', '{payout}', 'What you earn per conversion'],
-    ['status', 'Status', '{conv_status}', 'Status macro, or 1 if only approved sales fire'],
+    ['clickid', 'Click ID', '{aff_click_id}', 'Macro that returns our click id', true],
+    ['txid', 'Transaction ID', '{transaction_id}', 'Recommended. Empty: one conversion per click', false],
+    ['payout', 'Payout', '{payout}', 'Recommended. What you earn per conversion', false],
+    ['status', 'Status', '{conv_status}', 'Status macro. Empty: 1 (approved), for networks that only fire on approved sales', false],
   ],
   OPT: [
     ['Conversion', 'Details of the sale', [
@@ -2929,7 +2931,7 @@ const LB = {
   isSaved(o) { return Array.isArray(o.params) && o.params.length && o.postback && o.postback.clickid; },
 
   html() {
-    const inp = ([k, l, ex, hint], req) => this.prow(k, l + (req ? ' <em>*</em>' : ''), hint || '', ex, '', req);
+    const inp = ([k, l, ex, hint, must]) => this.prow(k, l + (must ? ' <em>*</em>' : ''), hint || '', k === 'status' ? '1' : ex, '', must);
     return `<div class="lb">
       <div class="lb-hero">
         <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></div>
@@ -2956,8 +2958,8 @@ const LB = {
       </section>
       <section class="oe-box lb-hide" id="lb-s4">
         <header><span class="oe-n">4</span><div><b>Postback</b><small>Give this URL to the network. Fill the network's own macros: required first, then whatever else the network offers.</small></div></header>
-        <div class="lb-grp"><div class="lb-gh"><b>Required</b><small>Needed to record and match the conversion</small></div>
-          <div class="lb-pb">${this.lbHead()}${this.REQ.map(f => inp(f, true)).join('')}</div></div>
+        <div class="lb-grp"><div class="lb-gh"><b>Main</b><small>Click ID is required; the other three are recommended</small></div>
+          <div class="lb-pb">${this.lbHead()}${this.REQ.map(f => inp(f)).join('')}</div></div>
         <div class="lb-grp" id="lb-linkg"><div class="lb-gh"><b>From your link</b><small>Made from your link's parameters, filled with the matching network macro. Clear a box to skip it.</small></div>
           <div class="lb-pb" id="lb-linkf"></div></div>
         ${this.OPT.map(([g, sub, l]) => `<details class="lb-grp lb-opt"${g === 'From your link' ? ' open' : ''}><summary class="lb-gh"><b>${g} <span class="lb-cnt" data-cnt="${g}"></span></b><small>${sub} · optional</small></summary>
@@ -3098,12 +3100,13 @@ const LB = {
     this.pbOut();
   },
   pbUrl(o, pb, rows) {
-    const parts = this.REQ.map(([k, , ex]) => k + '=' + this.enc(pb[k] || (k === 'status' ? '1' : ex.toUpperCase())));
+    const parts = [];
+    this.REQ.forEach(([k, , ex, , must]) => { const v = pb[k] || (k === 'status' ? '1' : must ? ex.toUpperCase() : ''); if (v) parts.push(k + '=' + this.enc(v)); });
     parts.push('offer=' + this.enc(o.id));
     this.pbKeys(rows).slice(this.REQ.length).forEach(k => { if (pb[k]) parts.push(k + '=' + this.enc(pb[k])); });
     return 'https://' + this.pbDomain(o) + '/postback.php?' + parts.join('&');
   },
-  missing() { return this.REQ.filter(([k]) => !this.pb[k]).map(f => f[1]); },
+  missing() { return this.REQ.filter(f => f[4] && !this.pb[f[0]]).map(f => f[1]); },
   steps() {
     const o = this.find(this.offerId), click = o && this.used().some(r => this.CLICK.includes(r.val)), rd = this.ready();
     const done = [!!o, !!click, rd, rd && !this.missing().length];
@@ -3134,6 +3137,8 @@ const LB = {
     $('lb-pbout').innerHTML = this.urlBox('Postback URL · ' + esc(this.pbDomain(o)) + (extra ? ' · ' + extra + ' extra' : ''), this.pbUrl(o, this.pb))
       + `<div class="oe-info" style="margin-top:8px;font-size:12px">Our click id goes to the network in <b class="mono">${esc(click.key)}</b>. For Click ID, use the network's macro that sends <b class="mono">${esc(click.key)}</b> back (often <span class="mono">{${esc(click.key)}}</span>).</div>`
       + (this.dom(o) === 'direct' ? '<div class="oe-warn">This offer has no domain of its own, so the postback uses moneywise2026.com.</div>' : '')
+      + (!this.pb.txid ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No transaction ID: each click counts as one conversion, and a later postback for the same click updates it.</div>' : '')
+      + (!this.pb.status ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No status macro: the postback sends <span class="mono">status=1</span>, so every conversion counts as approved.</div>' : '')
       + (miss.length ? `<div class="oe-warn">Required: ${miss.join(', ')}.</div>` : '<div class="lb-ok">Postback is complete. Save to keep it.</div>');
     if (this.dirty) $('lb-msg').textContent = miss.length ? 'Fill the required postback boxes to save.' : 'Changed, not saved.';
   },
@@ -3181,7 +3186,7 @@ const LB = {
           <button class="mini" data-hact="edit" data-id="${esc(o.id)}">Edit</button>
           <button class="mini del" data-hact="rm" data-id="${esc(o.id)}" title="Remove setup">✕</button>
         </div>
-        <div class="lb-hi-tags">${o.params.map(r => `<span class="mono">${esc(r.key)}=${esc(r.val)}</span>`).join('')}<span class="pb">Postback: 4 required${extra ? ' + ' + extra + ' extra' : ''}</span></div>
+        <div class="lb-hi-tags">${o.params.map(r => `<span class="mono">${esc(r.key)}=${esc(r.val)}</span>`).join('')}<span class="pb">Postback: ${this.REQ.filter(f => o.postback[f[0]]).length + extra} fields</span></div>
         ${this.links(o, o.params).map(([k, v]) => this.urlBox(k, v)).join('')}
         ${this.urlBox('Postback URL', this.pbUrl(o, o.postback, o.params))}
       </div>`;
