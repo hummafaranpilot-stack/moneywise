@@ -18,8 +18,9 @@ header('Content-Type: application/json');
 
 const DASH_TZ = 'America/New_York';
 $tz = new DateTimeZone(DASH_TZ);
-// Conversions count only from CONV_COUNT_FROM (includes/postbacks.php, Mon 7 Dec 2026 12:00 AM NY).
-$convFromTs = strtotime(CONV_COUNT_FROM);
+// Conversions count only from the Settings date (includes/postbacks.php).
+$convFromTs = conv_count_from_ts();
+$S = app_settings();
 $now = new DateTimeImmutable('now', $tz);
 $today = $now->setTime(0, 0);
 $monday = $today->modify('-' . ((int) $today->format('N') - 1) . ' days');
@@ -194,14 +195,14 @@ $days = fn($iso) => $iso ? floor(($nowTs - strtotime($iso)) / 86400) : null;
 foreach ($networks as $n) {
     if (($n['enabled'] ?? true) !== false && !empty($n['pendingSince'])) {
         $d = $days($n['pendingSince']);
-        if ($d !== null && $d >= 3) $alerts[] = ['level' => $d >= 7 ? 'bad' : 'warn', 'kind' => 'network', 'text' => ($n['name'] ?? '?') . ' (' . ($n['identity'] ?? '—') . ') is pending for ' . $d . ' days'];
+        if ($d !== null && $d >= $S['alertPendingDays']) $alerts[] = ['level' => $d >= 2 * $S['alertPendingDays'] ? 'bad' : 'warn', 'kind' => 'network', 'text' => ($n['name'] ?? '?') . ' (' . ($n['identity'] ?? '—') . ') is pending for ' . $d . ' days'];
     }
 }
 foreach ($favs as $f) {
     $o = $offersById[$f['id']];
-    if ($f['todayValid'] === 0 && (int) $now->format('G') >= 10) $alerts[] = ['level' => 'warn', 'kind' => 'offer', 'text' => $f['name'] . ': no clicks today (favourite)'];
+    if ($f['todayValid'] === 0 && (int) $now->format('G') >= $S['alertNoClickHour']) $alerts[] = ['level' => 'warn', 'kind' => 'offer', 'text' => $f['name'] . ': no clicks today (favourite)'];
     if (($fav[$f['id']]['valid3d'] ?? 0) && $threeDaysTs >= $convFromTs) {
-        if (($fav[$f['id']]['valid3d'] ?? 0) >= 50 && ($fav[$f['id']]['conv3d'] ?? 0) === 0)
+        if (($fav[$f['id']]['valid3d'] ?? 0) >= $S['alertNoConvClicks'] && ($fav[$f['id']]['conv3d'] ?? 0) === 0)
             $alerts[] = ['level' => 'bad', 'kind' => 'postback', 'text' => $f['name'] . ': ' . $fav[$f['id']]['valid3d'] . ' clicks in 3 days, no conversion. Check the postback.'];
     }
     if (empty($o['params']) || empty($o['postback']['clickid'] ?? '')) $alerts[] = ['level' => 'info', 'kind' => 'link', 'text' => $f['name'] . ': link and postback not set up in Link Builder', 'route' => 'link-builder'];
@@ -212,7 +213,7 @@ foreach ($offers as $o) {
     if (($o['prelander'] ?? '') === 'needed' && (!empty($o['priority']) || ($o['stage'] ?? '') === 'ready') && ($o['enabled'] ?? true) !== false)
         $alerts[] = ['level' => 'info', 'kind' => 'prelander', 'text' => $o['name'] . ': pre-lander still pending', 'route' => 'prelanders'];
 }
-if ($lastPostbackTs && $days($lastPostbackTs) >= 2) $alerts[] = ['level' => 'warn', 'kind' => 'postback', 'text' => 'No postback received for ' . $days($lastPostbackTs) . ' days'];
+if ($lastPostbackTs && $days($lastPostbackTs) >= $S['alertNoPostbackDays']) $alerts[] = ['level' => 'warn', 'kind' => 'postback', 'text' => 'No postback received for ' . $days($lastPostbackTs) . ' days'];
 $rank = ['bad' => 0, 'warn' => 1, 'info' => 2];
 usort($alerts, fn($a, $b) => $rank[$a['level']] <=> $rank[$b['level']]);
 
@@ -231,7 +232,8 @@ echo json_encode([
     'to' => $end->format('c'),
     'now' => $now->format('c'),
     'byDay' => $byDay,
-    'convFrom' => (new DateTimeImmutable(CONV_COUNT_FROM))->setTimezone($tz)->format('c'),
+    'convFrom' => (new DateTimeImmutable('@' . $convFromTs))->setTimezone($tz)->format('c'),
+    'displayName' => $S['displayName'],
     'totals' => rates($cur),
     'prev' => rates($prev),
     'blockedReasons' => $blockedReasons,

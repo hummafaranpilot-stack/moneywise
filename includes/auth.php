@@ -23,6 +23,13 @@ if (isset($_COOKIE[session_name()])) {
 
 define('ADMIN_PASSWORD', 'password1122');
 
+/** The admin password: the one set on the CRM Settings page, else the built-in one above. */
+function admin_password_ok($pw) {
+    require_once __DIR__ . '/store.php';
+    $hash = app_settings()['passwordHash'] ?? '';
+    return $hash !== '' ? password_verify((string) $pw, $hash) : hash_equals(ADMIN_PASSWORD, (string) $pw);
+}
+
 /** For pages rendered in a browser — redirects to the login form. */
 function require_login() {
     if (empty($_SESSION['mw_admin'])) {

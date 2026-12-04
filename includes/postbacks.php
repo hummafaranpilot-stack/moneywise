@@ -1,5 +1,6 @@
 <?php
 /** Shared postback helpers for postbacks-api.php and stats-api.php. */
+require_once __DIR__ . '/store.php';
 
 // Affise {status} values; other networks are told to send status=1 for a sale.
 const STATUS_NAMES = ['1' => 'approved', '2' => 'pending', '3' => 'declined', '5' => 'hold'];
@@ -8,14 +9,23 @@ const STATUS_WORDS = ['approved' => 'approved', 'approve' => 'approved', 'confir
                       'pending' => 'pending', 'hold' => 'hold', 'on_hold' => 'hold',
                       'declined' => 'declined', 'rejected' => 'declined', 'trash' => 'declined', 'cancelled' => 'declined'];
 
-// Conversions count only from this moment: Mon 7 Dec 2026, 12:00 AM New York (EST = UTC-5).
-// Earlier postbacks are still received and stored by postback.php; they are just not counted.
-const CONV_COUNT_FROM = '2026-12-07T05:00:00+00:00';
+// Conversions count only from 12:00 AM New York on the date set on the CRM Settings page
+// (default Mon 7 Dec 2026). Earlier postbacks are still received and stored; they are just not counted.
+/** Unix time conversions start counting from. */
+function conv_count_from_ts() {
+    static $ts = null;
+    if ($ts === null) {
+        $d = app_settings()['convCountFrom'] ?? '2026-12-07';
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $d = '2026-12-07';
+        $ts = (new DateTimeImmutable($d . ' 00:00:00', new DateTimeZone('America/New_York')))->getTimestamp();
+    }
+    return $ts;
+}
 
-/** True when a conversion first seen at $iso counts (on or after CONV_COUNT_FROM). */
+/** True when a conversion first seen at $iso counts (on or after the count start). */
 function conversion_counts($iso) {
     $t = strtotime((string) $iso);
-    return $t !== false && $t >= strtotime(CONV_COUNT_FROM);
+    return $t !== false && $t >= conv_count_from_ts();
 }
 
 /** Our status name for a postback's status value (1/2/3/5 or a word), or null if unknown. */

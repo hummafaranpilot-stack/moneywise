@@ -10,3 +10,8 @@ data/plans.json
 data/identities.json
 images/products/
 data/api-key.txt
+data/settings.json
+data/domains.json
+data/fb-pages.json
+data/ad-accounts.json
+data/postback-urls.json

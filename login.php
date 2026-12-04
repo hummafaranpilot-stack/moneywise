@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/auth.php';
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (($_POST['password'] ?? '') === ADMIN_PASSWORD) {
+    if (admin_password_ok($_POST['password'] ?? '')) {
         $_SESSION['mw_admin'] = true;
         header('Location: /offers.php');
         exit;

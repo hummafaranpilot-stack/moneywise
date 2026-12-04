@@ -18,6 +18,7 @@ $record = [
     'ts'     => gmdate('c'),
     'ip'     => $_SERVER['REMOTE_ADDR'] ?? '',
     'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
+    'host'   => strtolower(preg_replace('/^www\.|:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '')),
     'params' => array_merge($_GET, $_POST),
 ];
 

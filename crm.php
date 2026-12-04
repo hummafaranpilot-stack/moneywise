@@ -651,6 +651,40 @@ no_cache_headers();
   .cv-tl span { font-size: 12.5px; } .cv-tl b { text-transform: capitalize; } .cv-tl small { display: block; font-size: 11px; color: var(--muted); }
   @media (min-width: 1101px) { .cv .ck-grid { grid-template-columns: repeat(4, 1fr); } }
 
+  /* ---- Settings, Domains, FB pages, Postback URLs ---- */
+  body[data-route="settings"] #page-title, body[data-route="settings"] #crumbs, body[data-route="domains"] #page-title, body[data-route="domains"] #crumbs,
+  body[data-route="fb-pages"] #page-title, body[data-route="fb-pages"] #crumbs, body[data-route="postback-urls"] #page-title, body[data-route="postback-urls"] #crumbs { display: none; }
+  .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
+  .db-top .pbtn svg { width: 15px; height: 15px; }
+  .db-kpi b.ok { color: var(--green-ink); } .db-kpi b.warn { color: var(--amber-ink); } .db-kpi b.bad { color: #dc2626; }
+  .sp-k4 { grid-template-columns: repeat(4, 1fr); }
+  .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .sp-f { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
+  .sp-f:last-child { margin-bottom: 0; }
+  .sp-f input, .sp-f select { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 11px; background: var(--card); color: var(--text); font: 400 13px Inter, sans-serif; }
+  .sp-f input:focus, .sp-f select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .sp-f small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  .sp-ro { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 9px 0; border-top: 1px solid var(--line); } .sp-ro span { color: var(--muted); }
+  .sp-save { margin-top: 16px; }
+  .sp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .sp-card { display: flex; flex-direction: column; gap: 12px; } .sp-card.off { opacity: .6; }
+  .sp-ch { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sp-ch b { font-size: 14.5px; } .sp-ch small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .sp-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 12.5px; } .sp-kv > span { color: var(--muted); } .sp-kv > b { font-weight: 500; min-width: 0; }
+  .sp-warn { color: #dc2626; font-weight: 600; }
+  .sp-tags { display: flex; flex-wrap: wrap; gap: 5px; } .sp-tags span, .sp-tag { display: inline-block; font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin: 1px 0; white-space: nowrap; }
+  .sp-note { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 7px 10px; }
+  .sp-act { display: flex; gap: 6px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; } .sp-act a.mini { text-decoration: none; }
+  .sp-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sp-bar .grow { flex: 1; } .sp-bar .ofsel { height: 36px; }
+  .sp-tbl td { white-space: normal; vertical-align: top; } .sp-tbl td b { font-weight: 600; } .sp-tbl a { color: var(--blue); text-decoration: none; }
+  .sp-tbl td.acts { white-space: nowrap; text-align: right; }
+  .sp-pbl { display: flex; flex-direction: column; gap: 12px; }
+  .sp-pb { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sp-pbf { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; } .sp-pbf .grow { flex: 1; } .sp-pbf a.mini { text-decoration: none; }
+  .sp-hint { font-size: 11.5px; color: var(--muted); }
+  .mgrid label small { font-weight: 400; font-size: 11px; }
+  @media (max-width: 900px) { .sp-grid { grid-template-columns: 1fr; } .sp-k4 { grid-template-columns: repeat(2, 1fr); } }
+
   /* ---- Link Builder ---- */
   body[data-route="link-builder"] #page-title, body[data-route="link-builder"] #crumbs { display: none; }
   .lb { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 6px auto 0; }
@@ -1001,44 +1035,15 @@ const VIEWS = {
 
   conversions: { group: 'Tracking', title: 'Conversions', live: true, render: () => CV.html(), mount: () => CV.mount() },
 
-  'postback-urls': { group: 'Tracking', title: 'Postback URLs', render: () =>
-    `<div class="stack">${[
-      ['Ad BRT', 'risingmax.net', 'https://risingmax.net/postback.php?clickid={aff_click_id}&txid={transaction_id}&payout={payout}&status={conv_status}'],
-      ['Mobidea', 'risingmax.net', 'https://risingmax.net/postback.php?s2={pub_click_id}&txid={conversion_id}&payout={payout}&status=1'],
-      ['VIP Response (apritrun)', 'mindframemedia.in', 'https://mindframemedia.in/postback.php?clickid=[click_id]&txid=[transaction_id]&payout=[payout]&status=1'],
-      ['ClickStack (Everflow)', 'moneywise2026.com', 'https://moneywise2026.com/postback.php?s2={sub3}&txid={transaction_id}&payout={payout_amount}&status=1'],
-    ].map(([n, d, u]) => `<div class="card pb"><div class="pb-head"><b>${n}</b><span class="muted">${d}</span>${pill('Receiving', 'approved')}</div><div class="url">${esc(u)}</div><div class="btnrow"><button class="mini">${I.copy}Copy</button><span class="muted">Last postback: 2 days ago</span></div></div>`).join('')}</div>` },
+  'postback-urls': { group: 'Tracking', title: 'Postback URLs', live: true, render: () => PU.html(), mount: () => PU.mount() },
 
-  domains: { group: 'Tracking', title: 'Domains', render: () =>
-    `<div class="cards">${[['moneywise2026.com', 'Main', 34], ['mindframemedia.in', 'Parked', 6], ['risingmax.net', 'Parked', 21], ['trk.supplynutraplus.com', 'Parked', 2]].map(([d, t, n]) =>
-      `<div class="card dcard"><div class="pb-head"><b>${d}</b>${pill('SSL active', 'approved')}</div><div class="drow"><span class="muted">Type</span>${t}</div><div class="drow"><span class="muted">Offers on it</span>${n}</div><div class="drow"><span class="muted">Root page</span>${d === 'risingmax.net' ? 'Server is Running!' : 'Blank'}</div><div class="drow"><span class="muted">Link format</span>${mono(d === 'moneywise2026.com' ? '/{id}' : '/offerid={id}')}</div></div>`).join('')}</div>` },
+  domains: { group: 'Tracking', title: 'Domains', live: true, render: () => DM.html(), mount: () => DM.mount() },
 
   identities: { group: 'Campaigns', title: 'Identities', live: true, render: () => ID.html(), mount: () => ID.mount() },
 
-  'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', render: () =>
-    toolbar('Search pages or ad accounts…', btn(I.filter + 'Identity') + '<span class="grow"></span>' + primary('Add Page')) +
-    table(['FB Page', 'Ad account', 'Identity', 'Network', 'Offers running', 'Status'], [
-      ['Daily Wellness', mono('act_1029…'), 'Ryan Foster', 'MobPlus', 'Striction BP, Glucose Blood', pill('Active', 'approved')],
-      ['Noventra Wellness', mono('act_8841…'), 'Ryan Foster', 'Ad BRT', 'Reviril (Adbrt)', pill('Active', 'approved')],
-      ['KetoWater', mono('act_5520…'), 'Rajpurohit', 'VIP Response', 'Zenuva', pill('Restricted', 'rejected')],
-    ]) },
+  'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', live: true, render: () => FBP.html(), mount: () => FBP.mount() },
 
-  settings: { group: 'Tools', title: 'Settings', render: () =>
-    `<div class="split">
-      <div class="card"><div class="card-head">Defaults for new links</div><div class="card-body form">
-        <label>Media buyer ID<input value="RF_SA_US_934831"></label>
-        <label>Campaign macro<input value="{campaign_id}"></label>
-        <label>Placement macro<input value="{ad_placement}"></label>
-        <label>Default domain<select><option>risingmax.net</option></select></label>
-        <button class="pbtn">Save</button>
-      </div></div>
-      <div class="card"><div class="card-head">Account</div><div class="card-body form">
-        <label>Admin password<input type="password" value="••••••••"></label>
-        <label>Week starts (plans, caps)<select><option>Monday · Pakistan time</option></select></label>
-        <label>Allowed visitor country<select><option>United States only</option></select></label>
-        <button class="pbtn">Save</button>
-      </div></div>
-    </div>` },
+  settings: { group: 'Tools', title: 'Settings', live: true, render: () => ST.html(), mount: () => ST.mount() },
 };
 
 
@@ -1669,7 +1674,7 @@ const OF = {
     $('ofm-name').value = o ? o.name || '' : '';
     $('ofm-id').value = o ? (clone ? this.unusedId(o.id) : o.id) : '';
     $('ofm-id').readOnly = !!(o && !clone);
-    $('ofm-domain').value = o ? o.domain || 'moneywise2026.com' : 'risingmax.net';
+    APP.ensureOpt($('ofm-domain'), o ? o.domain || 'moneywise2026.com' : (APP.settings.defaultDomain || 'risingmax.net'));
     $('ofm-link').value = o ? o.link || '' : '';
     $('ofm-payout').value = o ? o.payout || '' : '';
     $('ofm-cr').value = o ? o.conversionRate || '' : '';
@@ -1946,7 +1951,7 @@ const DB = {
     const h = +this.ny(new Date().toISOString(), { hour: 'numeric', hour12: false }) % 24;
     return `<div class="db">
       <div class="db-top">
-        <div><h2 id="db-hi">Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, Sadaqat</h2><p id="db-sub">New York time</p></div>
+        <div><h2 id="db-hi">Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${esc(APP.name())}</h2><p id="db-sub">New York time</p></div>
         <div class="db-clock" title="Live New York time"><div class="l"><span class="z"><i></i>NEW YORK <em id="db-ctz">EST</em></span><span id="db-cdate"></span></div><div class="t"><b id="db-chm">--:--</b><span id="db-cs">:--</span><small id="db-cap">AM</small></div></div>
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
@@ -1957,6 +1962,7 @@ const DB = {
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
+      <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
     </div>`;
   },
   // Live New York clock; stops by itself once the Dashboard is left.
@@ -1971,7 +1977,7 @@ const DB = {
     $('db-ctz').textContent = parts.timeZoneName || '';
     $('db-cdate').textContent = parts.weekday + ', ' + parts.month + ' ' + parts.day + ', ' + parts.year;
     const h = +new Intl.DateTimeFormat('en-US', { timeZone: this.TZ, hour: 'numeric', hourCycle: 'h23' }).format(now);
-    $('db-hi').textContent = 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', Sadaqat';
+    $('db-hi').textContent = 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', ' + APP.name();
   },
   mount() {
     clearInterval(this.timer); this.tick(); this.timer = setInterval(() => this.tick(), 1000);
@@ -1988,6 +1994,7 @@ const DB = {
       const d = await r.json();
       if (my !== this.seq || !$('db-kpis')) return;
       this.data = d; this.draw();
+      this.recentClicks(my);
     } catch (e) { if ($('db-kpis')) $('db-kpis').innerHTML = `<div class="oe-warn">Could not load the dashboard: ${esc(e.message)}</div>`; }
     const el = document.querySelector('.db'); if (el) el.classList.remove('loading');
   },
@@ -2046,6 +2053,20 @@ const DB = {
     const l = this.data.latestConversions || [];
     $('db-conv').innerHTML = l.map(c => `<div class="db-li">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
+  },
+  async recentClicks(my) {
+    try {
+      const r = await fetch('clicks-api.php?range=' + this.range); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json(); if (my !== this.seq || !$('db-clicks')) return;
+      const l = (d.rows || []).slice(0, 10);
+      $('db-clicks').innerHTML = l.length ? `<table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${l.map(c => `<tr onclick="CK.range=DB.range;location.hash='clicks'">
+        <td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
+        <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
+        <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
+        <td>${c.ua ? esc(c.browser) : '<span class="muted">—</span>'}</td><td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
+        <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
+        : '<div class="db-empty">No clicks in this range.</div>';
+    } catch (e) { if ($('db-clicks')) $('db-clicks').innerHTML = `<div class="db-empty">Could not load clicks: ${esc(e.message)}</div>`; }
   },
   favs() {
     const l = this.data.favourites || [];
@@ -2359,6 +2380,329 @@ const CV = {
     $('cv-drawer').classList.add('open');
   },
   close() { const d = $('cv-drawer'); if (d) d.classList.remove('open'); },
+};
+
+// ---------- Shared: saved lists (crm-data-api.php), app settings, and a form modal ----------
+const API = {
+  async get(store) { const r = await fetch('crm-data-api.php?store=' + store); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+  async post(store, _action, extra) {
+    const r = await fetch('crm-data-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ store, _action, ...extra }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+    return j;
+  },
+};
+const APP = {
+  settings: {}, domains: [],
+  async init() {
+    try { this.settings = await API.get('settings'); } catch (e) {}
+    try { this.setDomains(await API.get('domains')); } catch (e) {}
+  },
+  // Offers use the active domains from the Domains page (plus "Direct").
+  setDomains(list) {
+    this.domains = list || [];
+    const act = this.domains.filter(d => d.status !== 'retired').map(d => d.domain);
+    if (act.length) OF.DOMAINS = [...act, 'direct'];
+    const sel = $('ofm-domain');
+    if (sel && act.length) { const v = sel.value; sel.innerHTML = act.map(d => `<option>${esc(d)}</option>`).join('') + '<option value="direct">Direct (no domain)</option>'; if (v) APP.ensureOpt(sel, v); }
+  },
+  ensureOpt(sel, v) { if (v && ![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', `<option>${esc(v)}</option>`); sel.value = v; },
+  name() { return this.settings.displayName || 'Sadaqat'; },
+};
+// Form modal: FM.open({ title, fields: [{ k, label, type, options, ph, full, hint }], values, onSave(values) }).
+const FM = {
+  cfg: null,
+  open(cfg) {
+    this.cfg = cfg;
+    if (!$('fm-modal')) document.body.insertAdjacentHTML('beforeend', `<div class="mback" id="fm-modal" onclick="if(event.target===this) FM.close()"><div class="mbox"><div class="mhead"><b id="fm-title"></b><button class="icon-btn" onclick="FM.close()">✕</button></div><div class="mgrid" id="fm-body"></div><div class="mfoot"><span class="idm-hint" id="fm-msg" style="margin-right:auto"></span><button class="tool-btn solid" onclick="FM.close()">Cancel</button><button class="pbtn" id="fm-save">Save</button></div></div></div>`);
+    const v = cfg.values || {};
+    $('fm-title').textContent = cfg.title;
+    $('fm-body').innerHTML = cfg.fields.map(f => {
+      const val = v[f.k] == null ? (f.def || '') : v[f.k];
+      const lab = `${esc(f.label)}${f.req ? ' *' : f.opt ? ' <span class="opt">optional</span>' : ''}`;
+      let input;
+      if (f.type === 'select') input = `<select data-k="${f.k}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}"${String(ov) === String(val) ? ' selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
+      else if (f.type === 'textarea') input = `<textarea data-k="${f.k}" rows="3" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>`;
+      else if (f.type === 'list') input = `<input data-k="${f.k}" data-list="1" value="${esc((Array.isArray(val) ? val : []).join(', '))}" placeholder="${esc(f.ph || 'comma separated')}"${f.dl ? ` list="fm-dl-${f.k}"` : ''}>${f.dl ? `<datalist id="fm-dl-${f.k}">${f.dl.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
+      else input = `<input data-k="${f.k}" type="${f.type || 'text'}" value="${esc(val)}" placeholder="${esc(f.ph || '')}"${f.dl ? ` list="fm-dl-${f.k}"` : ''}>${f.dl ? `<datalist id="fm-dl-${f.k}">${f.dl.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
+      return `<label class="${f.full ? 'full' : ''}">${lab}${input}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`;
+    }).join('');
+    $('fm-msg').textContent = '';
+    $('fm-save').onclick = () => this.save();
+    $('fm-modal').classList.add('open');
+    const first = $('fm-body').querySelector('input,select,textarea'); if (first) first.focus();
+  },
+  async save() {
+    const out = {};
+    $('fm-body').querySelectorAll('[data-k]').forEach(el => { out[el.dataset.k] = el.dataset.list ? el.value.split(',').map(x => x.trim()).filter(Boolean) : el.value.trim(); });
+    const miss = this.cfg.fields.filter(f => f.req && !out[f.k]);
+    if (miss.length) { $('fm-msg').textContent = 'Required: ' + miss.map(f => f.label).join(', '); return; }
+    $('fm-save').disabled = true; $('fm-msg').textContent = 'Saving…';
+    try { await this.cfg.onSave(out); this.close(); } catch (e) { $('fm-msg').textContent = 'Failed: ' + e.message; }
+    $('fm-save').disabled = false;
+  },
+  close() { const m = $('fm-modal'); if (m) m.classList.remove('open'); },
+};
+const ago = iso => {
+  if (!iso) return 'never';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 90) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  const d = Math.round(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' ago';
+};
+const pageHead = (title, sub, btn) => `<div class="db-top"><div><h2>${title}</h2><p>${sub}</p></div>${btn || ''}</div>`;
+const identityNames = async () => { try { const l = await fetch('identities-api.php').then(r => r.json()); return (l || []).map(p => p.name).filter(Boolean); } catch (e) { return []; } };
+
+// ---------- Settings ----------
+const ST = {
+  html() { return `<div class="db sp">${pageHead('Settings', 'Saved for the whole CRM')}<div id="st-body"><div class="db-empty">Loading…</div></div></div>`; },
+  async mount() {
+    let s; try { s = await API.get('settings'); APP.settings = s; } catch (e) { $('st-body').innerHTML = `<div class="oe-warn">Could not load settings: ${esc(e.message)}</div>`; return; }
+    const doms = (APP.domains.length ? APP.domains : await API.get('domains').catch(() => [])).filter(d => d.status !== 'retired').map(d => d.domain);
+    const f = (k, label, input, hint) => `<label class="sp-f"><span>${label}</span>${input}${hint ? `<small>${hint}</small>` : ''}</label>`;
+    const inp = (k, type, extra) => `<input data-s="${k}" type="${type || 'text'}" value="${esc(s[k] ?? '')}"${extra || ''}>`;
+    $('st-body').innerHTML = `<div class="sp-grid">
+      <section class="db-card"><header><b>General</b></header>
+        ${f('displayName', 'Your name', inp('displayName'), 'Shown in the Dashboard greeting.')}
+        ${f('defaultDomain', 'Default domain for new offers', `<select data-s="defaultDomain">${doms.map(d => `<option${d === s.defaultDomain ? ' selected' : ''}>${esc(d)}</option>`).join('')}${doms.includes(s.defaultDomain) ? '' : `<option selected>${esc(s.defaultDomain)}</option>`}</select>`, 'Domains come from the Domains page.')}
+        ${f('mediaBuyerId', 'Default media buyer ID', inp('mediaBuyerId'), 'For reference; each identity can have its own on the Identities page.')}
+      </section>
+      <section class="db-card"><header><b>Conversions</b></header>
+        ${f('convCountFrom', 'Count conversions from', inp('convCountFrom', 'date'), '12:00 AM New York on this date. Earlier postbacks are still received and stored, just not counted on the Dashboard and Conversions pages.')}
+        <div class="sp-ro"><span>Reports time zone</span><b>New York (EST/EDT) · weeks Monday to Sunday</b></div>
+        <div class="sp-ro"><span>Allowed visitors</span><b>United States only</b></div>
+      </section>
+      <section class="db-card"><header><b>Notifications</b><small>When the bell warns you</small></header>
+        ${f('alertPendingDays', 'Network pending for (days)', inp('alertPendingDays', 'number', ' min="1"'), 'Red after twice as long.')}
+        ${f('alertNoPostbackDays', 'No postback at all for (days)', inp('alertNoPostbackDays', 'number', ' min="1"'))}
+        ${f('alertNoConvClicks', 'Favourite with this many clicks in 3 days and no conversion', inp('alertNoConvClicks', 'number', ' min="1"'))}
+        ${f('alertNoClickHour', 'Favourite with no click today after (NY hour, 0–23)', inp('alertNoClickHour', 'number', ' min="0" max="23"'))}
+      </section>
+      <section class="db-card"><header><b>Admin password</b><small>${s.passwordSet ? 'Set here' : 'Using the built-in password'}</small></header>
+        ${f('', 'Current password', '<input data-s="currentPassword" type="password" autocomplete="current-password">')}
+        ${f('', 'New password', '<input data-s="newPassword" type="password" autocomplete="new-password">', 'At least 6 characters. Leave empty to keep the current one.')}
+      </section>
+    </div>
+    <div class="lb-save sp-save"><span class="idm-hint" id="st-msg"></span><span class="grow"></span><button class="pbtn" id="st-saveb">Save settings</button></div>`;
+    $('st-saveb').onclick = () => this.save();
+  },
+  async save() {
+    const item = {}; document.querySelectorAll('#st-body [data-s]').forEach(el => item[el.dataset.s] = el.value);
+    $('st-saveb').disabled = true; $('st-msg').textContent = 'Saving…';
+    try {
+      APP.settings = await API.post('settings', 'save', { item });
+      document.querySelectorAll('#st-body [type=password]').forEach(el => el.value = '');
+      $('st-msg').textContent = '✓ Saved.' + (item.newPassword ? ' New password is active.' : '');
+      NT.load();
+    } catch (e) { $('st-msg').textContent = 'Not saved: ' + e.message; }
+    $('st-saveb').disabled = false;
+  },
+};
+
+// ---------- Domains ----------
+const DM = {
+  list: [], ids: [],
+  TYPES: [['main', 'Main'], ['parked', 'Parked'], ['tracker', 'Tracker']],
+  SSL: [['active', 'SSL active'], ['pending', 'SSL pending'], ['none', 'No SSL']],
+  html() { return `<div class="db sp">${pageHead('Domains', 'Our domains, the offers on each and what reaches them', `<button class="pbtn" id="dm-add">${I.plus}Add domain</button>`)}<div class="db-kpis sp-k4" id="dm-k"></div><div class="sp-cards" id="dm-list"><div class="db-empty">Loading…</div></div></div>`; },
+  async mount() {
+    $('dm-add').onclick = () => this.edit(null);
+    $('dm-list').onclick = e => { const b = e.target.closest('[data-act]'); if (!b) return; const d = this.list.find(x => x.id === b.dataset.id); if (b.dataset.act === 'edit') this.edit(d); else this.del(d); };
+    this.ids = await identityNames();
+    this.load();
+  },
+  async load() {
+    try { this.list = await API.get('domains'); APP.setDomains(this.list); } catch (e) { $('dm-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    this.draw();
+  },
+  format(d) { return d === 'moneywise2026.com' ? '/{offer id}' : '/offerid={offer id}'; },
+  draw() {
+    const l = this.list, act = l.filter(d => d.status !== 'retired');
+    $('dm-k').innerHTML = [['Domains', l.length], ['Active', act.length], ['Offers on them', l.reduce((a, d) => a + d.usage.offers.filter(o => o.enabled).length, 0)], ['Clicks 7 days', DB.num(l.reduce((a, d) => a + d.usage.clicks7d, 0))]]
+      .map(([k, v]) => `<div class="db-kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+    const ssl = { active: ['approved', 'SSL active'], pending: ['pending', 'SSL pending'], none: ['rejected', 'No SSL'] };
+    $('dm-list').innerHTML = l.map(d => {
+      const on = d.usage.offers.filter(o => o.enabled), s = ssl[d.ssl] || ssl.active;
+      return `<div class="db-card sp-card${d.status === 'retired' ? ' off' : ''}">
+        <div class="sp-ch"><div><b>${esc(d.domain)}</b><small>${esc((this.TYPES.find(t => t[0] === d.type) || [, d.type])[1])}${d.identity ? ' · ' + esc(d.identity) : ''}${d.status === 'retired' ? ' · retired' : ''}</small></div><span class="status st-${s[0]}">${s[1]}</span></div>
+        <div class="sp-kv"><span>Link format</span><b class="mono">${esc(this.format(d.domain))}</b>
+          <span>Offers on it</span><b>${on.length}${d.usage.offers.length > on.length ? ` <span class="muted">(+${d.usage.offers.length - on.length} off)</span>` : ''}</b>
+          <span>Clicks 7 days</span><b>${DB.num(d.usage.clicks7d)} <span class="muted">· last ${esc(ago(d.usage.lastClick))}</span></b>
+          <span>Last postback</span><b>${esc(ago(d.usage.lastPostback))}</b>
+          <span>Root page</span><b>${d.rootText ? esc(d.rootText) : '<span class="muted">Blank</span>'}</b>
+          ${d.registrar || d.expires ? `<span>Registrar</span><b>${esc(d.registrar || '—')}${d.expires ? ` <span class="${new Date(d.expires) < new Date(Date.now() + 30 * 864e5) ? 'sp-warn' : 'muted'}">· expires ${esc(d.expires)}</span>` : ''}</b>` : ''}</div>
+        ${on.length ? `<div class="sp-tags">${on.slice(0, 8).map(o => `<span>${esc(o.name)}</span>`).join('')}${on.length > 8 ? `<span>+${on.length - 8}</span>` : ''}</div>` : ''}
+        ${d.notes ? `<div class="sp-note">${esc(d.notes)}</div>` : ''}
+        <div class="sp-act"><a class="mini" href="https://${esc(d.domain)}/" target="_blank" rel="noopener">Open ↗</a><button class="mini" data-act="edit" data-id="${esc(d.id)}">Edit</button><button class="mini del" data-act="del" data-id="${esc(d.id)}">Delete</button></div>
+      </div>`;
+    }).join('') || '<div class="db-empty">No domains yet.</div>';
+  },
+  edit(d) {
+    FM.open({ title: d ? 'Edit ' + d.domain : 'Add domain', values: d || { type: 'parked', ssl: 'active', status: 'active' }, fields: [
+      { k: 'domain', label: 'Domain', req: true, ph: 'e.g. risingmax.net' },
+      { k: 'type', label: 'Type', type: 'select', options: this.TYPES },
+      { k: 'identity', label: 'Owner (identity)', opt: true, dl: this.ids },
+      { k: 'ssl', label: 'SSL', type: 'select', options: this.SSL },
+      { k: 'registrar', label: 'Registrar', opt: true, ph: 'e.g. Hostinger' },
+      { k: 'expires', label: 'Expires', type: 'date', opt: true },
+      { k: 'status', label: 'Status', type: 'select', options: [['active', 'Active'], ['retired', 'Retired (hidden from offers)']] },
+      { k: 'rootText', label: 'Root page text', opt: true, ph: 'Blank page if empty', hint: 'What https://domain/ shows.' },
+      { k: 'notes', label: 'Notes', type: 'textarea', full: true, opt: true },
+    ], onSave: async v => { d ? await API.post('domains', 'update', { id: d.id, item: v }) : await API.post('domains', 'create', { item: v }); await this.load(); } });
+  },
+  async del(d) {
+    if (d.usage.offers.length && !confirm(d.domain + ' has ' + d.usage.offers.length + ' offer(s) on it. Delete it from this list anyway? (Offers and links are not changed.)')) return;
+    if (!d.usage.offers.length && !confirm('Delete ' + d.domain + ' from the list?')) return;
+    try { await API.post('domains', 'delete', { id: d.id }); this.load(); } catch (e) { alert('Failed: ' + e.message); }
+  },
+};
+
+// ---------- FB Pages / Ad Accounts ----------
+const FBP = {
+  tab: 'ads', pages: [], ads: [], ids: [], nets: [], offers: [], q: '', ident: '',
+  ST: [['active', 'Active'], ['restricted', 'Restricted'], ['disabled', 'Disabled']],
+  tone: s => s === 'active' ? 'approved' : s === 'restricted' ? 'pending' : 'rejected',
+  html() {
+    return `<div class="db sp">${pageHead('FB Pages / Ad Accounts', 'Facebook pages and ad accounts, by identity', `<button class="pbtn" id="fb-add">${I.plus}<span id="fb-addl">Add ad account</span></button>`)}
+      <div class="sp-bar"><div class="lb-tabs" id="fb-tabs" style="margin:0"><button type="button" data-t="ads">Ad accounts<span class="lb-tc" id="fb-c1"></span></button><button type="button" data-t="pages">FB pages<span class="lb-tc" id="fb-c2"></span></button></div>
+        <span class="grow"></span><select id="fb-ident" class="ofsel"><option value="">All identities</option></select><input id="fb-q" class="ofsel" placeholder="Search…"></div>
+      <div class="db-kpis sp-k4" id="fb-k"></div>
+      <section class="db-card"><div class="db-tblwrap" id="fb-list"><div class="db-empty">Loading…</div></div></section></div>`;
+  },
+  async mount() {
+    $('fb-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { this.tab = b.dataset.t; this.draw(); } };
+    $('fb-add').onclick = () => this.tab === 'ads' ? this.editAd(null) : this.editPage(null);
+    $('fb-q').oninput = e => { this.q = e.target.value.toLowerCase().trim(); this.draw(); };
+    $('fb-ident').onchange = e => { this.ident = e.target.value; this.draw(); };
+    $('fb-list').onclick = e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const ad = this.tab === 'ads', it = (ad ? this.ads : this.pages).find(x => x.id === b.dataset.id);
+      if (b.dataset.act === 'edit') ad ? this.editAd(it) : this.editPage(it); else this.del(ad ? 'ad-accounts' : 'fb-pages', it, ad ? it.name || it.accountId : it.name);
+    };
+    const [ids, nets, offers] = await Promise.all([identityNames(), fetch('networks-api.php?raw=1').then(r => r.json()).catch(() => []), fetch('offers-api.php').then(r => r.json()).catch(() => [])]);
+    this.ids = ids; this.nets = [...new Set((nets || []).filter(n => !n.deleted).map(n => n.name))].sort(); this.offers = (offers || []).filter(o => !o.deleted).map(o => o.name).sort();
+    this.load();
+  },
+  async load() {
+    try { [this.ads, this.pages] = await Promise.all([API.get('ad-accounts'), API.get('fb-pages')]); } catch (e) { $('fb-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    const all = [...new Set([...this.ids, ...this.ads.map(a => a.identity), ...this.pages.map(p => p.identity)].filter(Boolean))].sort();
+    $('fb-ident').innerHTML = '<option value="">All identities</option>' + all.map(n => `<option${n === this.ident ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    this.draw();
+  },
+  draw() {
+    document.querySelectorAll('#fb-tabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === this.tab));
+    $('fb-addl').textContent = this.tab === 'ads' ? 'Add ad account' : 'Add FB page';
+    $('fb-c1').textContent = this.ads.length || ''; $('fb-c2').textContent = this.pages.length || '';
+    const ad = this.tab === 'ads', src = ad ? this.ads : this.pages;
+    const cnt = s => src.filter(x => x.status === s).length;
+    $('fb-k').innerHTML = [[ad ? 'Ad accounts' : 'FB pages', src.length], ['Active', cnt('active')], ['Restricted', cnt('restricted')], ['Disabled', cnt('disabled')]]
+      .map(([k, v], i) => `<div class="db-kpi"><small>${k}</small><b class="${['', 'ok', 'warn', 'bad'][i]}">${v}</b></div>`).join('');
+    const hay = x => Object.values(x).flat().join(' ').toLowerCase();
+    const l = src.filter(x => (!this.ident || x.identity === this.ident) && (!this.q || hay(x).includes(this.q)));
+    const pill = s => `<span class="status st-${this.tone(s)}">${esc((this.ST.find(x => x[0] === s) || [, s])[1])}</span>`;
+    const acts = x => `<td class="acts"><button class="mini" data-act="edit" data-id="${esc(x.id)}">Edit</button><button class="mini del" data-act="del" data-id="${esc(x.id)}">✕</button></td>`;
+    const tags = a => (a || []).map(t => `<span class="sp-tag">${esc(t)}</span>`).join(' ') || '<span class="muted">—</span>';
+    if (ad) {
+      $('fb-list').innerHTML = l.length ? `<table class="db-tbl sp-tbl"><thead><tr><th>Ad account</th><th>Identity</th><th>Network</th><th>Offers running</th><th>FB pages</th><th>Business manager</th><th>Status</th><th></th></tr></thead><tbody>${l.map(a => `<tr>
+        <td><b>${esc(a.name || '—')}</b><small class="ck-sm mono">${esc(a.accountId)}${a.currency ? ' · ' + esc(a.currency) : ''}${a.limit ? ' · limit ' + esc(a.limit) : ''}</small></td>
+        <td>${esc(a.identity || '—')}</td><td>${esc(a.network || '—')}</td><td>${tags(a.offers)}</td><td>${tags(a.pages)}</td><td>${esc(a.bm || '—')}${a.payment ? `<small class="ck-sm">${esc(a.payment)}</small>` : ''}</td>
+        <td>${pill(a.status)}${a.notes ? `<small class="ck-sm" title="${esc(a.notes)}">📝 note</small>` : ''}</td>${acts(a)}</tr>`).join('')}</tbody></table>` : `<div class="db-empty">${src.length ? 'Nothing matches.' : 'No ad accounts yet.'}</div>`;
+    } else {
+      const adsOf = name => this.ads.filter(a => (a.pages || []).some(p => p.toLowerCase() === name.toLowerCase()));
+      $('fb-list').innerHTML = l.length ? `<table class="db-tbl sp-tbl"><thead><tr><th>FB page</th><th>Identity</th><th>Ad accounts using it</th><th>Offers</th><th>Status</th><th></th></tr></thead><tbody>${l.map(p => { const as = adsOf(p.name); return `<tr>
+        <td><b>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>` : esc(p.name)}</b>${p.pageId ? `<small class="ck-sm mono">${esc(p.pageId)}</small>` : ''}</td>
+        <td>${esc(p.identity || '—')}</td><td>${tags(as.map(a => a.name || a.accountId))}</td><td>${tags([...new Set(as.flatMap(a => a.offers || []))])}</td>
+        <td>${pill(p.status)}${p.notes ? `<small class="ck-sm" title="${esc(p.notes)}">📝 note</small>` : ''}</td>${acts(p)}</tr>`; }).join('')}</tbody></table>` : `<div class="db-empty">${src.length ? 'Nothing matches.' : 'No FB pages yet.'}</div>`;
+    }
+  },
+  editAd(a) {
+    FM.open({ title: a ? 'Edit ad account' : 'Add ad account', values: a || { status: 'active', currency: 'USD', identity: this.ident }, fields: [
+      { k: 'accountId', label: 'Ad account ID', req: true, ph: 'act_1234567890' },
+      { k: 'name', label: 'Name', opt: true },
+      { k: 'identity', label: 'Identity', dl: this.ids, opt: true },
+      { k: 'network', label: 'Network', dl: this.nets, opt: true },
+      { k: 'offers', label: 'Offers running', type: 'list', full: true, dl: this.offers, ph: 'comma separated' },
+      { k: 'pages', label: 'FB pages used', type: 'list', full: true, dl: this.pages.map(p => p.name), ph: 'comma separated' },
+      { k: 'bm', label: 'Business manager', opt: true },
+      { k: 'status', label: 'Status', type: 'select', options: this.ST },
+      { k: 'currency', label: 'Currency', opt: true },
+      { k: 'limit', label: 'Spend limit', opt: true, ph: 'e.g. $250/day' },
+      { k: 'payment', label: 'Payment method', opt: true, full: true, ph: 'e.g. Visa •••• 4242' },
+      { k: 'notes', label: 'Notes', type: 'textarea', full: true, opt: true },
+    ], onSave: async v => { a ? await API.post('ad-accounts', 'update', { id: a.id, item: v }) : await API.post('ad-accounts', 'create', { item: v }); await this.load(); } });
+  },
+  editPage(p) {
+    FM.open({ title: p ? 'Edit FB page' : 'Add FB page', values: p || { status: 'active', identity: this.ident }, fields: [
+      { k: 'name', label: 'Page name', req: true },
+      { k: 'identity', label: 'Identity', dl: this.ids, opt: true },
+      { k: 'pageId', label: 'Page ID', opt: true },
+      { k: 'status', label: 'Status', type: 'select', options: this.ST },
+      { k: 'url', label: 'Page link', full: true, opt: true, ph: 'https://facebook.com/…' },
+      { k: 'notes', label: 'Notes', type: 'textarea', full: true, opt: true },
+    ], onSave: async v => { p ? await API.post('fb-pages', 'update', { id: p.id, item: v }) : await API.post('fb-pages', 'create', { item: v }); await this.load(); } });
+  },
+  async del(store, it, name) { if (!confirm('Delete ' + name + '?')) return; try { await API.post(store, 'delete', { id: it.id }); this.load(); } catch (e) { alert('Failed: ' + e.message); } },
+};
+
+// ---------- Postback URLs ----------
+const PU = {
+  data: null,
+  html() { return `<div class="db sp">${pageHead('Postback URLs', 'Every postback set up, and whether it is arriving', `<button class="pbtn" id="pu-add">${I.plus}Add by hand</button>`)}<div class="db-kpis sp-k4" id="pu-k"></div>
+    <section class="db-card"><header><b>From Link Builder</b><small>Built per offer; edit them in Link Builder</small></header><div class="sp-pbl" id="pu-lb"></div></section>
+    <section class="db-card"><header><b>Added by hand</b><small>Networks set up outside Link Builder</small></header><div class="sp-pbl" id="pu-man"></div></section>
+    <section class="db-card"><header><b>Recent postbacks</b><small>The 40 newest hits, as received</small></header><div class="db-tblwrap" id="pu-recent"></div></section></div>`; },
+  mount() {
+    $('pu-add').onclick = () => this.edit(null);
+    document.querySelector('.sp').addEventListener('click', e => {
+      const c = e.target.closest('[data-copy]'); if (c) { navigator.clipboard.writeText(c.dataset.copy).catch(() => {}); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 900); return; }
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const m = this.data.manual.find(x => x.id === b.dataset.id);
+      if (b.dataset.act === 'edit') this.edit(m); else if (b.dataset.act === 'del') this.del(m);
+      else if (b.dataset.act === 'raw') { const r = b.closest('tr').nextElementSibling; if (r) r.classList.toggle('lb-hide'); }
+    });
+    this.load();
+  },
+  async load() {
+    try { const r = await fetch('postback-urls-api.php'); if (!r.ok) throw new Error('HTTP ' + r.status); this.data = await r.json(); }
+    catch (e) { $('pu-k').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    this.draw();
+  },
+  state(last) {
+    if (!last) return ['rejected', 'Never received'];
+    const d = (Date.now() - new Date(last).getTime()) / 864e5;
+    return d <= 3 ? ['approved', 'Receiving'] : ['pending', 'Quiet ' + Math.floor(d) + ' days'];
+  },
+  host(url) { try { return new URL(url.replace(/[{}\[\]]/g, '')).hostname.replace(/^www\./, ''); } catch (e) { return ''; } },
+  draw() {
+    const d = this.data, items = [];
+    d.offers.forEach(o => { const st = d.byOffer[o.id] || {}; items.push({ lb: true, o, url: LB.pbUrl(o, o.postback, o.params), domain: LB.pbDomain(o), last: st.last, n7: st.count7d || 0 }); });
+    d.manual.forEach(m => { const h = m.domain || this.host(m.url), st = d.byHost[h] || {}; items.push({ lb: false, m, url: m.url, domain: h, last: st.last, n7: st.count7d || 0 }); });
+    const states = items.map(x => this.state(x.last)[0]);
+    $('pu-k').innerHTML = [['Postback setups', items.length], ['Receiving (3 days)', states.filter(s => s === 'approved').length, 'ok'], ['Quiet', states.filter(s => s === 'pending').length, 'warn'], ['Never received', states.filter(s => s === 'rejected').length, 'bad']]
+      .map(([k, v, t]) => `<div class="db-kpi"><small>${k}</small><b class="${t || ''}">${v}</b></div>`).join('');
+    const card = x => { const [tone, label] = this.state(x.last); return `<div class="sp-pb">
+      <div class="sp-ch">${x.lb ? `<div class="db-of">${DB.dot({ name: x.o.name, image: x.o.image, color: x.o.color })}<div><b>${esc(x.o.name)}</b><small>${esc(x.o.network || '—')} · ${esc(x.domain)}</small></div></div>` : `<div><b>${esc(x.m.network || 'Network')}</b><small>${esc(x.domain || '—')}</small></div>`}
+        <span class="status st-${tone}">${label}</span></div>
+      ${LB.urlBox('Postback URL', x.url)}
+      <div class="sp-pbf"><span>Last postback <b>${esc(ago(x.last))}</b> · <b>${x.n7}</b> in 7 days</span>${x.m && x.m.notes ? `<span class="muted">· ${esc(x.m.notes)}</span>` : ''}<span class="grow"></span>
+        ${x.lb ? `<a class="mini" href="#link-builder" onclick="LB.offerId='${esc(x.o.id)}';LB.tab='build'">Edit in Link Builder</a>` : `<button class="mini" data-act="edit" data-id="${esc(x.m.id)}">Edit</button><button class="mini del" data-act="del" data-id="${esc(x.m.id)}">✕</button>`}</div></div>`; };
+    $('pu-lb').innerHTML = items.filter(x => x.lb).map(card).join('') || '<div class="db-empty">No offer has a postback in Link Builder yet.</div>';
+    $('pu-man').innerHTML = items.filter(x => !x.lb).map(card).join('') + (d.manual.length ? '<div class="sp-hint">Postbacks from before Dec 4 do not record the domain they came in on, so older hits are not counted for these.</div>' : '') || '<div class="db-empty">None.</div>';
+    const st = s => s ? `<span class="status st-${s === 'approved' ? 'approved' : s === 'declined' ? 'rejected' : 'pending'}">${esc(s)}</span>` : '<span class="muted">test hit</span>';
+    $('pu-recent').innerHTML = d.recent.length ? `<table class="db-tbl"><thead><tr><th>Time (NY)</th><th>Domain</th><th>Offer</th><th>Status</th><th class="n">Payout</th><th>Click</th><th>Txid</th><th></th></tr></thead><tbody>${d.recent.map(r => `<tr>
+      <td>${esc(DB.time(r.ts))}${r.counted ? '' : '<small class="ck-sm">before count start</small>'}</td><td>${esc(r.host || '—')}</td><td>${esc(r.offerName || '—')}</td><td>${st(r.status)}</td>
+      <td class="n">${r.params.payout != null ? esc(r.params.payout) : '—'}</td><td>${r.clickid ? (r.matched ? '<span class="status st-approved">matched</span>' : '<span class="status st-pending">no click</span>') : '<span class="muted">none</span>'}</td>
+      <td><span class="mono ck-sm">${esc(String(r.params.txid || '—').slice(0, 14))}</span></td><td><button class="mini" data-act="raw">Raw</button></td></tr>
+      <tr class="lb-hide"><td colspan="8"><div class="ck-ua">${esc(Object.entries(r.params).map(([k, v]) => k + '=' + (typeof v === 'object' ? JSON.stringify(v) : v)).join('  ·  '))}${r.ip ? '  ·  from IP ' + esc(r.ip) : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="db-empty">No postback received yet.</div>';
+  },
+  edit(m) {
+    FM.open({ title: m ? 'Edit postback' : 'Add postback by hand', values: m || {}, fields: [
+      { k: 'network', label: 'Network', req: true, dl: [...new Set(this.data.offers.map(o => o.network).filter(Boolean))] },
+      { k: 'domain', label: 'Our domain', opt: true, dl: APP.domains.map(d => d.domain), hint: 'Taken from the URL if empty.' },
+      { k: 'url', label: 'Postback URL', req: true, full: true, ph: 'https://risingmax.net/postback.php?clickid={…}&txid={…}&payout={…}&status=1' },
+      { k: 'notes', label: 'Notes', type: 'textarea', full: true, opt: true },
+    ], onSave: async v => { if (!v.domain) v.domain = this.host(v.url); m ? await API.post('postback-urls', 'update', { id: m.id, item: v }) : await API.post('postback-urls', 'create', { item: v }); await this.load(); } });
+  },
+  async del(m) { if (!confirm('Delete the ' + (m.network || '') + ' postback from this list?')) return; try { await API.post('postback-urls', 'delete', { id: m.id }); this.load(); } catch (e) { alert('Failed: ' + e.message); } },
 };
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
@@ -2703,6 +3047,7 @@ function toggleDark() {
   try { localStorage.setItem('mw-crm-dark', document.body.classList.contains('dark') ? '1' : ''); } catch (_) {}
 }
 try { if (localStorage.getItem('mw-crm-dark')) document.body.classList.add('dark'); } catch (_) {}
+APP.init();
 show(location.hash.slice(1));
 NT.init();
 </script>

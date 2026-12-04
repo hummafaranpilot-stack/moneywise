@@ -124,6 +124,13 @@ if ($offerId === '') {
     $rootTexts = [
         'risingmax.net' => 'Server is Running!',
     ];
+    // The Domains page sets each domain's root text; the list above is only the fallback.
+    try {
+        require_once __DIR__ . '/includes/store.php';
+        foreach (store_read('domains') as $d) {
+            if (($d['domain'] ?? '') === $host) { $rootTexts[$host] = (string) ($d['rootText'] ?? ''); break; }
+        }
+    } catch (Throwable $e) {}
     $rootText = esc($rootTexts[$host] ?? '');
     header('Content-Type: text/html');
     if ($rootText === '') {

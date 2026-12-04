@@ -7,7 +7,7 @@
  *     &q=<txid, click id, city, state, offer>  &page=<n>  (50 a page, newest first)
  *
  * One conversion per transaction id (else click id): dated by its first postback, latest status wins,
- * with every postback kept as its status history. Only conversions counted from CONV_COUNT_FROM
+ * with every postback kept as its status history. Only conversions counted from the Settings date
  * (includes/postbacks.php) are included. Each one is matched to our click by click id, for
  * location, device and the link's parameters.
  */
@@ -194,7 +194,7 @@ foreach ($series as $k => $v) $ser[] = ['key' => (string) $k, 'conv' => $v['conv
 
 echo json_encode([
     'range' => $range, 'from' => $start->format('c'), 'to' => $end->format('c'), 'now' => $now->format('c'), 'byDay' => $byDay,
-    'countFrom' => (new DateTimeImmutable(CONV_COUNT_FROM))->setTimezone($tz)->format('c'),
+    'countFrom' => (new DateTimeImmutable('@' . conv_count_from_ts()))->setTimezone($tz)->format('c'),
     'totals' => $totals, 'series' => $ser, 'breakdowns' => $breakdowns,
     'rows' => $rows, 'matchedRows' => $matchedRows, 'page' => $page, 'pages' => max(1, (int) ceil($matchedRows / PAGE_SIZE)),
     'offers' => $offerList, 'networks' => array_values($netList),
