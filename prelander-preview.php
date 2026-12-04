@@ -1,6 +1,7 @@
 <?php
 /** Admin-only preview of a pre-lander page (CTA links are inert). Used by the CRM Pre-landers tab. */
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/db.php';
 require_login();
 no_cache_headers();
 $id = (string) ($_GET['id'] ?? '');
