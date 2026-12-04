@@ -749,16 +749,14 @@ const ID = {
     const q = this.lc(this.q);
     const rows = this.list.filter(p => (!this.status || (p.status || 'active') === this.status)
       && (!q || [p.name, ...this.emailsOf(p), ...this.netsOf(p.name).map(n => n.name), p.telegram, p.mediaBuyerId].some(v => this.lc(v).includes(q))));
-    const week = this.list.map(p => [p, this.perf(p.name, 'week')]).sort((a, b) => b[1].approved - a[1].approved);
-    const top = week[0] && week[0][1].approved > 0 ? week[0][0].name + ' · ' + this.money(week[0][1].approved) : '—';
     $('id-kpis').innerHTML = chip('Identities', this.list.length) + chip('Active', this.list.filter(p => (p.status || 'active') === 'active').length, 'ok')
-      + chip('Resting', this.list.filter(p => p.status === 'resting').length, 'warn') + chip('Top this week', esc(top), 'info');
+      + chip('Resting', this.list.filter(p => p.status === 'resting').length, 'warn') + chip('Banned', this.list.filter(p => p.status === 'banned').length, 'bad');
 
     $('id-cards').innerHTML = rows.map(p => {
       const nets = this.netsOf(p.name), cnt = { active: 0, pending: 0, paused: 0 };
       nets.forEach(n => cnt[this.netState(n)]++);
       const live = this.offersOf(p.name).filter(o => o.enabled !== false).length;
-      const w = this.perf(p.name, 'week'), em = this.emailsOf(p)[0] || '';
+      const pl = this.offersOf(p.name).filter(o => o.enabled !== false && o.prelander === 'live').length, em = this.emailsOf(p)[0] || '';
       const st = p.status || 'active';
       const icNet = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="15" r="2.5"/><circle cx="12" cy="7" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M8 13.5l2.6-4.2M13.4 9.3l2.6 4.2"/></svg>';
       const icOff = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v3H3V9a2 2 0 0 1 2-2h2V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/><path d="M3 13.5h7v1.5h4v-1.5h7V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
@@ -775,10 +773,10 @@ const ID = {
         <div class="idstats">
           <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
           <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
-          <div><span class="ic" style="color:#3b82f6">${icCal}</span><b>${this.money(w.approved)}</b><small>This Week</small></div>
+          <div><span class="ic" style="color:#16a34a">${icCal}</span><b>${pl}</b><small>Pre-landers</small></div>
         </div>
         <div class="idsub">
-          <span>${icClock}${cnt.pending} Pending</span><span>${icPause}${cnt.paused} Paused</span><span>${icBars}${w.sales} Sales · ${this.money(w.approved)} Approved</span>
+          <span>${icClock}${cnt.pending} Pending</span><span>${icPause}${cnt.paused} Paused</span>
         </div>
         <div class="idtags">${nets.map(n => `<span><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
         ${p.mediaBuyerId ? `<div class="idmb"><span class="muted">Media buyer ID</span> <span class="mono">${esc(p.mediaBuyerId)}</span> <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></div>` : ''}
@@ -805,7 +803,6 @@ const ID = {
         <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + (p.phoneProvider ? ` <span class="tag">${esc(p.phoneProvider)}</span>` : '') + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
         <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
       </div>
-      <div class="dsec"><h4>Performance</h4><div class="pgrid">${per('week')}${per('month')}${per('all')}</div></div>
       <div class="dsec"><h4>Networks (${nets.length})</h4>${nets.map(n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`).join('') || '<div class="muted">None</div>'}</div>
       <div class="dsec"><h4>Offers (${offers.length})</h4>${offers.map(o => {
           const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + (dom === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
