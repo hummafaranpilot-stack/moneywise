@@ -188,6 +188,34 @@ no_cache_headers();
   .tag { font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
   .seg.big { margin-bottom: 12px; }
   .seg.big button { padding: 4px 10px; font-size: 12px; }
+
+  .fsel { height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; background: var(--card); color: var(--text); font: 500 12px Inter, sans-serif; }
+  .nw-table td { vertical-align: middle; }
+  .nw-table tr.dim td:not(.keep) { opacity: .5; }
+  .nw-table td.notes { white-space: normal; min-width: 160px; max-width: 240px; color: var(--muted); font-size: 12px; }
+  .nw-table td.acts { white-space: nowrap; }
+  .nw-table td.acts .mini { margin-left: 4px; }
+  .mini.del:hover { color: var(--red); border-color: #fca5a5; }
+  .tri { position: relative; width: 38px; height: 18px; border: none; border-radius: 999px; background: #cbd5e1; cursor: pointer; padding: 0; vertical-align: middle; }
+  .tri span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: transform .15s; }
+  .tri.pending { background: #f59e0b; } .tri.pending span { transform: translateX(10px); }
+  .tri.active { background: #16a34a; } .tri.active span { transform: translateX(20px); }
+  .stl { display: block; font-size: 10.5px; font-weight: 600; margin-top: 3px; white-space: nowrap; }
+  .stl.ok { color: #16a34a; } .stl.warn { color: #b45309; } .stl.off { color: var(--muted); } .stl.sm { font-weight: 500; margin-top: 0; }
+  .pm-pills { display: flex; gap: 4px; margin-top: 3px; }
+  .mback { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .mback.open { display: flex; }
+  .mbox { background: var(--card); border-radius: 12px; width: 560px; max-width: 100%; max-height: 92vh; overflow-y: auto; border: 1px solid var(--line); }
+  .mhead { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 14px 16px; }
+  @media (max-width: 560px) { .mgrid { grid-template-columns: 1fr; } }
+  .mgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .mgrid label.full { grid-column: 1 / -1; }
+  .mgrid .opt { font-weight: 400; }
+  .mgrid input, .mgrid select, .mgrid textarea { height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 9px; background: var(--card); color: var(--text); font: 400 12.5px Inter, sans-serif; }
+  .mgrid textarea { height: auto; padding: 7px 9px; resize: vertical; }
+  .mgrid input[type=color] { padding: 2px; width: 70px; }
+  .mfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -241,6 +269,27 @@ no_cache_headers();
   </div>
 </div>
 
+<div class="mback" id="nw-modal" onclick="if(event.target===this) NW.close()">
+  <div class="mbox">
+    <div class="mhead"><b id="nwm-title">Add Network</b><button class="icon-btn" onclick="NW.close()">✕</button></div>
+    <div class="mgrid">
+      <label>Network name *<input id="nwm-name" placeholder="e.g. ClickStack"></label>
+      <label>Identity<input id="nwm-identity" placeholder="e.g. Ryan Foster"></label>
+      <label>Payment terms<select id="nwm-terms"></select></label>
+      <label>Min payout / threshold<input id="nwm-payout" placeholder="$1000"></label>
+      <label>Account email<input id="nwm-email"></label>
+      <label>Payment method<select id="nwm-method"></select></label>
+      <label>FB page <span class="opt">optional</span><input id="nwm-fb"></label>
+      <label>Tracker domain <span class="opt">optional</span><input id="nwm-tracker" placeholder="e.g. risingmax.net"></label>
+      <label>State<select id="nwm-state" onchange="document.getElementById('nwm-since-wrap').style.display=this.value==='pending'?'':'none'"><option value="active">Active</option><option value="pending">Active but pending</option><option value="paused">Paused</option></select></label>
+      <label id="nwm-since-wrap">Pending since<input id="nwm-since" type="date"></label>
+      <label>Color <span class="opt">offer cards</span><input id="nwm-color" type="color" oninput="this.dataset.touched='1'"></label>
+      <label class="full">Notes<textarea id="nwm-notes" rows="3"></textarea></label>
+    </div>
+    <div class="mfoot"><button class="tool-btn solid" onclick="NW.close()">Cancel</button><button class="pbtn" onclick="NW.save()">Save Network</button></div>
+  </div>
+</div>
+
 <script>
 // ---------- Page projections: layout of each tab with sample data. Nothing is saved yet. ----------
 const $ = id => document.getElementById(id);
@@ -278,12 +327,7 @@ const VIEWS = {
         <div class="ocard-link"><span>${esc(link)}</span>${copyBtn()}</div>
       </div>`; }).join('')}</div>` },
 
-  networks: { group: 'Campaigns', title: 'Networks', render: () =>
-    kpis([chip('Networks', 29), chip('Active', 6, 'ok'), chip('Pending', 5, 'warn'), chip('Paused', 18)]) +
-    toolbar('Search networks…', btn(I.filter + 'State') + btn(I.filter + 'Identity') + '<span class="grow"></span>' + primary('Add Network')) +
-    table(['State', 'Network', 'Identity', 'Payment Terms', 'Min Payout', 'Email', 'FB Page / Tracker', 'Notes'], NETS.map(([n, i, c], k) => [
-      k < 3 ? pill('Active', 'approved') : k < 5 ? pill('Pending', 'pending') : pill('Paused', 'rejected'),
-      dot(c) + '<b>' + n + '</b>', i, 'Weekly Net-' + (k % 4) + '<div class="pm">' + ['USDT', 'Wire', 'ACH'][k % 3] + '</div>', '$1000', 'ryanfoster@risingmax.net', 'Daily Wellness<br><span class="muted">RisingMax</span>', '<span class="muted">Perfect DTC offers</span>'])) },
+  networks: { group: 'Campaigns', title: 'Networks', live: true, render: () => NW.html(), mount: () => NW.mount() },
 
   prelanders: { group: 'Campaigns', title: 'Pre-landers', render: () =>
     kpis([chip('Pre-landers', 11), chip('Live', 9, 'ok'), chip('Pending', 2, 'warn')]) +
@@ -375,12 +419,167 @@ const VIEWS = {
     </div>` },
 };
 
+
+// ---------- Networks (live: networks-api.php, same data as the old Networks page) ----------
+const NW = {
+  list: [], loaded: false, q: '', state: '', ident: '', editingId: null, clone: false,
+  TERMS: ['Weekly Net-0', 'Weekly Net-1', 'Weekly Net-2', 'Weekly Net-3', 'Weekly Net-4', 'Weekly Net-5', 'Weekly Net-6', 'Monthly Net-7', 'Monthly Net-15', 'Monthly Net-30'],
+  METHODS: ['Wire', 'ACH', 'USDT'],
+  METHOD_TONE: { wire: ['#eff6ff', '#1d4ed8', '#bfdbfe'], ach: ['#f5f3ff', '#6d28d9', '#ddd6fe'], usdt: ['#ecfdf5', '#047857', '#a7f3d0'] },
+
+  state_(n) { return n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'); },
+  today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+  fmtDate(ymd) { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); },
+  daysSince(ymd) { const [y, m, d] = ymd.split('-').map(Number); const n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(y, m - 1, d)) / 86400000); },
+
+  async api(body) {
+    const r = await fetch('networks-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || ('HTTP ' + r.status)); }
+    return r.json();
+  },
+  async load() {
+    const r = await fetch('networks-api.php?raw=1');
+    this.list = r.ok ? await r.json() : [];
+    this.loaded = true;
+    this.draw();
+  },
+
+  html() {
+    return `<div id="nw-kpis" class="kpis"></div>
+      <div class="tools">
+        <label class="search">${I.search}<input id="nw-q" placeholder="Search name, identity, email, FB page, notes…" value="${esc(this.q)}"></label>
+        <select id="nw-state" class="fsel"><option value="">All states</option><option value="active">Active</option><option value="pending">Pending</option><option value="paused">Paused</option></select>
+        <select id="nw-ident" class="fsel"><option value="">All identities</option></select>
+        <span class="grow"></span>
+        <button class="pbtn" id="nw-add">${I.plus}Add Network</button>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="nw-table">
+        <thead><tr><th>State</th><th>Network</th><th>Identity</th><th>Payment Terms</th><th>Min Payout</th><th>Email</th><th>FB Page / Tracker</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="nw-rows"><tr><td colspan="9" class="muted" style="text-align:center;padding:24px">Loading…</td></tr></tbody>
+      </table></div></div>`;
+  },
+  mount() {
+    $('nw-q').oninput = e => { this.q = e.target.value; this.draw(); };
+    $('nw-state').value = this.state; $('nw-state').onchange = e => { this.state = e.target.value; this.draw(); };
+    $('nw-ident').onchange = e => { this.ident = e.target.value; this.draw(); };
+    $('nw-add').onclick = () => this.open(null, false);
+    this.load();
+  },
+
+  pills(v) {
+    const list = String(v || '').split(/[,/]/).map(x => x.trim()).filter(Boolean);
+    return list.length ? '<div class="pm-pills">' + list.map(m => { const c = this.METHOD_TONE[m.toLowerCase()] || ['#f1f5f9', '#475569', '#e2e8f0']; return `<span class="pm" style="background:${c[0]};color:${c[1]};border-color:${c[2]}">${esc(m)}</span>`; }).join('') + '</div>' : '';
+  },
+
+  draw() {
+    if (!$('nw-rows')) return;
+    const L = this.list.filter(n => !n.deleted);
+    // identity filter options
+    const idents = [...new Set(L.map(n => (n.identity || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const sel = $('nw-ident');
+    sel.innerHTML = '<option value="">All identities</option>' + idents.map(i => `<option${i === this.ident ? ' selected' : ''}>${esc(i)}</option>`).join('');
+    const cnt = { active: 0, pending: 0, paused: 0 };
+    L.forEach(n => cnt[this.state_(n)]++);
+    $('nw-kpis').innerHTML = chip('Networks', L.length) + chip('Active', cnt.active, 'ok') + chip('Pending', cnt.pending, 'warn') + chip('Paused', cnt.paused);
+
+    const q = this.q.trim().toLowerCase(), RANK = { active: 0, pending: 1, paused: 2 };
+    const rows = L.filter(n => (!this.state || this.state_(n) === this.state) && (!this.ident || (n.identity || '').trim() === this.ident)
+        && (!q || [n.name, n.identity, n.email, n.paymentTerms, n.fbPage, n.trackerDomain, n.notes].some(v => (v || '').toLowerCase().includes(q))))
+      .sort((a, b) => RANK[this.state_(a)] - RANK[this.state_(b)] || (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }) || (a.identity || '').localeCompare(b.identity || '', undefined, { sensitivity: 'base' }));
+
+    $('nw-rows').innerHTML = rows.map(n => {
+      const st = this.state_(n), id = esc(n.id);
+      let label = st === 'active' ? '<span class="stl ok">Active</span>' : st === 'paused' ? '<span class="stl off">Paused</span>'
+        : `<span class="stl warn">Pending · ${esc(this.fmtDate(n.pendingSince))}</span><span class="stl warn sm">${this.daysSince(n.pendingSince)}d ago</span>`;
+      const meta = (n.fbPage || n.trackerDomain) ? (n.fbPage ? `<div>${esc(n.fbPage)}</div>` : '') + (n.trackerDomain ? `<div class="muted">${esc(n.trackerDomain)}</div>` : '') : '<span class="muted">—</span>';
+      return `<tr class="${st === 'paused' ? 'dim' : ''}">
+        <td class="keep"><button class="tri ${st}" data-cycle="${id}" title="Click: Active → Pending → Paused"><span></span></button>${label}</td>
+        <td><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span><b>${esc(n.name)}</b></td>
+        <td>${esc(n.identity || '—')}</td>
+        <td>${n.paymentTerms ? esc(n.paymentTerms) : '<span class="muted">—</span>'}${this.pills(n.paymentMethods)}</td>
+        <td><b>${esc(n.minPayout || '—')}</b></td>
+        <td>${n.email ? esc(n.email) : '<span class="muted">—</span>'}</td>
+        <td>${meta}</td>
+        <td class="notes">${n.notes ? esc(n.notes).replace(/\n/g, '<br>') : '<span class="muted">—</span>'}</td>
+        <td class="keep acts"><button class="mini" data-edit="${id}" title="Edit">Edit</button><button class="mini" data-clone="${id}" title="Clone with another identity">${I.copy}</button><button class="mini del" data-del="${id}" title="Delete">✕</button></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">${this.loaded ? 'No networks match.' : 'Loading…'}</td></tr>`;
+
+    $('nw-rows').onclick = e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.cycle) this.cycle(t.dataset.cycle);
+      else if (t.dataset.edit) this.open(this.find(t.dataset.edit), false);
+      else if (t.dataset.clone) this.open(this.find(t.dataset.clone), true);
+      else if (t.dataset.del) this.del(t.dataset.del);
+    };
+  },
+  find(id) { return this.list.find(n => n.id === id); },
+
+  async cycle(id) {
+    const n = this.find(id); if (!n) return;
+    const prev = { enabled: n.enabled, pendingSince: n.pendingSince }, st = this.state_(n);
+    const next = st === 'active' ? { enabled: true, pendingSince: this.today() } : st === 'pending' ? { enabled: false, pendingSince: '' } : { enabled: true, pendingSince: '' };
+    Object.assign(n, next); this.draw();
+    try { await this.api({ _action: 'update', id, ...next }); } catch (e) { Object.assign(n, prev); this.draw(); alert('Failed: ' + e.message); }
+  },
+  async del(id) {
+    const n = this.find(id);
+    if (!n || !confirm('Delete network "' + n.name + (n.identity ? ' · ' + n.identity : '') + '"?')) return;
+    try { await this.api({ _action: 'delete', id }); await this.load(); } catch (e) { alert('Delete failed: ' + e.message); }
+  },
+
+  // ---- add / edit / clone modal ----
+  selectWithLegacy(sel, options, value) {
+    sel.innerHTML = '<option value="">— select —</option>' + options.map(o => `<option>${esc(o)}</option>`).join('')
+      + (value && !options.includes(value) ? `<option>${esc(value)}</option>` : '');
+    sel.value = value || '';
+  },
+  open(n, clone) {
+    this.editingId = n && !clone ? n.id : null; this.clone = !!clone;
+    $('nwm-title').textContent = clone ? 'Clone Network' : n ? 'Edit Network' : 'Add Network';
+    $('nwm-name').value = n ? n.name || '' : '';
+    $('nwm-identity').value = n && !clone ? n.identity || '' : '';
+    this.selectWithLegacy($('nwm-terms'), this.TERMS, n ? n.paymentTerms : '');
+    $('nwm-payout').value = n ? n.minPayout || '' : '';
+    $('nwm-email').value = n ? n.email || '' : '';
+    this.selectWithLegacy($('nwm-method'), this.METHODS, n ? n.paymentMethods : '');
+    $('nwm-color').value = (n && !clone && n.color) || '#94a3b8';
+    $('nwm-color').dataset.touched = '';
+    $('nwm-fb').value = n ? n.fbPage || '' : '';
+    $('nwm-tracker').value = n ? n.trackerDomain || '' : '';
+    $('nwm-state').value = n ? this.state_(n) : 'active';
+    $('nwm-since').value = (n && n.pendingSince) || this.today();
+    $('nwm-since-wrap').style.display = $('nwm-state').value === 'pending' ? '' : 'none';
+    $('nwm-notes').value = n ? n.notes || '' : '';
+    $('nw-modal').classList.add('open');
+    (clone ? $('nwm-identity') : $('nwm-name')).focus();
+  },
+  close() { $('nw-modal').classList.remove('open'); },
+  async save() {
+    const name = $('nwm-name').value.trim();
+    if (!name) { alert('Network name required'); return; }
+    if (this.clone && !$('nwm-identity').value.trim()) { alert('Enter the account holder identity for the clone'); $('nwm-identity').focus(); return; }
+    const st = $('nwm-state').value;
+    const body = {
+      _action: this.editingId ? 'update' : 'create', id: this.editingId,
+      name, identity: $('nwm-identity').value, paymentTerms: $('nwm-terms').value, minPayout: $('nwm-payout').value,
+      email: $('nwm-email').value, paymentMethods: $('nwm-method').value, fbPage: $('nwm-fb').value, trackerDomain: $('nwm-tracker').value,
+      enabled: st !== 'paused', pendingSince: st === 'pending' ? ($('nwm-since').value || this.today()) : '', notes: $('nwm-notes').value,
+    };
+    // A new network gets an unused color from the server unless one was picked.
+    if (this.editingId || $('nwm-color').dataset.touched) body.color = $('nwm-color').value;
+    if (this.clone) { const src = this.list.find(n => n.name === name); if (src && src.status) body.status = src.status; }
+    try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
+  },
+};
+
 function show(route) {
   const key = VIEWS[route] ? route : 'offers';
   const v = VIEWS[key];
-  $('page-title').innerHTML = esc(v.title) + ' <span class="proj">Projection</span>';
+  $('page-title').innerHTML = esc(v.title) + (v.live ? '' : ' <span class="proj">Projection</span>');
   $('crumbs').textContent = 'MoneyWise / ' + v.group + ' / ' + v.title;
   $('view').innerHTML = v.render();
+  if (v.mount) v.mount();
   document.querySelectorAll('.side .nav-item').forEach(a => a.classList.toggle('on', a.dataset.route === key));
   document.title = 'MoneyWise — ' + v.title;
   document.body.classList.remove('side-open');
