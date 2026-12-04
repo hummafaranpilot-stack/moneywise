@@ -282,7 +282,12 @@ no_cache_headers();
   .idring { display: inline-block; padding: 5px; border-radius: 50%; background: #e7efff; margin-bottom: 10px; position: relative; }
   .idring .idav.ini { font-size: 28px !important; }
   .idph { font-size: 11.5px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
-  .idph span { opacity: .75; }
+  .idph { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; }
+  .idph .cp { cursor: copy; border-radius: 6px; padding: 0 4px; transition: background .15s, color .15s; position: relative; }
+  .idph .cp:hover { background: var(--blue-soft); color: var(--blue); }
+  .idph .cp.tg { color: #229ED9; }
+  .idph .cp.copied { background: #dcfce7; color: #15803d; }
+  .idph .cp.copied::after { content: 'Copied'; position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: 9.5px; font-weight: 600; background: #15803d; color: #fff; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
   .idn { font-size: 15px; font-weight: 700; color: var(--text); }
   .ide { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .idstats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 0; padding: 10px 0; border-top: 1px solid #edf1f6; border-bottom: 1px solid #edf1f6; }
@@ -834,7 +839,7 @@ const ID = {
     $('id-status').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.status = b.dataset.v; $('id-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
     $('id-add').onclick = () => this.edit(null);
     $('id-cards').onchange = e => { const t = e.target; if (t.dataset && t.dataset.status) this.setStatus(t.dataset.status, t.value); };
-    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button, select')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); const ed = e.target.closest('[data-edit]'); if (ed) this.edit(this.find(ed.dataset.edit)); };
+    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button, select, [data-copy]')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); const ed = e.target.closest('[data-edit]'); if (ed) this.edit(this.find(ed.dataset.edit)); };
     this.load();
   },
 
@@ -865,7 +870,7 @@ const ID = {
         <div class="idring">${this.avatar(p, 82)}</div>
         <div class="idn">${esc(p.name)}</div>
         <div class="ide">${esc(em || 'no email yet')}</div>
-        ${p.phone ? `<div class="idph">${esc(p.phone)}</div>` : ''}
+        ${(p.phone || p.telegram) ? `<div class="idph">${p.phone ? `<span class="cp" data-copy="${esc(p.phone)}" title="Copy number">${esc(p.phone)}</span>` : ''}${p.telegram ? `<span class="cp tg" data-copy="@${esc(p.telegram.replace(/^@/, ''))}" title="Copy Telegram username">@${esc(p.telegram.replace(/^@/, ''))}</span>` : ''}</div>` : ''}
         <div class="idstats">
           <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
           <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
@@ -896,7 +901,12 @@ const ID = {
     $('id-cards').innerHTML = out || `<div class="muted">${this.loaded ? 'No identities match.' : 'Loading…'}</div>`;
   },
   find(name) { return this.list.find(p => this.lc(p.name) === this.lc(name)); },
-  copy(text, btn) { navigator.clipboard.writeText(text).catch(() => {}); if (btn) { const o = btn.innerHTML; btn.innerHTML = '✓'; setTimeout(() => btn.innerHTML = o, 1000); } },
+  copy(text, btn) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    if (!btn) return;
+    if (btn.classList.contains('cp')) { btn.classList.add('copied'); setTimeout(() => btn.classList.remove('copied'), 1000); return; }
+    const o = btn.innerHTML; btn.innerHTML = '✓'; setTimeout(() => btn.innerHTML = o, 1000);
+  },
 
   // ---- detail panel ----
   showPanel(name) {
