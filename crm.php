@@ -208,6 +208,7 @@ no_cache_headers();
   .stl { display: block; font-size: 10.5px; font-weight: 600; margin-top: 3px; white-space: nowrap; }
   .stl.ok { color: #16a34a; } .stl.warn { color: #b45309; } .stl.off { color: var(--muted); } .stl.sm { font-weight: 500; margin-top: 0; }
   .pm-pills { display: flex; gap: 4px; margin-top: 3px; }
+  .sm-email { font-size: 11.5px; margin-top: 1px; }
   .meta-line { display: flex; align-items: center; gap: 6px; line-height: 1.5; white-space: nowrap; }
   .meta-line + .meta-line { margin-top: 3px; }
   .mi { width: 14px; height: 14px; flex: none; }
@@ -464,8 +465,8 @@ const NW = {
         <button class="pbtn" id="nw-add">${I.plus}Add Network</button>
       </div>
       <div class="card"><div class="table-wrap"><table class="nw-table">
-        <thead><tr><th>State</th><th>Network</th><th>Identity</th><th>Payment Terms</th><th>Min Payout</th><th>Email</th><th>FB Page / Tracker</th><th>Notes</th><th></th></tr></thead>
-        <tbody id="nw-rows"><tr><td colspan="9" class="muted" style="text-align:center;padding:24px">Loading…</td></tr></tbody>
+        <thead><tr><th>State</th><th>Network</th><th>Identity</th><th>Payment Terms</th><th>Min Payout</th><th>FB Page / Tracker</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="nw-rows"><tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Loading…</td></tr></tbody>
       </table></div></div>`;
   },
   mount() {
@@ -510,15 +511,14 @@ const NW = {
       return `<tr class="${st === 'paused' ? 'dim' : ''}">
         <td class="keep">${dd}${label}</td>
         <td><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span><b>${esc(n.name)}</b></td>
-        <td>${esc(n.identity || '—')}</td>
+        <td><b>${esc(n.identity || '—')}</b>${n.email ? `<div class="muted sm-email">${esc(n.email)}</div>` : ''}</td>
         <td>${n.paymentTerms ? esc(n.paymentTerms) : '<span class="muted">—</span>'}${this.pills(n.paymentMethods)}</td>
         <td><b>${esc(n.minPayout || '—')}</b></td>
-        <td>${n.email ? esc(n.email) : '<span class="muted">—</span>'}</td>
         <td>${meta}</td>
         <td class="notes">${n.notes ? esc(n.notes).replace(/\n/g, '<br>') : '<span class="muted">—</span>'}</td>
         <td class="keep acts"><button class="mini" data-edit="${id}" title="Edit">Edit</button><button class="mini" data-clone="${id}" title="Clone with another identity">${I.copy}</button><button class="mini del" data-del="${id}" title="Delete">✕</button></td>
       </tr>`;
-    }).join('') || `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">${this.loaded ? 'No networks match.' : 'Loading…'}</td></tr>`;
+    }).join('') || `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">${this.loaded ? 'No networks match.' : 'Loading…'}</td></tr>`;
 
     $('nw-rows').onclick = e => {
       const t = e.target.closest('button'); if (!t) return;
