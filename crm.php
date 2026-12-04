@@ -624,7 +624,11 @@ no_cache_headers();
   .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
   .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
-  .db-fr > .db-card { min-width: 300px; }
+  .db-fr > .db-card { min-width: 340px; }
+  /* Narrow boxes: title and link on one line, the subtitle below them. */
+  .db-card > header { flex-wrap: wrap; row-gap: 2px; }
+  .db-card > header b, .db-card > header a { white-space: nowrap; }
+  .db-fr .db-card > header small { order: 3; flex-basis: 100%; }
   .db-wk { margin-left: auto; align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
   .db-wk.nx { background: var(--blue-soft); color: var(--blue); }
   .db-cks { display: flex; flex-wrap: wrap; gap: 5px; }
