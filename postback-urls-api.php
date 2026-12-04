@@ -36,16 +36,16 @@ $all = db_read('postbacks.json', []);
 foreach ($all as $pb) {
     $p = $pb['params'] ?? [];
     $cid = postback_click_id($p);
-    $offerId = (string) ($p['offer'] ?? '');
-    if ($offerId === '' || !isset($offers[$offerId])) $offerId = $clickOffer[$cid] ?? $offerId;
+    $offerId = (string) ($clickOffer[$cid] ?? '');   // our click first; offer= only as a fallback
+    if ($offerId === '' || !isset($offers[$offerId])) $offerId = (string) ($p['offer'] ?? '') ?: $offerId;
     $bump($byOffer, $offerId, $pb['ts']);
     $bump($byHost, $pb['host'] ?? '', $pb['ts']);
 }
 foreach (array_slice(array_reverse($all), 0, 40) as $pb) {
     $p = $pb['params'] ?? [];
     $cid = postback_click_id($p);
-    $offerId = (string) ($p['offer'] ?? '');
-    if ($offerId === '' || !isset($offers[$offerId])) $offerId = $clickOffer[$cid] ?? $offerId;
+    $offerId = (string) ($clickOffer[$cid] ?? '');   // our click first; offer= only as a fallback
+    if ($offerId === '' || !isset($offers[$offerId])) $offerId = (string) ($p['offer'] ?? '') ?: $offerId;
     $recent[] = [
         'ts' => $pb['ts'], 'host' => $pb['host'] ?? '', 'ip' => $pb['ip'] ?? '', 'params' => $p,
         'status' => status_name($p['status'] ?? '') ?? (($p['status'] ?? '') === '' ? null : 'unknown'),

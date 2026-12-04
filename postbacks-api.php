@@ -41,8 +41,9 @@ foreach ($postbacks as $i => $pb) {
         'status'    => $status ?? 'unknown',
         'payout'    => is_numeric($p['payout'] ?? null) ? (float) $p['payout'] : 0.0,
         'currency'  => $p['currency'] ?? '',
-        'offerId'   => $p['offer'] ?? ($click['offerId'] ?? ''),
-        'offerName' => ($p['offer_name'] ?? '') !== '' ? $p['offer_name'] : ($p['offer'] ?? ($click['offerId'] ?? '(unknown)')),
+        // Our click first; the postback's offer= only as a fallback (network-wide postbacks share one URL).
+        'offerId'   => $click['offerId'] ?? ($p['offer'] ?? ''),
+        'offerName' => ($p['offer_name'] ?? '') !== '' ? $p['offer_name'] : ($click['offerId'] ?? ($p['offer'] ?? '(unknown)')),
         'goal'      => $p['goal'] ?? '',
         'sub1'      => $p['sub1'] ?? '',
         'geo'       => $p['geo'] ?? '',

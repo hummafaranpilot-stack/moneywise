@@ -817,7 +817,9 @@ no_cache_headers();
   .lb-hi-tags span.pb { background: var(--blue-soft); color: var(--blue); border-color: transparent; font-weight: 600; }
   .lb-hi .lb-urlbox { padding: 8px 10px; } .lb-hi .lb-urlbox code { font-size: 11.5px; }
   @media (max-width: 760px) { .lb-hq { width: 130px; } }
-  .lb-save { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
+  .lb-save { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; bottom: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
+  .lb-all { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .lb-all input { accent-color: var(--blue); }
   .lb-save .pbtn { height: 38px; padding: 0 20px; border-radius: 11px; }
   .lb-save .grow { flex: 1; }
   @media (max-width: 640px) {
@@ -2966,7 +2968,7 @@ const LB = {
           <div class="lb-pb">${l.map(f => inp(f, false)).join('')}</div></details>`).join('')}
         <div id="lb-pbout" style="margin-top:14px"></div>
       </section>
-      <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><button class="pbtn" id="lb-saveb">Save for this offer</button></div>
+      <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><label class="lb-all" id="lb-allw"><input type="checkbox" id="lb-all" checked><span id="lb-allt"></span></label><button class="pbtn" id="lb-saveb">Save</button></div>
       </div>
       <div id="lb-histv" class="lb-pane">
       <section class="oe-box lb-hist">
@@ -3099,13 +3101,16 @@ const LB = {
       + (this.ready() ? '' : '<div class="lb-next">The postback boxes open here once the link has a click id parameter.</div>');
     this.pbOut();
   },
+  // One URL per network: no offer id in it (the conversion's offer comes from our click), and the
+  // domain it was first saved on, so every offer of the network shows the same URL.
   pbUrl(o, pb, rows) {
     const parts = [];
     this.REQ.forEach(([k, , ex, , must]) => { const v = pb[k] || (k === 'status' ? '1' : must ? ex.toUpperCase() : ''); if (v) parts.push(k + '=' + this.enc(v)); });
-    parts.push('offer=' + this.enc(o.id));
     this.pbKeys(rows).slice(this.REQ.length).forEach(k => { if (pb[k]) parts.push(k + '=' + this.enc(pb[k])); });
-    return 'https://' + this.pbDomain(o) + '/postback.php?' + parts.join('&');
+    return 'https://' + (pb.domain || this.pbDomain(o)) + '/postback.php?' + parts.join('&');
   },
+  // Other offers of the same network and identity: a network-wide postback covers them too.
+  siblings(o) { return this.offers.filter(x => x.id !== o.id && this.lc(x.network) && this.lc(x.network) === this.lc(o.network) && this.lc(x.account) === this.lc(o.account)); },
   missing() { return this.REQ.filter(f => f[4] && !this.pb[f[0]]).map(f => f[1]); },
   steps() {
     const o = this.find(this.offerId), click = o && this.used().some(r => this.CLICK.includes(r.val)), rd = this.ready();
@@ -3134,13 +3139,17 @@ const LB = {
     }
     this.OPT.forEach(([g, , l]) => { const n = l.filter(f => this.pb[f[0]]).length; const el = document.querySelector(`[data-cnt="${g}"]`); if (el) el.textContent = n ? n + ' filled' : ''; });
     const miss = this.missing(), extra = this.pbKeys().slice(this.REQ.length).filter(k => this.pb[k]).length;
-    $('lb-pbout').innerHTML = this.urlBox('Postback URL · ' + esc(this.pbDomain(o)) + (extra ? ' · ' + extra + ' extra' : ''), this.pbUrl(o, this.pb))
+    $('lb-pbout').innerHTML = this.urlBox('Postback URL · ' + esc(this.pb.domain || this.pbDomain(o)) + (extra ? ' · ' + extra + ' extra' : ''), this.pbUrl(o, this.pb))
       + `<div class="oe-info" style="margin-top:8px;font-size:12px">Our click id goes to the network in <b class="mono">${esc(click.key)}</b>. For Click ID, use the network's macro that sends <b class="mono">${esc(click.key)}</b> back (often <span class="mono">{${esc(click.key)}}</span>).</div>`
       + (this.dom(o) === 'direct' ? '<div class="oe-warn">This offer has no domain of its own, so the postback uses moneywise2026.com.</div>' : '')
       + (!this.pb.txid ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No transaction ID: each click counts as one conversion, and a later postback for the same click updates it.</div>' : '')
       + (!this.pb.status ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No status macro: the postback sends <span class="mono">status=1</span>, so every conversion counts as approved.</div>' : '')
       + (miss.length ? `<div class="oe-warn">Required: ${miss.join(', ')}.</div>` : '<div class="lb-ok">Postback is complete. Save to keep it.</div>');
     if (this.dirty) $('lb-msg').textContent = miss.length ? 'Fill the required postback boxes to save.' : 'Changed, not saved.';
+    const sib = this.siblings(o);
+    $('lb-allw').style.display = sib.length ? '' : 'none';
+    $('lb-allt').textContent = `Also on ${sib.length} other ${o.network} · ${o.account || 'no identity'} offer${sib.length === 1 ? '' : 's'}`;
+    $('lb-allw').title = sib.map(x => x.name).join(', ');
   },
   async post(o, body) {
     const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id: o.id, ...body }) });
@@ -3151,11 +3160,20 @@ const LB = {
     const o = this.find(this.offerId); if (!o || !this.ready() || this.missing().length) return;
     const params = this.used().map(r => ({ key: r.key.trim(), val: r.val }));
     const postback = {}; this.pbKeys().forEach(k => { if (this.pb[k]) postback[k] = this.pb[k]; });
+    postback.domain = this.pb.domain || this.pbDomain(o);
+    const when = new Date().toISOString();
+    // Same network + identity: they get this postback; ones without a link mapping also get these parameters.
+    const sib = $('lb-all').checked ? this.siblings(o) : [];
     $('lb-saveb').disabled = true;
     try {
-      await this.post(o, { params, postback, lbSavedAt: new Date().toISOString() });
+      await this.post(o, { params, postback, lbSavedAt: when });
+      let done = 0;
+      for (const x of sib) {
+        await this.post(x, { postback: { ...postback }, lbSavedAt: when, ...(Array.isArray(x.params) && x.params.length ? {} : { params: params.map(r => ({ ...r })) }) });
+        done++;
+      }
       this.dirty = false; this.fillSelect(); this.hist(o.id);
-      $('lb-msg').innerHTML = '✓ Saved. <a href="#" onclick="LB.setTab(\'hist\');return false">See it in History</a>';
+      $('lb-msg').innerHTML = `✓ Saved${done ? ' on ' + (done + 1) + ' offers' : ''}. <a href="#" onclick="LB.setTab('hist');return false">See them in History</a>`;
     } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
     this.steps();
   },

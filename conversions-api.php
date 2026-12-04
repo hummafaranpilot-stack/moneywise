@@ -100,8 +100,10 @@ foreach ($conv as $c) {
     if (!$t || $t < $s0 || $t >= $e0) continue;
     $p = $c['params'];
     $click = $c['clickid'] !== '' ? ($clickById[$c['clickid']] ?? null) : null;
-    $offerId = (string) ($p['offer'] ?? '');
-    if ($offerId === '' || !isset($offers[$offerId])) $offerId = $click['offerId'] ?? $offerId;
+    // The offer comes from our click; the postback's offer= is only a fallback (a network-wide postback
+    // fires for every offer of the network with the same URL, so its offer= can name another offer).
+    $offerId = (string) ($click['offerId'] ?? '');
+    if ($offerId === '' || !isset($offers[$offerId])) $offerId = (string) ($p['offer'] ?? '') ?: $offerId;
     $o = $offers[$offerId] ?? null;
     $network = $o['network'] ?? '';
     if ($fOffer !== '' && $offerId !== $fOffer) continue;

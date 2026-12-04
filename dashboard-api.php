@@ -69,8 +69,10 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     $cid = postback_click_id($p);
     $key = $txid !== '' ? 'tx:' . $txid : ($cid !== '' ? 'click:' . $cid : 'row:' . $i);
     $click = $clickById[$cid] ?? null;
-    $offerId = (string) ($p['offer'] ?? '');
-    if ($offerId === '' || !isset($offersById[$offerId])) $offerId = $click['offerId'] ?? $offerId;
+    // The offer comes from our click; the postback's offer= is only a fallback (a network-wide postback
+    // fires for every offer of the network with the same URL, so its offer= can name another offer).
+    $offerId = (string) ($click['offerId'] ?? '');
+    if ($offerId === '' || !isset($offersById[$offerId])) $offerId = (string) ($p['offer'] ?? '') ?: $offerId;
     $conversions[$key] = [
         'ts' => $conversions[$key]['ts'] ?? $pb['ts'],
         'lastTs' => $pb['ts'],
