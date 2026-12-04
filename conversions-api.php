@@ -172,7 +172,7 @@ $top = function ($arr, $n = 8, $usd = null) {
     return $o;
 };
 $breakdowns = [];
-foreach ($bd as $k => $arr) $breakdowns[$k] = $top($arr, 8, $bdUsd[$k] ?? null);
+foreach ($bd as $k => $arr) $breakdowns[$k] = $top($arr, 8);
 foreach ($breakdowns['offer'] as &$r) { $r[] = $offers[$r[0]]['name'] ?? $r[0]; } unset($r);
 
 $t = $totals;

@@ -165,22 +165,14 @@ function rates($t) {
 
 $offerInfo = function ($id) use ($offersById) {
     $o = $offersById[$id] ?? null;
-    return ['id' => $id, 'name' => $o['name'] ?? ($id ?: '(unknown)'), 'network' => $o['network'] ?? '', 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b'];
+    return ['id' => $id, 'exists' => (bool) $o, 'name' => $o['name'] ?? ($id ?: '(unknown)'), 'network' => $o['network'] ?? '', 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b'];
 };
 
 // ---------- top offers ----------
 $top = [];
 foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t);
-usort($top, fn($a, $b) => [$b['approvedUsd'] + $b['pendingUsd'], $b['conv'], $b['valid']] <=> [$a['approvedUsd'] + $a['pendingUsd'], $a['conv'], $a['valid']]);
-$top = array_slice($top, 0, 6);
-
-// ---------- clicks by offer: every offer with a click in the range; valid ones add up to the Clicks tile ----------
-$clicksByOffer = [];
-foreach ($offerStats as $id => $t) {
-    if (!$t['clicks']) continue;
-    $clicksByOffer[] = $offerInfo($id) + ['valid' => $t['valid'], 'blocked' => $t['blocked'], 'conv' => $t['conv']];
-}
-usort($clicksByOffer, fn($a, $b) => [$b['valid'], $b['blocked']] <=> [$a['valid'], $a['blocked']]);
+usort($top, fn($a, $b) => [$b['conv'], $b['approved'], $b['valid']] <=> [$a['conv'], $a['approved'], $a['valid']]);
+// All offers with a click or conversion in the range: valid clicks add up to the Clicks tile.
 
 // ---------- favourites ----------
 $favs = [];
@@ -247,7 +239,6 @@ echo json_encode([
     'blockedReasons' => $blockedReasons,
     'series' => $out,
     'topOffers' => $top,
-    'clicksByOffer' => $clicksByOffer,
     'favourites' => $favs,
     'alerts' => $alerts,
     'latestConversions' => $latestConv,

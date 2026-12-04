@@ -520,6 +520,32 @@ no_cache_headers();
   .dlink code { font: 500 11px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ofc2 { cursor: pointer; }
 
+  /* ---- Topbar: search palette, theme, account ---- */
+  .tb-avb { border: 0; cursor: pointer; font: inherit; color: #fff; }
+  .tb-pop { width: 260px; }
+  .tb-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px; }
+  .tb-sw button { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; background: none; color: var(--text); padding: 7px 8px; border-radius: 9px; cursor: pointer; font: 500 12.5px Inter, sans-serif; }
+  .tb-sw button:hover { background: var(--bg); } .tb-sw button.on { border-color: var(--line); background: var(--bg); }
+  .tb-sw i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+  .tb-sw button.on i { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px currentColor; }
+  .tb-acct { width: 230px; } .tb-acct .nt-head span { font-size: 11.5px; color: var(--muted); }
+  .tb-acct a { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; color: var(--text); text-decoration: none; }
+  .tb-acct a:hover { background: var(--bg); } .tb-acct a svg { color: var(--muted); }
+  .tb-acct a.out { border-top: 1px solid var(--line); color: #dc2626; } .tb-acct a.out svg { color: #dc2626; }
+  .tb-search { position: fixed; inset: 0; background: rgba(15,23,42,.4); display: none; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; z-index: 200; }
+  .tb-search.open { display: flex; }
+  .tb-box { width: 620px; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.3); overflow: hidden; animation: lbIn .15s ease; }
+  .tb-in { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); } .tb-in svg { color: var(--muted); width: 18px; height: 18px; }
+  .tb-in input { flex: 1; border: 0; outline: none; background: none; color: var(--text); font: 400 15px Inter, sans-serif; }
+  .tb-res { max-height: 52vh; overflow: auto; padding: 6px; }
+  .tb-g { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 10px 4px; }
+  .tb-it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .tb-it.on, .tb-it:hover { background: var(--blue-soft); }
+  .tb-it img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; background: var(--bg); }
+  .tb-it i { width: 10px; height: 10px; border-radius: 50%; margin: 0 8px; flex: none; } .tb-it i.pg { background: var(--line); border-radius: 3px; }
+  .tb-it b { font-size: 13px; font-weight: 600; } .tb-it small { margin-left: auto; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+  .tb-foot { display: flex; gap: 14px; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+
   /* ---- Dashboard ---- */
   body[data-route="dashboard"] #page-title, body[data-route="dashboard"] #crumbs { display: none; }
   .db { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 6px auto 0; transition: opacity .2s; }
@@ -538,17 +564,14 @@ no_cache_headers();
   .db-clock .t span { font-size: 13px; font-weight: 700; color: #4ade80; margin-left: 1px; }
   .db-clock .t small { font-size: 10.5px; font-weight: 700; color: #94a3b8; margin-left: 5px; font-family: Inter, sans-serif; }
   @keyframes dbPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
-  .db-cbo { display: flex; flex-direction: column; gap: 10px; max-height: 318px; overflow: auto; padding-right: 4px; }
-  .db-cbr { display: flex; align-items: center; gap: 10px; }
-  .db-cbr .g { flex: 1; min-width: 0; }
-  .db-cbr .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 4px; }
-  .db-cbr .t > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .db-cbr .t span { white-space: nowrap; font-variant-numeric: tabular-nums; } .db-cbr .t em { font-style: normal; color: var(--muted); font-size: 11px; margin-left: 6px; }
-  .db-cbr i { display: block; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-  .db-cbr u { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
-  .db-cbr small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-  .db-cbt { display: flex; align-items: baseline; gap: 8px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: 13px; flex-wrap: wrap; }
-  .db-cbt span { font-weight: 600; } .db-cbt b { margin-left: auto; font-size: 16px; font-variant-numeric: tabular-nums; } .db-cbt small { width: 100%; text-align: right; font-size: 11px; color: var(--muted); }
+  #db-top { max-height: 560px; overflow: auto; }
+  .db-offt thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .db-offt tfoot td { position: sticky; bottom: 0; background: var(--card); border-top: 2px solid var(--line); border-bottom: 0; }
+  .db-clk { min-width: 170px; }
+  .db-clk > div { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .db-clk em { font-style: normal; color: var(--muted); font-size: 11px; } .db-clk small { color: var(--muted); font-size: 10.5px; margin-left: auto; }
+  .db-clk i { display: block; height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .db-clk u { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
   .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
@@ -818,6 +841,7 @@ no_cache_headers();
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="br-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFD600"/><stop offset=".5" stop-color="#FF0069"/><stop offset="1" stop-color="#7638FA"/></linearGradient></defs></svg>
 <aside class="side">
   <div class="brand"><div class="brand-logo">M</div><div class="brand-name">MoneyWise</div></div>
   <div class="side-scroll">
@@ -843,8 +867,8 @@ no_cache_headers();
     <a class="nav-item" href="#settings" data-route="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
   </div>
   <div class="side-user">
-    <div class="avatar" style="background:var(--blue)">SA</div>
-    <div class="who"><b>Sadaqat A.</b><span>Admin</span></div>
+    <div class="avatar" id="side-av" style="background:var(--blue)">SA</div>
+    <div class="who"><b id="side-name">Sadaqat A.</b><span>Admin</span></div>
     <a href="/logout.php" title="Log out"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><polyline points="15 8 19 12 15 16"/><line x1="19" y1="12" x2="9" y2="12"/></svg></a>
   </div>
 </aside>
@@ -853,15 +877,22 @@ no_cache_headers();
 <div class="main">
   <div class="topbar">
     <button class="icon-btn" onclick="toggleSide()" title="Menu"><svg class="i" viewBox="0 0 24 24"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><line x1="4" y1="6" x2="4.01" y2="6"/><line x1="4" y1="12" x2="4.01" y2="12"/><line x1="4" y1="18" x2="4.01" y2="18"/></svg></button>
-    <button class="icon-btn" title="Search" onclick="const x=document.querySelector('#view input');if(x)x.focus()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
-    <span class="kbd">⌘K</span>
+    <button class="icon-btn" title="Search (⌘K)" onclick="TB.open()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+    <span class="kbd" style="cursor:pointer" onclick="TB.open()" title="Search">⌘K</span>
     <div class="grow"></div>
     <button class="icon-btn" onclick="toggleDark()" title="Dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-    <button class="icon-btn" title="Theme"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.1-.9-1.4-.9-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
+    <div class="nt-wrap"><button class="icon-btn" title="Theme colour" onclick="TB.pop('tb-theme', event)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.1-.9-1.4-.9-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
+      <div class="nt-panel tb-pop" id="tb-theme"><div class="nt-head"><b>Theme colour</b><span>Saved on this browser</span></div><div class="tb-sw"><button type="button" data-c="#3b82f6" title="Blue"><i style="background:#3b82f6"></i><span>Blue</span></button><button type="button" data-c="#6366f1" title="Indigo"><i style="background:#6366f1"></i><span>Indigo</span></button><button type="button" data-c="#8b5cf6" title="Violet"><i style="background:#8b5cf6"></i><span>Violet</span></button><button type="button" data-c="#0d9488" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button type="button" data-c="#10b981" title="Emerald"><i style="background:#10b981"></i><span>Emerald</span></button><button type="button" data-c="#e11d48" title="Rose"><i style="background:#e11d48"></i><span>Rose</span></button><button type="button" data-c="#ea580c" title="Orange"><i style="background:#ea580c"></i><span>Orange</span></button><button type="button" data-c="#475569" title="Slate"><i style="background:#475569"></i><span>Slate</span></button></div></div></div>
     <div class="nt-wrap"><button class="icon-btn" id="nt-btn" title="Notifications" onclick="NT.toggle(event)"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="badge-dot" id="nt-badge" style="display:none"></span></button>
       <div class="nt-panel" id="nt-panel"><div class="nt-head"><b>Notifications</b><span id="nt-count"></span></div><div class="nt-list" id="nt-list"><div class="db-empty">Loading…</div></div></div></div>
-    <div class="avatar" style="background:var(--blue)">SA</div>
+    <div class="nt-wrap"><button class="avatar tb-avb" id="tb-av" style="background:var(--blue)" onclick="TB.pop('tb-acct', event)" title="Account">SA</button>
+      <div class="nt-panel tb-pop tb-acct" id="tb-acct"><div class="nt-head"><div><b id="tb-name">Sadaqat</b><span style="display:block">Admin</span></div></div>
+        <a href="#settings" onclick="TB.closePops()"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a>
+        <a href="#" onclick="toggleDark();TB.closePops();return false"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tb-dark">Dark mode</span></a>
+        <a href="#" onclick="TB.open();return false"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>Search<span class="kbd" style="margin-left:auto">⌘K</span></a>
+        <a href="/logout.php" class="out"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><polyline points="15 8 19 12 15 16"/><line x1="19" y1="12" x2="9" y2="12"/></svg>Log out</a></div></div>
   </div>
+  <div class="tb-search" id="tb-search"><div class="tb-box"><div class="tb-in"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="tb-q" placeholder="Search pages, offers, networks, identities, domains…" autocomplete="off"><span class="kbd">Esc</span></div><div class="tb-res" id="tb-res"></div><div class="tb-foot"><span>↑↓ move</span><span>↵ open</span><span>⌘K toggle</span></div></div></div>
 
   <div class="content">
     <div class="page-title" id="page-title">Dashboard</div>
@@ -1262,8 +1293,8 @@ const ID = {
       const oid = (c.click && c.click.offerId) || c.offerId;
       return ids.has(oid) && (!since || (c.firstTs || c.ts || '').slice(0, 10) >= since);
     });
-    const sum = st => cs.filter(c => c.status === st).reduce((s, c) => s + (c.payout || 0), 0);
-    return { clicks, sales: cs.length, approved: sum('approved'), pending: sum('pending') + sum('hold') };
+    const n = st => cs.filter(c => c.status === st).length;
+    return { clicks, sales: cs.length, approved: n('approved'), pending: n('pending') + n('hold') };
   },
   emailsOf(p) { return p.emails && p.emails.length ? p.emails : [...new Set(this.netsOf(p.name).map(n => n.email).concat(this.offersOf(p.name).map(o => o.accountEmail)).filter(Boolean))]; },
   avatar(p, size) { return p.avatar ? `<img class="idav" style="width:${size}px;height:${size}px" src="${p.avatar}" alt="">` : `<span class="idav ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${esc(this.initials(p.name))}</span>`; },
@@ -1359,7 +1390,7 @@ const ID = {
     const p = this.find(name); if (!p) return;
     this.open_ = p.name;
     const nets = this.netsOf(p.name), offers = this.offersOf(p.name);
-    const per = k => { const x = this.perf(p.name, k); return `<div class="pcell"><span>${{ week: 'This week', month: 'This month', all: 'All time' }[k]}</span><b>${x.sales} sales</b><small>${x.clicks} clicks · ${this.money(x.approved)} approved · ${this.money(x.pending)} pending</small></div>`; };
+    const per = k => { const x = this.perf(p.name, k); return `<div class="pcell"><span>${{ week: 'This week', month: 'This month', all: 'All time' }[k]}</span><b>${x.sales} sales</b><small>${x.clicks} clicks · ${x.approved} approved · ${x.pending} pending</small></div>`; };
     const pillSt = st => `<span class="status st-${st === 'active' ? 'approved' : st === 'pending' ? 'pending' : 'rejected'}">${st}</span>`;
     const tg = (p.telegram || '').replace(/^@/, '');
     $('id-panel').innerHTML = `
@@ -1970,12 +2001,9 @@ const DB = {
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
-      <div class="db-row r21">
-        <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
-        <section class="db-card"><header><b>Clicks by offer</b><small>Valid US clicks in the range</small></header><div id="db-cbo"></div></section>
-      </div>
+      <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
       <div class="db-row r32">
-        <section class="db-card"><header><b>Top offers</b><small>Top 6 by revenue in the range</small></header><div id="db-top" class="db-tblwrap"></div></section>
+        <section class="db-card"><header><b>Offers</b><small>Every offer with a click in the range · by conversions, then clicks</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
@@ -2031,14 +2059,14 @@ const DB = {
     const tiles = [
       ['Clicks (valid US)', this.num(t.valid), delta(t.valid, p.valid), t.blocked ? `<span title="${esc(blocked)}">${this.num(t.blocked)} blocked</span>` : 'none blocked'],
       ['Conversions', this.num(t.conv), delta(t.conv, p.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
-      ['Approved', this.money(t.approvedUsd), delta(t.approvedUsd, p.approvedUsd), 'before: ' + this.money(p.approvedUsd)],
-      ['Pending', this.money(t.pendingUsd), delta(t.pendingUsd, p.pendingUsd), 'waiting for approval'],
+      ['Approved', this.num(t.approved), delta(t.approved, p.approved), 'conversions approved'],
+      ['Pending', this.num(t.pending), delta(t.pending, p.pending), 'waiting for approval'],
+      ['Declined', this.num(t.declined), delta(t.declined, p.declined, true), 'rejected by the network'],
       ['Conversion rate', t.cr + '%', delta(t.cr, p.cr), 'conversions ÷ valid clicks'],
-      ['EPC', this.money(t.epc), delta(t.epc, p.epc), 'approved $ per valid click'],
     ];
     $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
-    this.chart(); NT.set(d.alerts || []); this.byOffer(); this.top(); this.conv(); this.favs();
+    this.chart(); NT.set(d.alerts || []); this.top(); this.conv(); this.favs();
   },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
@@ -2050,7 +2078,7 @@ const DB = {
       const every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
       return `<div class="db-ch"><div class="db-chh"><b>${title}</b><span>${fmt(total)} total · peak ${fmt(Math.max(...s.map(x => x[key])))}</span></div>
         <div class="db-plot"><span class="db-ymax">${fmt(max)}</span>
-        ${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}: ${this.num(x.valid)} clicks · ${this.num(x.conv)} conv · ${this.money(x.approvedUsd)} approved"><i style="height:${x[key] / max * 100}%;background:${color}"></i></div>`).join('')}
+        ${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}: ${this.num(x.valid)} clicks · ${this.num(x.conv)} conversions"><i style="height:${x[key] / max * 100}%;background:${color}"></i></div>`).join('')}
         </div><div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
     };
     $('db-chsub').textContent = d.byDay ? 'Per day' : 'Per hour';
@@ -2059,21 +2087,19 @@ const DB = {
     $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
   },
-  // Every offer that got a click; the valid clicks add up to the Clicks tile.
-  byOffer() {
-    const l = this.data.clicksByOffer || [], t = this.data.totals, max = Math.max(1, ...l.map(o => o.valid));
-    const sum = l.reduce((a, o) => a + o.valid, 0), blocked = l.reduce((a, o) => a + o.blocked, 0);
-    $('db-cbo').innerHTML = l.length ? `<div class="db-cbo">${l.map(o => `<div class="db-cbr" title="${esc(o.name)}: ${o.valid} valid${o.blocked ? ', ' + o.blocked + ' blocked' : ''}${o.conv ? ', ' + o.conv + ' conversions' : ''}">
-        ${this.dot(o)}<div class="g"><div class="t"><b>${esc(o.name)}</b><span><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em></span></div>
-        <i><u style="width:${o.valid / max * 100}%"></u></i>${o.blocked ? `<small>+${this.num(o.blocked)} blocked</small>` : ''}</div></div>`).join('')}</div>
-      <div class="db-cbt"><span>Total</span><b>${this.num(sum)}</b>${blocked ? `<small>+ ${this.num(blocked)} blocked = ${this.num(sum + blocked)} all clicks</small>` : ''}</div>`
-      : '<div class="db-empty">No clicks in this range.</div>';
-  },
   dot(o) { return o.image ? `<img class="db-img" src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="db-img ph" style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`; },
+  // Every offer with a click or conversion; the valid clicks add up to the Clicks tile.
   top() {
-    const l = this.data.topOffers || [];
-    $('db-top').innerHTML = l.length ? `<table class="db-tbl"><thead><tr><th>Offer</th><th class="n">Clicks</th><th class="n">Conv</th><th class="n">CR</th><th class="n">Approved</th><th class="n">Pending</th></tr></thead><tbody>
-      ${l.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div></td><td class="n">${this.num(o.valid)}</td><td class="n">${this.num(o.conv)}</td><td class="n">${o.cr}%</td><td class="n ok">${this.money(o.approvedUsd)}</td><td class="n">${this.money(o.pendingUsd)}</td></tr>`).join('')}</tbody></table>`
+    const l = this.data.topOffers || [], t = this.data.totals, max = Math.max(1, ...l.map(o => o.valid));
+    const dup = {}; l.forEach(o => { dup[o.name] = (dup[o.name] || 0) + 1; });
+    const sum = k => l.reduce((a, o) => a + (o[k] || 0), 0);
+    const V = sum('valid'), BL = sum('blocked'), C = sum('conv');
+    $('db-top').innerHTML = l.length ? `<table class="db-tbl db-offt"><thead><tr><th>Offer</th><th>Valid clicks</th><th class="n">Conv</th><th class="n">Approved</th><th class="n">Pending</th><th class="n">CR</th></tr></thead><tbody>
+      ${l.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${o.exists ? esc(o.network || '—') + (dup[o.name] > 1 ? ' · ' + esc(o.id) : '') : 'not an offer (wrong link)'}</small></div></div></td>
+        <td class="db-clk"><div><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em>${o.blocked ? `<small>+${this.num(o.blocked)} blocked</small>` : ''}</div><i><u style="width:${o.valid / max * 100}%"></u></i></td>
+        <td class="n">${this.num(o.conv)}</td><td class="n ok">${this.num(o.approved)}</td><td class="n">${this.num(o.pending)}</td><td class="n">${o.cr}%</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL ? `<small>+ ${this.num(BL)} blocked = ${this.num(V + BL)} all</small>` : ''}</div></td>
+        <td class="n"><b>${this.num(C)}</b></td><td class="n ok"><b>${this.num(sum('approved'))}</b></td><td class="n"><b>${this.num(sum('pending'))}</b></td><td class="n"><b>${V ? Math.round(C / V * 10000) / 100 : 0}%</b></td></tr></tfoot></table>`
       : '<div class="db-empty">No clicks or conversions in this range.</div>';
   },
   conv() {
@@ -2122,27 +2148,29 @@ const CK = {
   },
   // Browser shown as an icon; the full details (browser, app, OS, model) on hover.
   BR: {
-    facebook: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19v-6h2l.3-2.4h-2.3V9.1c0-.7.2-1.2 1.2-1.2h1.2V5.8c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2V13h2v6h2.4z"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igg)"/><rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.1" cy="7.9" r="1" fill="#fff"/></svg>',
-    messenger: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0084FF"/><path fill="#fff" d="M6.5 14.6l3.4-3.6 2 2 3.6-2-3.4 3.6-2-2z"/></svg>',
-    safari: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#1E90FF"/><circle cx="12" cy="12" r="9.3" fill="#fff"/><path d="M15.8 8.2l-2.6 5-2.4-2.4z" fill="#ef4444"/><path d="M8.2 15.8l2.6-5 2.4 2.4z" fill="#94a3b8"/></svg>',
-    chrome: '<svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 0 1 9.5 5.5H12a5.5 5.5 0 0 0-4.8 2.8L4 3.8A11 11 0 0 1 12 1z" fill="#EA4335"/><path d="M21.5 6.5A11 11 0 0 1 12 23l4.8-8.2a5.5 5.5 0 0 0 0-5.6z" fill="#FBBC04"/><path d="M12 23A11 11 0 0 1 4 3.8l4.8 8.3A5.5 5.5 0 0 0 16.8 14.8z" fill="#34A853"/><circle cx="12" cy="12" r="4.2" fill="#fff"/><circle cx="12" cy="12" r="3.3" fill="#4285F4"/></svg>',
-    samsung: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7A5CFA"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 15.5c3-1 9-4 14-8" stroke="#fff" stroke-width="2" fill="none"/></svg>',
-    edge: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0C8ED9"/><path d="M6 13.5c0-4 3-6.5 6.5-6.5 3.3 0 5.5 2.3 5.5 4.8H9.5c.3 2.7 3.7 4.3 7.5 2.7v2.6c-5 2-11 .2-11-3.6z" fill="#fff"/></svg>',
-    firefox: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#FF7139"/><circle cx="12.5" cy="12.5" r="6" fill="#7542E5"/><path d="M5 9c1.5-3 4-4.5 7-4.5-2 1-2.5 3-2 4" fill="#FFBD4F"/></svg>',
-    opera: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#FF1B2D"/><ellipse cx="12" cy="12" rx="4" ry="7" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
-    tiktok: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#000"/><path d="M13.5 5.5v8.3a2.5 2.5 0 1 1-2-2.4V9a5 5 0 1 0 4.5 5V9.6c1 .7 2 1 3 1V8.2c-1.9 0-3.3-1.3-3.5-2.7z" fill="#fff"/></svg>',
-    snapchat: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FFFC00"/><path d="M12 5.5c2.4 0 3.8 1.8 3.8 3.9v1.4l1.2-.3c.4 0 .6.4.2.7l-1.2.6c.4 1.4 1.6 2.4 2.7 2.8-.3.5-1.2.6-1.9.7-.2.6-.3.9-.8.8-1.4-.3-2 .9-4 .9s-2.6-1.2-4-.9c-.5.1-.6-.2-.8-.8-.7-.1-1.6-.2-1.9-.7 1.1-.4 2.3-1.4 2.7-2.8l-1.2-.6c-.4-.3-.2-.7.2-.7l1.2.3V9.4c0-2.1 1.4-3.9 3.8-3.9z" fill="#fff" stroke="#000" stroke-width=".7"/></svg>',
-    pinterest: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#E60023"/><path d="M12.3 5C8.4 5 6.5 7.8 6.5 10.1c0 1.4.5 2.6 1.6 3.1.2.1.4 0 .4-.2l.2-.6c.1-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2.1 1.6-3.9 4.1-3.9 2.2 0 3.5 1.4 3.5 3.2 0 2.4-1.1 4.4-2.6 4.4-.9 0-1.5-.7-1.3-1.6.2-1 .7-2.2.7-2.9 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.1 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.4 0 3.1 0 3.2l.2.1c.1-.1 1.3-1.6 1.7-3.1l.6-2.4c.3.6 1.2 1.1 2.2 1.1 2.9 0 4.8-2.6 4.8-6.1C18.5 7.5 16.2 5 12.3 5z" fill="#fff"/></svg>',
-    google: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff" stroke="#e2e8f0"/><path d="M19 12.2c0-.5 0-1-.1-1.4H12v2.7h3.9a3.4 3.4 0 0 1-1.5 2.2v1.8h2.4c1.4-1.3 2.2-3.2 2.2-5.3z" fill="#4285F4"/><path d="M12 19.2c2 0 3.7-.7 4.8-1.8l-2.4-1.8c-.6.4-1.5.7-2.4.7-1.9 0-3.4-1.3-4-3H5.6v1.9A7.2 7.2 0 0 0 12 19.2z" fill="#34A853"/><path d="M8 13.3a4.3 4.3 0 0 1 0-2.7V8.7H5.6a7.2 7.2 0 0 0 0 6.5z" fill="#FBBC04"/><path d="M12 7.7c1 0 2 .4 2.7 1.1l2.1-2.1A7.2 7.2 0 0 0 5.6 8.7L8 10.6c.6-1.7 2.1-2.9 4-2.9z" fill="#EA4335"/></svg>',
-    webview: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3DDC84"/><rect x="6.5" y="9" width="11" height="8" rx="1.5" fill="#fff"/><circle cx="9.5" cy="7" r=".9" fill="#fff"/><circle cx="14.5" cy="7" r=".9" fill="#fff"/></svg>',
-    other: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#94a3b8"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="#fff" stroke-width="1.4" fill="none"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0866FF"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></g></svg>',
+    instagram: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="url(#br-ig)"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></g></svg>',
+    messenger: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0084FF"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12 0C5.24 0 0 4.952 0 11.64c0 3.499 1.434 6.521 3.769 8.61a.96.96 0 0 1 .323.683l.065 2.135a.96.96 0 0 0 1.347.85l2.381-1.053a.96.96 0 0 1 .641-.046A13 13 0 0 0 12 23.28c6.76 0 12-4.952 12-11.64S18.76 0 12 0m6.806 7.44c.522-.03.971.567.63 1.094l-4.178 6.457a.707.707 0 0 1-.977.208l-3.87-2.504a.44.44 0 0 0-.49.007l-4.363 3.01c-.637.438-1.415-.317-.995-.966l4.179-6.457a.706.706 0 0 1 .977-.21l3.87 2.505c.15.097.344.094.491-.007l4.362-3.008a.7.7 0 0 1 .364-.13"/></g></svg>',
+    safari: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#006CFF"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm-.004.953h.006c.063 0 .113.05.113.113v1.842c0 .063-.05.113-.113.113h-.006a.112.112 0 0 1-.113-.113V1.066c0-.063.05-.113.113-.113zm-.941.041c.056.001.104.046.11.104l.077.918a.112.112 0 0 1-.101.12h-.01a.11.11 0 0 1-.12-.1l-.08-.919a.112.112 0 0 1 .102-.12h.01l.012-.003zm1.892 0H12.965a.113.113 0 0 1 .103.121l-.08.92a.111.111 0 0 1-.12.102h-.009a.111.111 0 0 1-.101-.121l.078-.92a.112.112 0 0 1 .111-.102zm-2.838.123a.11.11 0 0 1 .106.092l.32 1.818c.01.06-.03.119-.09.13l-.01.001a.111.111 0 0 1-.128-.09l-.32-1.818a.111.111 0 0 1 .09-.129l.01-.002a.103.103 0 0 1 .022-.002zm3.784.002h.021l.008.002c.061.01.102.07.092.131l-.32 1.814c-.011.062-.07.101-.132.09h-.005a.113.113 0 0 1-.092-.13l.32-1.815a.111.111 0 0 1 .108-.092zm-4.715.203c.048.002.09.035.103.084l.239.893a.112.112 0 0 1-.079.139l-.005.001a.114.114 0 0 1-.14-.08l-.237-.894a.11.11 0 0 1 .078-.137l.006-.002a.123.123 0 0 1 .035-.004zm5.644 0a.11.11 0 0 1 .033.004l.006.002c.06.016.097.079.08.139l-.24.892a.112.112 0 0 1-.137.08l-.005-.002a.114.114 0 0 1-.08-.138l.24-.893a.112.112 0 0 1 .103-.084zm-6.562.285a.11.11 0 0 1 .107.073L9 3.42a.107.107 0 0 1-.064.139l-.012.005a.11.11 0 0 1-.14-.066L8.15 1.76a.11.11 0 0 1 .065-.14l.014-.005a.106.106 0 0 1 .03-.008zm7.469.002c.014 0 .028.001.042.006l.012.006c.057.02.087.082.067.139l-.633 1.738a.11.11 0 0 1-.14.066l-.013-.003A.11.11 0 0 1 15 3.42l.633-1.738a.108.108 0 0 1 .096-.073zm-8.352.366a.112.112 0 0 1 .105.064l.393.838a.112.112 0 0 1-.055.148l-.008.004a.11.11 0 0 1-.146-.054l-.395-.838a.112.112 0 0 1 .055-.149l.008-.004a.11.11 0 0 1 .043-.01zm9.246 0a.11.11 0 0 1 .043.01l.006.003a.11.11 0 0 1 .053.149l-.391.838a.112.112 0 0 1-.148.054l-.006-.002a.112.112 0 0 1-.055-.148l.393-.84a.112.112 0 0 1 .105-.064zm-10.092.44c.04-.002.08.018.102.056l.922 1.597a.113.113 0 0 1-.041.155l-.006.002a.113.113 0 0 1-.154-.041l-.922-1.598a.113.113 0 0 1 .04-.154l.007-.002a.11.11 0 0 1 .052-.016zm10.94.001c.018 0 .035.004.052.014l.004.002a.114.114 0 0 1 .041.156l-.923 1.596a.114.114 0 0 1-.157.04l-.004-.001a.112.112 0 0 1-.04-.155l.925-1.595a.113.113 0 0 1 .102-.057zM5.729 2.93a.11.11 0 0 1 .093.047l.532.753a.114.114 0 0 1-.028.159l-.004.002a.114.114 0 0 1-.158-.028l-.531-.752a.114.114 0 0 1 .027-.158l.006-.002a.113.113 0 0 1 .063-.021zm12.542 0a.11.11 0 0 1 .063.02l.006.003a.112.112 0 0 1 .027.156l-.531.756a.112.112 0 0 1-.156.028l-.006-.004a.112.112 0 0 1-.028-.157l.532-.755a.11.11 0 0 1 .093-.047zm.747.578a.11.11 0 0 1 .08.027l.006.004c.047.04.053.111.013.158L17.932 5.11a.11.11 0 0 1-.157.016l-.005-.006a.11.11 0 0 1-.014-.156l1.185-1.414a.114.114 0 0 1 .077-.041zM4.984 3.51a.11.11 0 0 1 .077.039L6.244 4.96a.112.112 0 0 1-.014.158l-.003.004a.112.112 0 0 1-.159-.014L4.883 3.697a.112.112 0 0 1 .013-.158l.006-.004a.111.111 0 0 1 .082-.025zm-.714.64c.027 0 .055.01.076.032l.658.66a.107.107 0 0 1 0 .152l-.01.01a.107.107 0 0 1-.152 0l-.66-.658a.11.11 0 0 1 0-.155l.01-.01a.111.111 0 0 1 .078-.03zm15.462 0c.028 0 .055.01.077.032l.007.007a.109.109 0 0 1 0 .155l-.658.66a.109.109 0 0 1-.154 0l-.008-.008a.109.109 0 0 1 0-.154l.658-.66a.11.11 0 0 1 .078-.032zm.707.66c.038 0 .071.02.092.075a.112.112 0 0 1-.023.117l-7.606 8.08c-3.084 2.024-6.149 4.04-9.222 6.05-.078.051-.17.082-.211-.028a.112.112 0 0 1 .023-.118l7.594-8.08c3.084-2.023 6.161-4.039 9.234-6.049a.247.247 0 0 1 .12-.046zm-16.824.045a.109.109 0 0 1 .08.026l1.416 1.187a.11.11 0 0 1 .014.157l-.006.005a.11.11 0 0 1-.156.014L3.549 5.057a.109.109 0 0 1-.014-.155l.006-.007a.108.108 0 0 1 .074-.04zm17.336.756c.036 0 .072.017.094.05l.004.003a.114.114 0 0 1-.028.158l-.753.53a.112.112 0 0 1-.157-.028l-.004-.004a.114.114 0 0 1 .028-.158l.754-.53a.113.113 0 0 1 .062-.02zm-17.904.002c.02 0 .042.007.06.02l.76.531c.05.035.06.103.026.152l-.006.01a.109.109 0 0 1-.153.026l-.76-.532a.109.109 0 0 1-.025-.152l.006-.01a.108.108 0 0 1 .092-.045zm-.512.803c.018 0 .036.006.053.016l1.596.923a.111.111 0 0 1 .04.153l-.003.006a.111.111 0 0 1-.153.04L2.473 6.63a.111.111 0 0 1-.041-.152l.004-.006a.11.11 0 0 1 .1-.055zm18.932 0a.11.11 0 0 1 .1.055l.001.004a.113.113 0 0 1-.04.154l-1.596.926a.113.113 0 0 1-.155-.041l-.002-.004a.113.113 0 0 1 .041-.155l1.596-.925a.115.115 0 0 1 .055-.014zm-19.373.846c.014 0 .029.003.043.01l.838.392a.11.11 0 0 1 .052.147l-.004.01a.11.11 0 0 1-.146.052l-.838-.393a.11.11 0 0 1-.053-.146l.004-.01a.109.109 0 0 1 .104-.062zm19.81.002a.11.11 0 0 1 .106.062l.002.008a.11.11 0 0 1-.053.146l-.838.393a.11.11 0 0 1-.146-.053l-.004-.008a.11.11 0 0 1 .052-.146l.838-.393a.11.11 0 0 1 .043-.01zm-20.183.88c.014 0 .028.001.043.006l1.732.631a.112.112 0 0 1 .067.145l-.002.006a.11.11 0 0 1-.143.066l-1.732-.63a.113.113 0 0 1-.069-.145l.002-.004a.115.115 0 0 1 .102-.074zm20.549 0a.113.113 0 0 1 .11.075l.003.004a.115.115 0 0 1-.069.146l-1.732.629a.112.112 0 0 1-.145-.066l-.001-.006a.113.113 0 0 1 .068-.145l1.732-.63a.11.11 0 0 1 .034-.006zm-20.836.909a.11.11 0 0 1 .033.004l.892.24c.06.016.096.077.08.137l-.002.007a.11.11 0 0 1-.136.079l-.895-.239a.113.113 0 0 1-.078-.138l.002-.006a.113.113 0 0 1 .104-.084zm21.13.002a.115.115 0 0 1 .106.084v.004a.112.112 0 0 1-.078.138l-.893.239a.112.112 0 0 1-.138-.079v-.005a.112.112 0 0 1 .078-.14l.892-.237a.11.11 0 0 1 .033-.004zm-21.335.93.023.001 1.814.323c.062.01.101.069.09.13v.006a.111.111 0 0 1-.13.09l-1.815-.322a.113.113 0 0 1-.092-.131l.002-.006a.11.11 0 0 1 .108-.092zm21.519.001h.022c.052.002.1.038.109.092v.006c.01.062-.03.12-.092.13l-1.814.321a.113.113 0 0 1-.131-.092v-.005a.113.113 0 0 1 .092-.131l1.814-.32zm-21.644.944h.011l.922.084a.11.11 0 0 1 .102.119l-.002.01a.11.11 0 0 1-.121.1l-.922-.083a.11.11 0 0 1-.1-.12v-.009a.111.111 0 0 1 .11-.101zm21.779.002h.012c.056 0 .106.043.11.101v.008a.111.111 0 0 1-.1.121l-.923.08a.111.111 0 0 1-.12-.101v-.008a.111.111 0 0 1 .1-.121l.92-.08zm-11.82.73L6.091 16.95c2.02-1.324 4.039-2.646 6.066-3.976l-1.095-1.31zm11.87.219c.063 0 .114.05.114.113v.004c0 .063-.05.113-.113.113l-1.844.004a.113.113 0 0 1-.113-.113v-.004c0-.063.05-.113.113-.113l1.844-.004zm-21.869.002h1.844c.062 0 .112.05.112.111v.008c0 .062-.05.111-.112.111H1.064a.111.111 0 0 1-.11-.111v-.008c0-.061.049-.111.11-.111zm.952.875h.011a.11.11 0 0 1 .11.101v.006a.111.111 0 0 1-.102.121l-.922.08a.11.11 0 0 1-.119-.101l-.002-.006a.111.111 0 0 1 .102-.121l.922-.08zm19.955 0h.011l.922.08a.11.11 0 0 1 .102.119v.008a.112.112 0 0 1-.121.101l-.922-.08a.11.11 0 0 1-.102-.119v-.008a.111.111 0 0 1 .11-.101zm-18.924.705c.053.001.098.04.107.094l.002.004c.011.061-.03.12-.092.13l-1.812.32a.113.113 0 0 1-.13-.091v-.004a.115.115 0 0 1 .09-.133l1.811-.318a.117.117 0 0 1 .024-.002zm17.902 0c.008 0 .016 0 .024.002l1.816.32c.061.011.1.07.09.131v.004a.113.113 0 0 1-.131.092l-1.816-.32a.112.112 0 0 1-.09-.131v-.004a.113.113 0 0 1 .107-.094zM2.332 14.477a.11.11 0 0 1 .104.082l.002.005c.016.06-.02.121-.08.137l-.891.24a.112.112 0 0 1-.137-.08l-.002-.006a.112.112 0 0 1 .08-.136l.89-.239a.112.112 0 0 1 .034-.003zm19.332 0c.011 0 .024 0 .035.003l.893.239c.06.016.096.077.08.136l-.002.006a.111.111 0 0 1-.137.078l-.894-.238a.111.111 0 0 1-.078-.137l.002-.005a.109.109 0 0 1 .101-.082zm-18.213.517a.11.11 0 0 1 .11.074l.002.004a.112.112 0 0 1-.067.145l-1.732.63a.113.113 0 0 1-.145-.068l-.002-.004a.113.113 0 0 1 .069-.144L3.418 15a.11.11 0 0 1 .033-.006zm17.086 0c.015 0 .029 0 .043.006l1.734.63a.111.111 0 0 1 .067.143l-.002.008a.111.111 0 0 1-.143.067l-1.734-.631a.111.111 0 0 1-.066-.143l.002-.008a.111.111 0 0 1 .1-.072zM2.92 16.117a.109.109 0 0 1 .103.063l.004.01a.108.108 0 0 1-.052.144l-.838.393a.11.11 0 0 1-.147-.055l-.004-.008a.11.11 0 0 1 .053-.146l.838-.391a.112.112 0 0 1 .043-.01zm18.158 0a.11.11 0 0 1 .043.01l.838.39c.056.027.08.093.055.149l-.002.004a.112.112 0 0 1-.149.055l-.838-.391a.112.112 0 0 1-.054-.148l.002-.004a.112.112 0 0 1 .105-.065zm-16.957.315c.04-.001.078.02.1.056l.004.004a.11.11 0 0 1-.041.153l-1.596.921a.113.113 0 0 1-.154-.04l-.002-.005a.113.113 0 0 1 .04-.154l1.596-.922a.109.109 0 0 1 .053-.013zm15.756 0c.018 0 .036.004.053.013l1.597.924a.11.11 0 0 1 .041.152l-.002.004a.11.11 0 0 1-.152.041l-1.598-.921a.113.113 0 0 1-.04-.155l.001-.002a.111.111 0 0 1 .1-.056zm.328 1.193a.11.11 0 0 1 .06.021l.758.534c.05.035.061.102.026.152l-.004.008a.111.111 0 0 1-.154.027l-.756-.535a.109.109 0 0 1-.028-.152l.006-.008a.11.11 0 0 1 .092-.047zm-16.412.002c.035 0 .072.016.094.047l.004.008a.109.109 0 0 1-.028.152l-.756.531a.108.108 0 0 1-.152-.025l-.006-.008a.109.109 0 0 1 .028-.152l.755-.534a.107.107 0 0 1 .061-.019zm15.162.102a.112.112 0 0 1 .082.025l1.414 1.187a.11.11 0 0 1 .014.157l-.004.004a.113.113 0 0 1-.158.013L18.89 17.93a.11.11 0 0 1-.014-.157l.004-.005a.108.108 0 0 1 .074-.04zm-12.812 1.12a.11.11 0 0 1 .08.026l.007.008a.11.11 0 0 1 .014.154L5.06 20.451a.11.11 0 0 1-.155.012l-.008-.006a.11.11 0 0 1-.013-.154l1.185-1.414a.11.11 0 0 1 .075-.04zm11.703 0c.032 0 .065.015.088.042l1.181 1.41c.04.048.035.12-.013.16l-.002.002a.114.114 0 0 1-.16-.014l-1.182-1.41a.114.114 0 0 1 .013-.16l.002-.002a.115.115 0 0 1 .073-.027zm-12.928.114c.027 0 .054.01.074.031l.014.012a.107.107 0 0 1 0 .15l-.662.66a.105.105 0 0 1-.149 0l-.011-.011a.105.105 0 0 1 0-.149l.66-.662a.105.105 0 0 1 .074-.031zm14.164 0c.027 0 .053.01.074.031l.66.662a.106.106 0 0 1 0 .15l-.011.012a.106.106 0 0 1-.15-.002l-.66-.66a.106.106 0 0 1 .001-.15l.01-.012a.108.108 0 0 1 .076-.031zm-11.627.797c.018 0 .034.006.05.015l.007.004a.11.11 0 0 1 .04.15l-.921 1.598a.11.11 0 0 1-.15.041l-.008-.004a.111.111 0 0 1-.04-.152l.922-1.596a.113.113 0 0 1 .1-.056zm9.088.002a.11.11 0 0 1 .1.054l.925 1.596a.113.113 0 0 1-.04.154h-.005a.11.11 0 0 1-.152-.039l-.926-1.595a.113.113 0 0 1 .041-.155l.004-.002a.108.108 0 0 1 .053-.013zm-10.285.324c.021 0 .043.008.062.021l.004.002c.051.036.063.106.028.157l-.53.755a.112.112 0 0 1-.156.028l-.004-.002a.112.112 0 0 1-.027-.156l.53-.756a.113.113 0 0 1 .093-.05zm11.484.002c.036 0 .072.015.094.047l.53.756c.035.05.023.12-.028.156l-.004.002a.112.112 0 0 1-.156-.028l-.53-.755a.112.112 0 0 1 .028-.157l.004-.002a.112.112 0 0 1 .062-.02zm-8.863.342a.11.11 0 0 1 .043.006l.012.005c.056.02.084.081.064.137l-.633 1.74a.105.105 0 0 1-.136.063l-.014-.004a.106.106 0 0 1-.065-.137l.633-1.74a.107.107 0 0 1 .096-.07zm6.232 0a.107.107 0 0 1 .106.07l.633 1.738a.107.107 0 0 1-.065.137l-.015.006a.107.107 0 0 1-.137-.065L15 20.578a.107.107 0 0 1 .064-.137l.014-.005a.117.117 0 0 1 .033-.006zm-4.695.41c.008 0 .014 0 .021.002l.006.002c.062.01.101.067.09.129l-.318 1.812a.113.113 0 0 1-.131.092l-.004-.002a.111.111 0 0 1-.092-.129l.32-1.812a.113.113 0 0 1 .108-.094zm3.146.002c.008-.002.015 0 .022 0a.111.111 0 0 1 .107.092l.32 1.812c.012.061-.03.12-.091.131l-.004.002a.113.113 0 0 1-.13-.092l-.321-1.812a.113.113 0 0 1 .092-.131l.005-.002zm-5.79.119a.11.11 0 0 1 .042.01l.004.002a.114.114 0 0 1 .055.15l-.393.834a.112.112 0 0 1-.148.055l-.004-.002a.112.112 0 0 1-.055-.149l.393-.836a.112.112 0 0 1 .105-.064zm8.458 0a.108.108 0 0 1 .104.062l.39.84a.11.11 0 0 1-.052.147l-.008.004a.11.11 0 0 1-.146-.055l-.391-.838a.11.11 0 0 1 .053-.146l.008-.004a.11.11 0 0 1 .042-.01zm-4.236.018H12c.063 0 .115.05.115.113l.002 1.84c0 .063-.05.113-.113.113h-.006a.113.113 0 0 1-.113-.113l-.004-1.838c0-.063.05-.115.113-.115zm-2.592.578c.011 0 .022 0 .034.004l.005.002c.06.016.095.077.079.136l-.24.893a.111.111 0 0 1-.137.078l-.006-.002a.111.111 0 0 1-.078-.137l.24-.89a.113.113 0 0 1 .103-.084zm5.196.002a.11.11 0 0 1 .103.082l.24.89a.11.11 0 0 1-.078.137l-.006.002a.11.11 0 0 1-.136-.078l-.24-.89a.11.11 0 0 1 .078-.138l.005-.002a.112.112 0 0 1 .034-.003zm-3.475.302h.01l.008.002c.061.006.107.06.101.121l-.08.92a.112.112 0 0 1-.121.102h-.008a.11.11 0 0 1-.1-.121l.08-.922a.111.111 0 0 1 .11-.102zm1.736 0h.02a.11.11 0 0 1 .107.102l.08.924a.11.11 0 0 1-.101.119l-.008.002a.11.11 0 0 1-.12-.102l-.08-.924a.112.112 0 0 1 .102-.12z"/></g></svg>',
+    chrome: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#4285F4"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></g></svg>',
+    samsung: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1428A0"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522"/></g></svg>',
+    edge: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0C8ED9"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M21.86 17.86q.14 0 .25.12.1.13.1.25t-.11.33l-.32.46-.43.53-.44.5q-.21.25-.38.42l-.22.23q-.58.53-1.34 1.04-.76.51-1.6.91-.86.4-1.74.64t-1.67.24q-.9 0-1.69-.28-.8-.28-1.48-.78-.68-.5-1.22-1.17-.53-.66-.92-1.44-.38-.77-.58-1.6-.2-.83-.2-1.67 0-1 .32-1.96.33-.97.87-1.8.14.95.55 1.77.41.82 1.02 1.5.6.68 1.38 1.21.78.54 1.64.9.86.36 1.77.56.92.2 1.8.2 1.12 0 2.18-.24 1.06-.23 2.06-.72l.2-.1.2-.05zm-15.5-1.27q0 1.1.27 2.15.27 1.06.78 2.03.51.96 1.24 1.77.74.82 1.66 1.4-1.47-.2-2.8-.74-1.33-.55-2.48-1.37-1.15-.83-2.08-1.9-.92-1.07-1.58-2.33T.36 14.94Q0 13.54 0 12.06q0-.81.32-1.49.31-.68.83-1.23.53-.55 1.2-.96.66-.4 1.35-.66.74-.27 1.5-.39.78-.12 1.55-.12.7 0 1.42.1.72.12 1.4.35.68.23 1.32.57.63.35 1.16.83-.35 0-.7.07-.33.07-.65.23v-.02q-.63.28-1.2.74-.57.46-1.05 1.04-.48.58-.87 1.26-.38.67-.65 1.39-.27.71-.42 1.44-.15.72-.15 1.38zM11.96.06q1.7 0 3.33.39 1.63.38 3.07 1.15 1.43.77 2.62 1.93 1.18 1.16 1.98 2.7.49.94.76 1.96.28 1 .28 2.08 0 .89-.23 1.7-.24.8-.69 1.48-.45.68-1.1 1.22-.64.53-1.45.88-.54.24-1.11.36-.58.13-1.16.13-.42 0-.97-.03-.54-.03-1.1-.12-.55-.1-1.05-.28-.5-.19-.84-.5-.12-.09-.23-.24-.1-.16-.1-.33 0-.15.16-.35.16-.2.35-.5.2-.28.36-.68.16-.4.16-.95 0-1.06-.4-1.96-.4-.91-1.06-1.64-.66-.74-1.52-1.28-.86-.55-1.79-.89-.84-.3-1.72-.44-.87-.14-1.76-.14-1.55 0-3.06.45T.94 7.55q.71-1.74 1.81-3.13 1.1-1.38 2.52-2.35Q6.68 1.1 8.37.58q1.7-.52 3.58-.52Z"/></g></svg>',
+    firefox: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF7139"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M8.824 7.287c.008 0 .004 0 0 0zm-2.8-1.4c.006 0 .003 0 0 0zm16.754 2.161c-.505-1.215-1.53-2.528-2.333-2.943.654 1.283 1.033 2.57 1.177 3.53l.002.02c-1.314-3.278-3.544-4.6-5.366-7.477-.091-.147-.184-.292-.273-.446a3.545 3.545 0 01-.13-.24 2.118 2.118 0 01-.172-.46.03.03 0 00-.027-.03.038.038 0 00-.021 0l-.006.001a.037.037 0 00-.01.005L15.624 0c-2.585 1.515-3.657 4.168-3.932 5.856a6.197 6.197 0 00-2.305.587.297.297 0 00-.147.37c.057.162.24.24.396.17a5.622 5.622 0 012.008-.523l.067-.005a5.847 5.847 0 011.957.222l.095.03a5.816 5.816 0 01.616.228c.08.036.16.073.238.112l.107.055a5.835 5.835 0 01.368.211 5.953 5.953 0 012.034 2.104c-.62-.437-1.733-.868-2.803-.681 4.183 2.09 3.06 9.292-2.737 9.02a5.164 5.164 0 01-1.513-.292 4.42 4.42 0 01-.538-.232c-1.42-.735-2.593-2.121-2.74-3.806 0 0 .537-2 3.845-2 .357 0 1.38-.998 1.398-1.287-.005-.095-2.029-.9-2.817-1.677-.422-.416-.622-.616-.8-.767a3.47 3.47 0 00-.301-.227 5.388 5.388 0 01-.032-2.842c-1.195.544-2.124 1.403-2.8 2.163h-.006c-.46-.584-.428-2.51-.402-2.913-.006-.025-.343.176-.389.206-.406.29-.787.616-1.136.974-.397.403-.76.839-1.085 1.303a9.816 9.816 0 00-1.562 3.52c-.003.013-.11.487-.19 1.073-.013.09-.026.181-.037.272a7.8 7.8 0 00-.069.667l-.002.034-.023.387-.001.06C.386 18.795 5.593 24 12.016 24c5.752 0 10.527-4.176 11.463-9.661.02-.149.035-.298.052-.448.232-1.994-.025-4.09-.753-5.844z"/></g></svg>',
+    opera: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FF1B2D"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M8.051 5.238c-1.328 1.566-2.186 3.883-2.246 6.48v.564c.061 2.598.918 4.912 2.246 6.479 1.721 2.236 4.279 3.654 7.139 3.654 1.756 0 3.4-.537 4.807-1.471C17.879 22.846 15.074 24 12 24c-.192 0-.383-.004-.57-.014C5.064 23.689 0 18.436 0 12 0 5.371 5.373 0 12 0h.045c3.055.012 5.84 1.166 7.953 3.055-1.408-.93-3.051-1.471-4.81-1.471-2.858 0-5.417 1.42-7.14 3.654h.003zM24 12c0 3.556-1.545 6.748-4.002 8.945-3.078 1.5-5.946.451-6.896-.205 3.023-.664 5.307-4.32 5.307-8.74 0-4.422-2.283-8.075-5.307-8.74.949-.654 3.818-1.703 6.896-.205C22.455 5.25 24 8.445 24 12z"/></g></svg>',
+    tiktok: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#000000"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></g></svg>',
+    snapchat: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FFFC00"/><g transform="translate(4.5 4.5) scale(.625)" fill="#000"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"/></g></svg>',
+    pinterest: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#E60023"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></g></svg>',
+    google: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#4285F4"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></g></svg>',
+    webview: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3DDC84"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></g></svg>',
+    brave: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#FB542B"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M15.68 0l2.096 2.38s1.84-.512 2.709.358c.868.87 1.584 1.638 1.584 1.638l-.562 1.381.715 2.047s-2.104 7.98-2.35 8.955c-.486 1.919-.818 2.66-2.198 3.633-1.38.972-3.884 2.66-4.293 2.916-.409.256-.92.692-1.38.692-.46 0-.97-.436-1.38-.692a185.796 185.796 0 01-4.293-2.916c-1.38-.973-1.712-1.714-2.197-3.633-.247-.975-2.351-8.955-2.351-8.955l.715-2.047-.562-1.381s.716-.768 1.585-1.638c.868-.87 2.708-.358 2.708-.358L8.321 0h7.36zm-3.679 14.936c-.14 0-1.038.317-1.758.69-.72.373-1.242.637-1.409.742-.167.104-.065.301.087.409.152.107 2.194 1.69 2.393 1.866.198.175.489.464.687.464.198 0 .49-.29.688-.464.198-.175 2.24-1.759 2.392-1.866.152-.108.254-.305.087-.41-.167-.104-.689-.368-1.41-.741-.72-.373-1.617-.69-1.757-.69zm0-11.278s-.409.001-1.022.206-1.278.46-1.584.46c-.307 0-2.581-.434-2.581-.434S4.119 7.152 4.119 7.849c0 .697.339.881.68 1.243l2.02 2.149c.192.203.59.511.356 1.066-.235.555-.58 1.26-.196 1.977.384.716 1.042 1.194 1.464 1.115.421-.08 1.412-.598 1.776-.834.364-.237 1.518-1.19 1.518-1.554 0-.365-1.193-1.02-1.413-1.168-.22-.15-1.226-.725-1.247-.95-.02-.227-.012-.293.284-.851.297-.559.831-1.304.742-1.8-.089-.495-.95-.753-1.565-.986-.615-.232-1.799-.671-1.947-.74-.148-.068-.11-.133.339-.175.448-.043 1.719-.212 2.292-.052.573.16 1.552.403 1.632.532.079.13.149.134.067.579-.081.445-.5 2.581-.541 2.96-.04.38-.12.63.288.724.409.094 1.097.256 1.333.256s.924-.162 1.333-.256c.408-.093.329-.344.288-.723-.04-.38-.46-2.516-.541-2.961-.082-.445-.012-.45.067-.579.08-.129 1.059-.372 1.632-.532.573-.16 1.845.009 2.292.052.449.042.487.107.339.175-.148.069-1.332.508-1.947.74-.615.233-1.476.49-1.565.986-.09.496.445 1.241.742 1.8.297.558.304.624.284.85-.02.226-1.026.802-1.247.95-.22.15-1.413.804-1.413 1.169 0 .364 1.154 1.317 1.518 1.554.364.236 1.355.755 1.776.834.422.079 1.08-.4 1.464-1.115.384-.716.039-1.422-.195-1.977-.235-.555.163-.863.355-1.066l2.02-2.149c.341-.362.68-.546.68-1.243 0-.697-2.695-3.96-2.695-3.96s-2.274.436-2.58.436c-.307 0-.972-.256-1.585-.461-.613-.205-1.022-.206-1.022-.206z"/></g></svg>',
+    duckduckgo: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#DE5833"/><g transform="translate(4.5 4.5) scale(.625)" fill="#fff"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm0 .984C18.083.984 23.016 5.916 23.016 12S18.084 23.016 12 23.016.984 18.084.984 12C.984 5.917 5.916.984 12 .984zm0 .938C6.434 1.922 1.922 6.434 1.922 12c0 4.437 2.867 8.205 6.85 9.55-.237-.82-.776-2.753-1.6-6.052-1.184-4.741-2.064-8.606 2.379-9.813.047-.011.064-.064.03-.093-.514-.467-1.382-.548-2.233-.38a.06.06 0 0 1-.07-.058c0-.011 0-.023.011-.035.205-.286.572-.507.822-.64a1.843 1.843 0 0 0-.607-.335c-.059-.022-.059-.12-.006-.144.006-.006.012-.012.024-.012 1.749-.233 3.586.292 4.49 1.448.011.011.023.017.035.023 2.968.635 3.509 4.837 3.328 5.998a9.607 9.607 0 0 0 2.346-.576c.746-.286 1.008-.222 1.101-.053.1.193-.018.513-.28.81-.496.567-1.393 1.01-2.974 1.137-.546.044-1.029.024-1.445.006-.789-.035-1.339-.059-1.633.39-.192.298-.041.998 1.487 1.22 1.09.157 2.078.047 2.798-.034.643-.07 1.073-.118 1.172.069.21.402-.996 1.207-3.066 1.224-.158 0-.315-.006-.467-.011-1.283-.065-2.227-.414-2.816-.735a.094.094 0 0 1-.035-.017c-.105-.059-.31.045-.188.267.07.134.444.478 1.004.776-.058.466.087 1.184.338 2l.088-.016c.041-.009.087-.019.134-.025.507-.082.775.012.926.175.717-.536 1.913-1.294 2.03-1.154.583.694.66 2.332.53 2.99-.004.012-.017.024-.04.035-.274.117-1.783-.296-1.783-.511-.059-1.075-.26-1.173-.493-1.225h-.156c.006.006.012.018.018.03l.052.12c.093.257.24 1.063.13 1.26-.112.199-.835.297-1.284.303-.443.006-.543-.158-.637-.408-.07-.204-.103-.675-.103-.95a.857.857 0 0 1 .012-.216c-.134.058-.333.193-.397.281-.017.262-.017.682.123 1.149.07.221-1.518 1.164-1.74.99-.227-.181-.634-1.952-.459-2.67-.187.017-.338.075-.42.191-.367.508.093 2.933.582 3.248.257.169 1.54-.553 2.176-1.095.105.145.305.158.553.158.326-.012.782-.06 1.103-.158.192.45.423.972.613 1.388 4.47-1.032 7.803-5.037 7.803-9.82 0-5.566-4.512-10.078-10.078-10.078zm1.791 5.646c-.42 0-.678.146-.795.332-.023.047.047.094.094.07.14-.075.357-.161.701-.156.328.006.516.09.67.159l.023.01c.041.017.088-.03.059-.065-.134-.18-.332-.35-.752-.35zm-5.078.198a1.24 1.24 0 0 0-.522.082c-.454.169-.67.526-.67.76 0 .051.112.057.141.011.081-.123.21-.31.617-.478.408-.17.73-.146.951-.094.047.012.083-.041.041-.07a.989.989 0 0 0-.558-.211zm5.434 1.423a.651.651 0 0 0-.655.647.652.652 0 0 0 1.307 0 .646.646 0 0 0-.652-.647zm.283.262h.008a.17.17 0 0 1 .17.17c0 .093-.077.17-.17.17a.17.17 0 0 1-.17-.17c0-.09.072-.165.162-.17zm-5.358.076a.752.752 0 0 0-.758.758c0 .42.338.758.758.758s.758-.337.758-.758a.756.756 0 0 0-.758-.758zm.328.303h.01c.112 0 .2.089.2.2 0 .11-.088.197-.2.197a.195.195 0 0 1-.197-.198c0-.107.082-.194.187-.199z"/></g></svg>',
+    other: '<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#94a3b8"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M5.5 12h13M12 5.5c2 2 2 11 0 13M12 5.5c-2 2-2 11 0 13" stroke="#fff" stroke-width="1.3" fill="none"/></svg>',
   },
   brKey(c) {
     const a = (c.app || '').toLowerCase(), b = (c.browser || '').toLowerCase();
     if (a === 'facebook') return 'facebook'; if (a === 'instagram') return 'instagram'; if (a === 'messenger') return 'messenger';
     if (a === 'tiktok') return 'tiktok'; if (a === 'snapchat') return 'snapchat'; if (a === 'pinterest') return 'pinterest'; if (a === 'google app') return 'google';
-    for (const k of ['safari', 'chrome', 'samsung', 'edge', 'firefox', 'opera']) if (b.startsWith(k)) return k;
+    for (const k of ['safari', 'chrome', 'samsung', 'edge', 'firefox', 'opera', 'brave', 'duckduckgo']) if (b.startsWith(k)) return k;
     if (b.includes('webview')) return 'webview';
     return 'other';
   },
@@ -2367,18 +2395,18 @@ const CV = {
     if ($('cv-offer').options.length <= 1) { $('cv-offer').innerHTML = '<option value="">All offers</option>' + (d.offers || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''); $('cv-offer').value = this.offer; }
     if ($('cv-net').options.length <= 1) { $('cv-net').innerHTML = '<option value="">All networks</option>' + (d.networks || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); $('cv-net').value = this.network; }
     const tiles = [
-      ['Conversions', DB.num(t.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
-      ['Approved', DB.money(t.approvedUsd), t.approved + ' conversion' + (t.approved === 1 ? '' : 's')],
-      ['Pending', DB.money(t.pendingUsd), 'waiting for approval'],
+      ['Conversions', DB.num(t.conv), 'in the range'],
+      ['Approved', DB.num(t.approved), 'conversions approved'],
+      ['Pending', DB.num(t.pending), 'waiting for approval'],
       ['Approval rate', t.approvalRate == null ? '—' : t.approvalRate + '%', 'approved ÷ (approved + declined)'],
-      ['Avg payout', DB.money(t.avgPayout), t.declined ? DB.money(t.declinedUsd) + ' declined' : 'per conversion'],
+      ['Declined', DB.num(t.declined), 'rejected by the network'],
       ['Matched to a click', t.conv ? Math.round(t.matched / t.conv * 100) + '%' : '—', 'avg click → sale ' + this.dur(t.avgTtc)],
     ];
     $('cv-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
     // Chart: conversions per hour/day; payout in the tooltip (one measure, one axis).
     const s = d.series, max = Math.max(1, ...s.map(x => x.conv)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
-    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.conv)} conversions (${DB.num(x.approved)} approved) · ${DB.money(x.approvedUsd)} approved · ${DB.money(x.pendingUsd)} pending`;
-    $('cv-chsub').textContent = (d.byDay ? 'Per day' : 'Per hour') + ' · hover for payout';
+    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.conv)} conversions (${DB.num(x.approved)} approved)`;
+    $('cv-chsub').textContent = (d.byDay ? 'Per day' : 'Per hour') + ' · hover for approved';
     $('cv-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.conv / max * 100}%;background:var(--teal)"></i></div>`).join('')}</div>
       <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? DB.slot(x.key, d.byDay) : ''}</span>`).join('')}</div></div>`;
     DB.hover($('cv-chart'));
@@ -2392,8 +2420,8 @@ const CV = {
     };
     const stColor = k => k === 'approved' ? '#22c55e' : k === 'declined' ? '#ef4444' : '#f59e0b';
     $('cv-bd').innerHTML = card('Status', B.status || [], { label: r => r[0][0].toUpperCase() + r[0].slice(1), filter: 'status', color: stColor })
-      + card('Offers', B.offer || [], { label: r => r[3] || r[0], filter: 'offer', usd: true, sub: 'Approved + pending $' })
-      + card('Networks', B.network || [], { filter: 'network', usd: true, sub: 'Approved + pending $' })
+      + card('Offers', B.offer || [], { label: r => r[3] || r[0], filter: 'offer' })
+      + card('Networks', B.network || [], { filter: 'network' })
       + card('Top states', B.state || [], { filter: 'q' })
       + card('Device', B.device || [], { sub: 'Of the matched click', empty: 'Device is known for clicks recorded from Dec 4.' })
       + card('Placement', B.placement || [], { filter: 'q', empty: 'No placement on these conversions.' })
@@ -2440,6 +2468,86 @@ const CV = {
   close() { const d = $('cv-drawer'); if (d) d.classList.remove('open'); },
 };
 
+// ---------- Topbar: search palette (⌘K), theme colour, account menu ----------
+const TB = {
+  data: null, sel: 0, items: [],
+  COLORS: [['Blue', '#3b82f6'], ['Indigo', '#6366f1'], ['Violet', '#8b5cf6'], ['Teal', '#0d9488'], ['Emerald', '#10b981'], ['Rose', '#e11d48'], ['Orange', '#ea580c'], ['Slate', '#475569']],
+  // Theme colour: replaces the blue accent everywhere, remembered on this browser.
+  setColor(c, save) {
+    const r = document.documentElement.style;
+    if (!c || c === '#3b82f6') { r.removeProperty('--blue'); r.removeProperty('--blue-soft'); }
+    else { r.setProperty('--blue', c); r.setProperty('--blue-soft', `color-mix(in srgb, ${c} 12%, var(--card))`); }
+    if (save) try { localStorage.setItem('mw-crm-accent', c || ''); } catch (_) {}
+    document.querySelectorAll('#tb-theme [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === (c || '#3b82f6')));
+  },
+  pop(id, e) {
+    e.stopPropagation();
+    ['tb-theme', 'tb-acct'].filter(x => x !== id).forEach(x => $(x).classList.remove('open'));
+    NT.close();
+    $(id).classList.toggle('open');
+    if (id === 'tb-acct') { $('tb-name').textContent = APP.name(); $('tb-dark').textContent = document.body.classList.contains('dark') ? 'Light mode' : 'Dark mode'; }
+  },
+  closePops() { ['tb-theme', 'tb-acct'].forEach(x => { const el = $(x); if (el) el.classList.remove('open'); }); },
+  initials() { const w = (APP.name() || 'SA').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); },
+  // Search palette over pages, offers, networks, identities and domains.
+  async open() {
+    this.closePops(); NT.close();
+    $('tb-search').classList.add('open'); $('tb-q').value = ''; $('tb-q').focus(); this.sel = 0;
+    this.render();
+    if (!this.data) {
+      const get = u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => []);
+      const [offers, nets, ids] = await Promise.all([get('offers-api.php'), get('networks-api.php?raw=1'), get('identities-api.php')]);
+      this.data = { offers: (offers || []).filter(o => !o.deleted), nets: (nets || []).filter(n => !n.deleted), ids: ids || [] };
+      setTimeout(() => { this.data = null; }, 5 * 60 * 1000);
+      this.render();
+    }
+  },
+  close() { $('tb-search').classList.remove('open'); },
+  render() {
+    const q = $('tb-q').value.toLowerCase().trim(), has = (...v) => !q || v.some(x => String(x || '').toLowerCase().includes(q));
+    const it = [];
+    Object.entries(VIEWS).forEach(([k, v]) => { if (has(v.title, v.group)) it.push({ g: 'Pages', t: v.title, s: v.group, go: () => { location.hash = k; } }); });
+    if (q && this.data) {
+      this.data.offers.filter(o => has(o.name, o.id, o.network, o.account, o.internalName)).slice(0, 8).forEach(o => it.push({ g: 'Offers', t: o.name, s: [o.network, o.id].filter(Boolean).join(' · '), img: o.image, go: () => this.openWhenReady('offers', () => OF.list && OF.find(o.id), () => OF.showPanel(o.id)) }));
+      this.data.nets.filter(n => has(n.name, n.identity, n.email)).slice(0, 6).forEach(n => it.push({ g: 'Networks', t: n.name, s: n.identity || '', dot: n.color, go: () => { location.hash = 'networks'; } }));
+      this.data.ids.filter(p => has(p.name, p.telegram, ...(p.emails || []))).slice(0, 6).forEach(p => it.push({ g: 'Identities', t: p.name, s: (p.emails || [])[0] || p.telegram || '', go: () => this.openWhenReady('identities', () => ID.loaded && ID.find(p.name), () => ID.showPanel(p.name)) }));
+      APP.domains.filter(d => has(d.domain, d.identity)).slice(0, 4).forEach(d => it.push({ g: 'Domains', t: d.domain, s: d.identity || d.type, go: () => { location.hash = 'domains'; } }));
+    }
+    this.items = it; if (this.sel >= it.length) this.sel = Math.max(0, it.length - 1);
+    let last = '';
+    $('tb-res').innerHTML = it.map((x, i) => (x.g !== last ? `<div class="tb-g">${(last = x.g)}</div>` : '')
+      + `<div class="tb-it${i === this.sel ? ' on' : ''}" data-i="${i}">${x.img ? `<img src="${esc(x.img)}" alt="">` : x.dot ? `<i style="background:${esc(x.dot)}"></i>` : '<i class="pg"></i>'}<b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('')
+      || `<div class="db-empty">${this.data || !q ? 'Nothing found.' : 'Searching…'}</div>`;
+  },
+  pick(i) { const x = this.items[i]; if (!x) return; this.close(); x.go(); },
+  // Go to a page, then run fn once its data has loaded.
+  openWhenReady(route, ready, fn) {
+    location.hash = route;
+    let n = 0; const t = setInterval(() => { if (ready()) { clearInterval(t); fn(); } else if (++n > 40) clearInterval(t); }, 100);
+  },
+  init() {
+    try { const c = localStorage.getItem('mw-crm-accent'); if (c) this.setColor(c); } catch (_) {}
+    $('tb-av').textContent = $('side-av').textContent = this.initials();
+    $('tb-q').oninput = () => { this.sel = 0; this.render(); };
+    $('tb-q').onkeydown = e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); this.sel = Math.min(this.items.length - 1, this.sel + 1); this.render(); $('tb-res').querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.sel = Math.max(0, this.sel - 1); this.render(); $('tb-res').querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter') { e.preventDefault(); this.pick(this.sel); }
+      else if (e.key === 'Escape') this.close();
+    };
+    $('tb-res').onclick = e => { const r = e.target.closest('[data-i]'); if (r) this.pick(+r.dataset.i); };
+    $('tb-search').onclick = e => { if (e.target.id === 'tb-search') this.close(); };
+    ['tb-theme', 'tb-acct'].forEach(id => $(id).onclick = e => e.stopPropagation());
+    $('tb-theme').querySelector('.tb-sw').onclick = e => { const b = e.target.closest('[data-c]'); if (b) this.setColor(b.dataset.c, true); };
+    document.addEventListener('click', () => this.closePops());
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('tb-search').classList.contains('open') ? this.close() : this.open(); }
+      else if (e.key === 'Escape') { this.close(); this.closePops(); }
+    });
+    this.setColor((() => { try { return localStorage.getItem('mw-crm-accent'); } catch (_) { return ''; } })());
+  },
+};
+
 // ---------- Shared: saved lists (crm-data-api.php), app settings, and a form modal ----------
 const API = {
   async get(store) { const r = await fetch('crm-data-api.php?store=' + store); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
@@ -2454,6 +2562,7 @@ const APP = {
   settings: {}, domains: [],
   async init() {
     try { this.settings = await API.get('settings'); } catch (e) {}
+    try { $('tb-av').textContent = $('side-av').textContent = TB.initials(); $('side-name').textContent = this.name(); } catch (e) {}
     try { this.setDomains(await API.get('domains')); } catch (e) {}
   },
   // Offers use the active domains from the Domains page (plus "Direct").
@@ -3105,6 +3214,7 @@ function toggleDark() {
   try { localStorage.setItem('mw-crm-dark', document.body.classList.contains('dark') ? '1' : ''); } catch (_) {}
 }
 try { if (localStorage.getItem('mw-crm-dark')) document.body.classList.add('dark'); } catch (_) {}
+TB.init();
 APP.init();
 show(location.hash.slice(1));
 NT.init();
