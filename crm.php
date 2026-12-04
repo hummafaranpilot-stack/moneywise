@@ -423,11 +423,11 @@ no_cache_headers();
   .ofc2 { background: var(--card); border: 1px solid #eef2f7; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,.06); display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
   .ofc2:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(15,23,42,.1); }
   .ofc2.off { opacity: .55; }
-  .ofc2-hero { position: relative; height: 230px; display: grid; place-items: center; overflow: hidden;
+  .ofc2-hero { position: relative; height: 250px; padding: 50px 0 14px; display: grid; place-items: center; overflow: hidden;
     background: radial-gradient(120% 90% at 50% 15%, color-mix(in srgb, var(--c) 14%, #fff) 0%, color-mix(in srgb, var(--c) 28%, #eef2f7) 70%, color-mix(in srgb, var(--c) 40%, #e2e8f0) 100%); }
   .ofc2-hero::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 18px; height: 22px; border-radius: 50%; background: rgba(15,23,42,.14); filter: blur(10px); }
-  .ofc2-hero img { position: relative; z-index: 1; max-height: 190px; max-width: 78%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(15,23,42,.22)); margin-top: 18px; }
-  .ofc2-ph { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 24px; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 34px; font-weight: 800; margin-top: 14px; box-shadow: 0 12px 24px rgba(15,23,42,.18); }
+  .ofc2-hero img { position: relative; z-index: 1; max-height: 180px; max-width: 78%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(15,23,42,.22)); }
+  .ofc2-ph { position: relative; z-index: 1; width: 96px; height: 96px; border-radius: 24px; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 34px; font-weight: 800; box-shadow: 0 12px 24px rgba(15,23,42,.18); }
   .ofc2-rib { position: absolute; z-index: 2; top: 12px; left: 12px; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; box-shadow: 0 4px 10px rgba(15,23,42,.15); }
   .ofc2-stage { position: absolute; z-index: 2; top: 10px; right: 10px; }
   .ofc2-stage .stagesel { height: 28px; font-size: 11.5px; padding: 0 10px; max-width: 190px; box-shadow: 0 4px 10px rgba(15,23,42,.08); }
