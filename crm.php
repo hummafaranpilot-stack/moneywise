@@ -555,9 +555,46 @@ no_cache_headers();
   .lb-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
   .lb-tbl td.mono, .lb-pb .mono { font: 500 12px ui-monospace, Menlo, monospace; }
   .lb-ok { margin-top: 8px; font-size: 11.5px; color: #15803d; background: #f0fdf4; border-radius: 8px; padding: 6px 9px; }
-  .lb-pb { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 12px; }
-  .lb-pb label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
-  .lb-pb label small { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .lb-pb { display: flex; flex-direction: column; gap: 8px; }
+  .lb-phead { grid-template-columns: 1fr 34px 1fr; margin-bottom: 0; }
+  .lb-prow { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 8px; align-items: center; }
+  .lb-our { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); min-width: 0; cursor: not-allowed; user-select: all; }
+  .lb-our code { font: 600 12.5px ui-monospace, Menlo, monospace; color: var(--text); }
+  .lb-our small { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-our small em { color: #dc2626; font-style: normal; }
+  .lb-our::before { content: ''; width: 11px; height: 11px; flex: none; opacity: .45; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .lb-prow.req input { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
+  .lb-prow input:not(:placeholder-shown) { background: var(--blue-soft); }
+  .lb-hide { display: none !important; }
+  #lb-s4 { animation: lbIn .3s ease; }
+  @keyframes lbIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .lb-next { margin-top: 4px; font-size: 12px; color: var(--muted); text-align: center; border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
+  .lb-grp { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; margin-bottom: 10px; }
+  .lb-gh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; list-style: none; }
+  .lb-gh::-webkit-details-marker { display: none; }
+  .lb-gh b { font-size: 12.5px; } .lb-gh small { font-size: 11.5px; color: var(--muted); }
+  details.lb-grp > summary { cursor: pointer; margin-bottom: 0; }
+  details.lb-grp > summary::before { content: '▸'; color: var(--muted); font-size: 11px; transition: transform .15s; display: inline-block; }
+  details.lb-grp[open] > summary::before { transform: rotate(90deg); }
+  details.lb-grp[open] > summary { margin-bottom: 10px; }
+  .lb-cnt { font-size: 10.5px; font-weight: 700; color: var(--green-ink); background: var(--green-soft); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+  .lb-cnt:empty { display: none; }
+  .lb-hq { height: 32px; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px; background: var(--card); color: var(--text); font: 400 12.5px Inter, sans-serif; width: 200px; }
+  .lb-hist .oe-n { background: var(--green-soft); color: var(--green-ink); }
+  .lb-hist .oe-n svg { width: 15px; height: 15px; }
+  #lb-hist { display: flex; flex-direction: column; gap: 12px; }
+  .lb-hi { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .lb-hi.flash { animation: lbFlash 2s ease; }
+  @keyframes lbFlash { 0%, 40% { border-color: #22c55e; box-shadow: 0 0 0 3px var(--green-soft); } }
+  .lb-hi-top { display: flex; align-items: center; gap: 10px; }
+  .lb-hi-top > i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .lb-hi-top .grow { flex: 1; min-width: 0; }
+  .lb-hi-top b { display: block; font-size: 13.5px; } .lb-hi-top small { display: block; font-size: 11.5px; color: var(--muted); }
+  .lb-hi-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lb-hi-tags span { font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .lb-hi-tags span.pb { background: var(--blue-soft); color: var(--blue); border-color: transparent; font-weight: 600; }
+  .lb-hi .lb-urlbox { padding: 8px 10px; } .lb-hi .lb-urlbox code { font-size: 11.5px; }
+  @media (max-width: 760px) { .lb-hq { width: 130px; } }
   .lb-save { display: flex; align-items: center; gap: 10px; position: sticky; bottom: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
   .lb-save .pbtn { height: 38px; padding: 0 20px; border-radius: 11px; }
   .lb-save .grow { flex: 1; }
@@ -566,7 +603,8 @@ no_cache_headers();
     .lb .oe-box { padding: 14px 14px 16px; }
     .lb-head { display: none; }
     .lb-row { grid-template-columns: 1fr 1fr 34px; } .lb-row .lb-eq { display: none; }
-    .lb-pb { grid-template-columns: 1fr; }
+    .lb-prow, .lb-phead { grid-template-columns: 1fr 1fr; } .lb-prow .lb-eq, .lb-phead span:nth-child(2) { display: none; } .lb-phead { display: grid; }
+    .lb-our small { display: none; }
   }
 
   .plo { display: flex; align-items: center; gap: 10px; }
@@ -1721,7 +1759,7 @@ const PL = {
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
 const LB = {
-  offers: [], nets: [], offerId: '', rows: [], pb: {}, dirty: false,
+  offers: [], nets: [], offerId: '', rows: [], pb: {}, pbFrom: {}, linkSig: null, dirty: false, hq: '',
   // Macros the admin picks for each network parameter, with what fills them.
   MACROS: [
     ['Click ID', [['{clickid}', 'Click ID'], ['{fbclid}', 'Facebook click ID'], ['{gclid}', 'Google click ID'], ['{ttclid}', 'TikTok click ID']]],
@@ -1729,6 +1767,21 @@ const LB = {
   ],
   CLICK: ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'],
   SOURCE: { '{fbclid}': 'Facebook', '{gclid}': 'Google', '{ttclid}': 'TikTok' },
+  // Postback values: [our param, label, example network macro, hint]. Required ones first.
+  REQ: [
+    ['clickid', 'Click ID', '{aff_click_id}', 'Macro that returns our click id'],
+    ['txid', 'Transaction ID', '{transaction_id}', 'Unique id of the conversion'],
+    ['payout', 'Payout', '{payout}', 'What you earn per conversion'],
+    ['status', 'Status', '{conv_status}', 'Status macro, or 1 if only approved sales fire'],
+  ],
+  OPT: [
+    ['Conversion', 'Details of the sale', [
+      ['amount', 'Sale amount', '{amount}'], ['currency', 'Currency', '{offer_currency}'], ['goal', 'Goal name', '{goal_name}'], ['goal_id', 'Goal ID', '{goal_id}'],
+      ['order_id', 'Order ID', '{adv_order_id}'], ['net_offer', 'Network offer ID', '{offer_id}'], ['net_offer_name', 'Network offer name', '{offer_name}']]],
+    ['Buyer', 'Who converted, at the time of the click', [
+      ['country', 'Country', '{geo_country_code}'], ['region', 'State / region', '{geo_region}'], ['city', 'City', '{geo_city}'], ['device', 'Device', '{device_type}'],
+      ['os', 'OS', '{device_os}'], ['ip', 'IP', '{ip}'], ['carrier', 'Carrier', '{mobile_operator}'], ['conn', 'Connection', '{connection_type}']]],
+  ],
   lc: v => (v || '').toLowerCase().trim(),
   find(id) { return this.offers.find(o => o.id === id); },
   netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
@@ -1738,10 +1791,30 @@ const LB = {
   // Postback always goes to the offer's own domain (direct offers fall back to the main one).
   pbDomain(o) { const d = this.dom(o); return d === 'direct' ? 'moneywise2026.com' : d; },
   macroOk(v) { return this.MACROS.some(([, l]) => l.some(([m]) => m === v)); },
+  optKeys() { return this.OPT.flatMap(([, , l]) => l.map(f => f[0])); },
+  // Our postback name for each macro the link sends (besides the click id).
+  LINKKEY: { '{campaign_id}': 'campaign', '{adset_id}': 'adset', '{ad_id}': 'ad', '{ad_placement}': 'placement' },
+  // One postback box per link parameter: sub_id1={ad_placement} → placement={sub_id1}.
+  linkFields(rows) {
+    const used = this.used(rows), seen = {};
+    return used.filter(r => !this.CLICK.includes(r.val)).map(r => {
+      const b = this.LINKKEY[r.val] || 'p'; seen[b] = (seen[b] || 0) + 1;
+      return { k: b + (seen[b] > 1 ? seen[b] : ''), key: r.key.trim(), val: r.val, def: '{' + r.key.trim() + '}' };
+    });
+  },
+  // Postback row: our parameter (locked) on the left, the network's macro on the right.
+  prow(k, label, hint, ph, val, req) {
+    return `<div class="lb-prow${req ? ' req' : ''}"><div class="lb-our" title="${esc(hint)}"><code>${esc(k)}</code><small>${label}</small></div><span class="lb-eq">=</span>`
+      + `<input data-pb="${esc(k)}" placeholder="${esc(ph)}" value="${esc(val)}" spellcheck="false" autocomplete="off"></div>`;
+  },
+  lbHead() { return '<div class="lb-head lb-phead"><span>Our parameter</span><span></span><span>Network macro</span></div>'; },
+  pbKeys(rows) { return [...this.REQ.map(f => f[0]), ...this.linkFields(rows).map(f => f.k), ...this.optKeys()]; },
   // Keep { } [ ] readable in the URL so the network / ad platform can replace them.
   enc: v => encodeURIComponent(v).replace(/%7B/g, '{').replace(/%7D/g, '}').replace(/%5B/g, '[').replace(/%5D/g, ']'),
+  isSaved(o) { return Array.isArray(o.params) && o.params.length && o.postback && o.postback.clickid; },
 
   html() {
+    const inp = ([k, l, ex, hint], req) => this.prow(k, l + (req ? ' <em>*</em>' : ''), hint || '', ex, '', req);
     return `<div class="lb">
       <div class="lb-hero">
         <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></div>
@@ -1764,60 +1837,75 @@ const LB = {
         <header><span class="oe-n">3</span><div><b>Final URL</b><small>Ready to paste into the ad</small></div></header>
         <div id="lb-out" class="lb-url"></div>
       </section>
-      <section class="oe-box" id="lb-s4">
-        <header><span class="oe-n">4</span><div><b>Postback</b><small>Give this URL to the network. Enter the network's own macros for each value.</small></div></header>
-        <div class="lb-pb">
-          <label>Click ID macro <small>The network's macro that returns our click id</small><input id="lb-pb-clickid" placeholder="{sub1}"></label>
-          <label>Transaction ID macro <small>Unique id of the conversion</small><input id="lb-pb-txid" placeholder="{transaction_id}"></label>
-          <label>Payout macro <small>Amount paid for the conversion</small><input id="lb-pb-payout" placeholder="{payout}"></label>
-          <label>Status <small>Macro, or 1 if the network only fires on approved sales</small><input id="lb-pb-status" placeholder="1"></label>
-        </div>
-        <div id="lb-pbout" style="margin-top:12px"></div>
+      <section class="oe-box lb-hide" id="lb-s4">
+        <header><span class="oe-n">4</span><div><b>Postback</b><small>Give this URL to the network. Fill the network's own macros: required first, then whatever else the network offers.</small></div></header>
+        <div class="lb-grp"><div class="lb-gh"><b>Required</b><small>Needed to record and match the conversion</small></div>
+          <div class="lb-pb">${this.lbHead()}${this.REQ.map(f => inp(f, true)).join('')}</div></div>
+        <div class="lb-grp" id="lb-linkg"><div class="lb-gh"><b>From your link</b><small>Made from your link's parameters, filled with the matching network macro. Clear a box to skip it.</small></div>
+          <div class="lb-pb" id="lb-linkf"></div></div>
+        ${this.OPT.map(([g, sub, l]) => `<details class="lb-grp lb-opt"${g === 'From your link' ? ' open' : ''}><summary class="lb-gh"><b>${g} <span class="lb-cnt" data-cnt="${g}"></span></b><small>${sub} · optional</small></summary>
+          <div class="lb-pb">${l.map(f => inp(f, false)).join('')}</div></details>`).join('')}
+        <div id="lb-pbout" style="margin-top:14px"></div>
       </section>
       <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><button class="pbtn" id="lb-saveb">Save for this offer</button></div>
+      <section class="oe-box lb-hist">
+        <header><span class="oe-n">${I.check || '✓'}</span><div><b>Saved setups</b><small>Offers whose link and postback are set up</small></div>
+          <span class="grow"></span><input id="lb-hq" class="lb-hq" placeholder="Search offers…"></header>
+        <div id="lb-hist"></div>
+      </section>
     </div>`;
   },
   async mount() {
     const get = u => fetch(u).then(r => r.ok ? r.json() : []).catch(() => []);
     const [o, n] = await Promise.all([get('offers-api.php'), get('networks-api.php?raw=1')]);
     this.offers = (o || []).filter(x => !x.deleted && x.enabled !== false); this.nets = (n || []).filter(x => !x.deleted);
-    const grp = k => this.offers.filter(x => (x.priority ? 'fav' : x.stage === 'ready' ? 'ready' : 'other') === k).sort((a, b) => a.name.localeCompare(b.name));
-    const opt = x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.network || 'no network')}${Array.isArray(x.params) && x.params.length ? ' ✓' : ''}</option>`;
-    $('lb-offer').innerHTML = '<option value="">— choose an offer —</option>'
-      + [['fav', '★ Favourites'], ['ready', 'Ready to Launch'], ['other', 'All other offers']].map(([k, l]) => { const g = grp(k); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; }).join('');
+    this.fillSelect();
     $('lb-offer').onchange = e => { if (this.dirty && !confirm('Changes on this offer are not saved. Leave them?')) { e.target.value = this.offerId; return; } this.pick(e.target.value); };
     $('lb-addrow').onclick = () => { this.rows.push({ key: '', val: this.rows.some(r => this.CLICK.includes(r.val)) ? '{campaign_id}' : '{fbclid}' }); this.touch(); this.drawRows(); const ins = $('lb-rows').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); };
-    ['clickid', 'txid', 'payout', 'status'].forEach(k => { $('lb-pb-' + k).oninput = e => { this.pb[k] = e.target.value.trim(); this.touch(); this.pbOut(); }; });
+    $('lb-s4').oninput = e => { const k = e.target.dataset.pb; if (!k) return; this.pb[k] = e.target.value.trim(); this.touch(); this.pbOut(); };
     $('lb-saveb').onclick = () => this.save();
-    $('lb-out').onclick = $('lb-pbout').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
-    const want = this.offerId;
-    if (want && this.find(want)) { $('lb-offer').value = want; this.pick(want); } else this.pick('');
+    $('lb-hq').oninput = e => { this.hq = this.lc(e.target.value); this.hist(); };
+    document.querySelector('.lb').onclick = e => {
+      const b = e.target.closest('[data-copy]');
+      if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); return; }
+      const a = e.target.closest('[data-hact]'); if (!a) return;
+      if (a.dataset.hact === 'edit') this.edit(a.dataset.id); else this.remove(a.dataset.id);
+    };
+    if (this.offerId && this.find(this.offerId)) { $('lb-offer').value = this.offerId; this.pick(this.offerId); } else this.pick('');
+    this.hist();
+  },
+  fillSelect() {
+    const grp = k => this.offers.filter(x => (x.priority ? 'fav' : x.stage === 'ready' ? 'ready' : 'other') === k).sort((a, b) => a.name.localeCompare(b.name));
+    const opt = x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.network || 'no network')}${this.isSaved(x) ? ' ✓' : ''}</option>`;
+    $('lb-offer').innerHTML = '<option value="">— choose an offer —</option>'
+      + [['fav', '★ Favourites'], ['ready', 'Ready to Launch'], ['other', 'All other offers']].map(([k, l]) => { const g = grp(k); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; }).join('');
+    $('lb-offer').value = this.offerId;
   },
   touch() { this.dirty = true; $('lb-msg').textContent = 'Changed, not saved.'; },
   pick(id) {
     this.offerId = id; this.dirty = false;
     const o = this.find(id);
-    ['lb-s2', 'lb-s3', 'lb-s4'].forEach(s => $(s).classList.toggle('off', !o));
-    $('lb-saveb').disabled = !o;
+    ['lb-s2', 'lb-s3'].forEach(s => $(s).classList.toggle('off', !o));
     if (!o) { $('lb-offerinfo').innerHTML = '<div class="oe-info muted">Choose an offer to start.</div>'; this.rows = []; this.pb = {}; $('lb-copyfrom').textContent = ''; this.fillPb(); this.drawRows(); $('lb-msg').textContent = ''; return; }
     const n = this.netOf(o);
     $('lb-offerinfo').innerHTML = `<div class="oe-info"><div class="oe-net"><i style="background:${esc((n && n.color) || '#94a3b8')}"></i><b>${esc(o.network || 'No network')}</b><span>· ${esc(o.account || '—')}</span>${n ? `<em class="st-${this.netState(n)}">${this.netState(n)}</em>` : ''}</div>
       <div class="oe-netgrid"><span>Offer ID</span><b class="mono">${esc(o.id)}</b><span>Domain</span><b>${esc(this.dom(o) === 'direct' ? 'Direct (no MoneyWise domain)' : this.dom(o))}</b><span>Destination</span><b class="mono" title="${esc(o.link || '')}">${esc(o.link || '—')}</b><span>Pre-lander</span><b>${o.prelander === 'live' ? 'Live' : o.prelander === 'needed' ? 'Pending' : 'None'}</b></div></div>`;
-    // Saved mapping first; else copy the last saved mapping of an offer on the same network.
+    // Saved setup first; else copy the last saved setup of an offer on the same network.
     const clean = list => (list || []).filter(r => r && r.key).map(r => ({ key: r.key, val: this.macroOk(r.val) ? r.val : '{fbclid}' }));
-    let rows = clean(o.params), pb = o.postback || {}, msg = rows.length ? 'Saved settings loaded.' : '';
+    let rows = clean(o.params), pb = o.postback || {}, msg = rows.length ? 'Saved setup loaded.' : '';
     $('lb-copyfrom').textContent = '';
     if (!rows.length) {
       const twin = this.offers.filter(x => x.id !== o.id && this.lc(x.network) && this.lc(x.network) === this.lc(o.network) && Array.isArray(x.params) && x.params.length)
-        .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
+        .sort((a, b) => (b.lbSavedAt || b.updatedAt || '').localeCompare(a.lbSavedAt || a.updatedAt || ''))[0];
       if (twin) { rows = clean(twin.params); if (!o.postback) pb = { ...(twin.postback || {}) }; $('lb-copyfrom').textContent = 'Copied from ' + twin.name + ' (same network)'; msg = 'Filled from another ' + (o.network || '') + ' offer. Check it, then save.'; }
     }
     this.rows = rows.length ? rows : [{ key: '', val: '{fbclid}' }];
-    this.pb = { clickid: pb.clickid || '', txid: pb.txid || '', payout: pb.payout || '', status: pb.status || '' };
+    this.pb = {}; Object.keys(pb || {}).forEach(k => { if (pb[k] != null) this.pb[k] = String(pb[k]); });
+    this.linkSig = null; this.pbFrom = {}; this.linkFields().forEach(f => { if (this.pb[f.k] !== undefined) this.pbFrom[f.k] = f.key; });
     $('lb-msg').textContent = msg || 'New: add the network\'s parameters.';
     this.fillPb(); this.drawRows();
   },
-  fillPb() { ['clickid', 'txid', 'payout', 'status'].forEach(k => $('lb-pb-' + k).value = this.pb[k] || ''); },
+  fillPb() { document.querySelectorAll('#lb-s4 [data-pb]').forEach(i => { i.value = this.pb[i.dataset.pb] || ''; }); },
   drawRows() {
     const keys = this.rows.map(r => this.lc(r.key));
     $('lb-rows').innerHTML = this.rows.map((r, i) => `<div class="lb-row" data-i="${i}">
@@ -1835,23 +1923,30 @@ const LB = {
     $('lb-rows').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { this.rows.splice(+b.dataset.rm, 1); this.touch(); this.drawRows(); } };
     this.out();
   },
-  used() { return this.rows.filter(r => r.key.trim()); },
+  used(rows) { return (rows || this.rows).filter(r => r.key.trim()); },
   base(o) { const d = this.dom(o); return d === 'direct' ? (o.link || '') : 'https://' + d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
-  build(o, variant) {
+  build(o, variant, rows) {
     const base = this.base(o);
-    const parts = this.used().map(r => this.enc(r.key) + '=' + r.val);
+    const parts = this.used(rows).map(r => this.enc(r.key.trim()) + '=' + r.val);
     if (variant === 'pre') parts.push('prelander=1'); else if (variant === 'direct') parts.push('prelander=0');
     return base + (parts.length ? (base.includes('?') ? '&' : '?') + parts.join('&') : '');
   },
+  links(o, rows) { return this.hasPre(o) ? [['With pre-lander', this.build(o, 'pre', rows)], ['Direct (no pre-lander)', this.build(o, 'direct', rows)]] : [[this.dom(o) === 'direct' ? 'Direct link' : 'Traffic link', this.build(o, '', rows)]]; },
   // Same URL, coloured: base grey, parameter names blue, macros amber.
   paint(url) {
     const q = url.indexOf('?'); if (q < 0) return `<span class="b">${esc(url)}</span>`;
     return `<span class="b">${esc(url.slice(0, q + 1))}</span>` + url.slice(q + 1).split('&').map(p => { const [k, ...v] = p.split('='); return `<span class="k">${esc(k)}</span>=<span class="${/^[{[]/.test(v.join('=')) ? 'm' : ''}">${esc(v.join('='))}</span>`; }).join('&amp;');
   },
+  // The link is ready once an offer is chosen and a parameter carries the click id, with no clashing names.
+  ready() {
+    const o = this.find(this.offerId); if (!o) return false;
+    const used = this.used();
+    return used.some(r => this.CLICK.includes(r.val)) && used.length === new Set(used.map(r => this.lc(r.key))).size;
+  },
+  urlBox(label, url) { return `<div class="lb-urlbox"><div><span>${label}</span><button type="button" class="mini" data-copy="${esc(url)}">${I.copy}Copy</button></div><code>${this.paint(url)}</code></div>`; },
   out() {
     const o = this.find(this.offerId);
     if (!o) { $('lb-out').innerHTML = '<div class="muted">The link appears here.</div>'; this.pbOut(); return; }
-    const list = this.hasPre(o) ? [['With pre-lander', this.build(o, 'pre')], ['Direct (no pre-lander)', this.build(o, 'direct')]] : [[this.dom(o) === 'direct' ? 'Direct link' : 'Traffic link', this.build(o, '')]];
     const used = this.used(), click = used.find(r => this.CLICK.includes(r.val));
     const srcs = [...new Set(used.map(r => this.SOURCE[r.val]).filter(Boolean))];
     const dup = used.length !== new Set(used.map(r => this.lc(r.key))).size;
@@ -1862,7 +1957,7 @@ const LB = {
     if (srcs.length > 1) warns.push('Click ids of different platforms (' + srcs.join(', ') + ') are mixed in one link.');
     if (this.dom(o) === 'direct') warns.push('Direct domain: no MoneyWise redirect, so no US check and no click tracking.');
     if (o.prelander === 'needed') warns.push('Pre-lander is pending, so only the direct link works for now.');
-    $('lb-out').innerHTML = list.map(([k, v]) => `<div class="lb-urlbox"><div><span>${k}</span><button type="button" class="mini" data-copy="${esc(v)}">${I.copy}Copy</button></div><code>${this.paint(v)}</code></div>`).join('')
+    $('lb-out').innerHTML = this.links(o).map(([k, v]) => this.urlBox(k, v)).join('')
       + `<div class="lb-info">
           <div><small>Domain</small><b>${esc(this.dom(o) === 'direct' ? 'Direct' : this.dom(o))}</b></div>
           <div><small>Network</small><b>${esc(o.network || '—')}</b></div>
@@ -1870,46 +1965,100 @@ const LB = {
           <div><small>Traffic source</small><b>${srcs.join(', ') || (click ? 'Any (generic {clickid})' : '—')}</b></div>
         </div>`
       + (used.length ? `<table class="lb-tbl"><thead><tr><th>Parameter</th><th>Macro</th><th>Filled with</th></tr></thead><tbody>${used.map(r => `<tr><td class="mono">${esc(r.key)}</td><td class="mono">${esc(r.val)}</td><td>${esc(this.MACROS.flatMap(([, l]) => l).find(([m]) => m === r.val)?.[1] || '')}</td></tr>`).join('')}</tbody></table>` : '')
-      + warns.map(w => `<div class="oe-warn">${esc(w)}</div>`).join('');
+      + warns.map(w => `<div class="oe-warn">${esc(w)}</div>`).join('')
+      + (this.ready() ? '' : '<div class="lb-next">The postback boxes open here once the link has a click id parameter.</div>');
     this.pbOut();
   },
-  pbUrl(o) {
-    const v = (k, d) => this.enc(this.pb[k] || d);
-    return 'https://' + this.pbDomain(o) + '/postback.php?clickid=' + v('clickid', '{CLICK_ID}') + '&txid=' + v('txid', '{TRANSACTION_ID}') + '&payout=' + v('payout', '{PAYOUT}') + '&status=' + v('status', '1') + '&offer=' + this.enc(o.id);
+  pbUrl(o, pb, rows) {
+    const parts = this.REQ.map(([k, , ex]) => k + '=' + this.enc(pb[k] || (k === 'status' ? '1' : ex.toUpperCase())));
+    parts.push('offer=' + this.enc(o.id));
+    this.pbKeys(rows).slice(this.REQ.length).forEach(k => { if (pb[k]) parts.push(k + '=' + this.enc(pb[k])); });
+    return 'https://' + this.pbDomain(o) + '/postback.php?' + parts.join('&');
   },
+  missing() { return this.REQ.filter(([k]) => !this.pb[k]).map(f => f[1]); },
   steps() {
-    const o = this.find(this.offerId), click = o && this.used().some(r => this.CLICK.includes(r.val));
-    const done = [!!o, !!click, !!click, !!o && ['clickid', 'txid', 'payout'].every(k => this.pb[k])];
+    const o = this.find(this.offerId), click = o && this.used().some(r => this.CLICK.includes(r.val)), rd = this.ready();
+    const done = [!!o, !!click, rd, rd && !this.missing().length];
     const now = done.indexOf(false);
     $('lb-steps').innerHTML = ['Offer', 'Parameters', 'Final URL', 'Postback'].map((l, i) => (i ? `<span class="ln${done[i - 1] ? ' done' : ''}"></span>` : '')
       + `<span class="st${done[i] ? ' done' : i === now ? ' now' : ''}"><i>${done[i] ? '✓' : i + 1}</i><span>${l}</span></span>`).join('');
     done.forEach((d, i) => $('lb-s' + (i + 1)).classList.toggle('done', d));
+    $('lb-saveb').disabled = !done[3];
   },
   pbOut() {
-    const o = this.find(this.offerId);
+    const o = this.find(this.offerId), rd = this.ready();
+    $('lb-s4').classList.toggle('lb-hide', !rd);
     this.steps();
-    if (!o) { $('lb-pbout').innerHTML = ''; return; }
-    const click = this.used().find(r => this.CLICK.includes(r.val));
-    $('lb-pb-clickid').placeholder = click ? '{' + click.key + '}' : '{sub1}';
-    const url = this.pbUrl(o), miss = ['clickid', 'txid', 'payout'].filter(k => !this.pb[k]);
-    $('lb-pbout').innerHTML = `<div class="lb-urlbox"><div><span>Postback URL · ${esc(this.pbDomain(o))}</span><button type="button" class="mini" data-copy="${esc(url)}">${I.copy}Copy</button></div><code>${this.paint(url)}</code></div>`
-      + (click ? `<div class="oe-info" style="margin-top:8px;font-size:12px">Our click id goes to the network in <b class="mono">${esc(click.key)}</b>. In the postback, use the network's macro that sends <b class="mono">${esc(click.key)}</b> back (often <span class="mono">{${esc(click.key)}}</span>).</div>` : '')
+    if (!rd) { $('lb-pbout').innerHTML = ''; if (o && this.dirty) $('lb-msg').textContent = 'Finish the link first.'; return; }
+    const click = this.used().find(r => this.CLICK.includes(r.val)), lf = this.linkFields();
+    // Boxes follow the link: new parameters get a box already filled with the network macro of the same name.
+    if (this.pb.clickid === undefined) { this.pb.clickid = '{' + click.key + '}'; document.querySelector('#lb-s4 [data-pb="clickid"]').value = this.pb.clickid; }
+    document.querySelector('#lb-s4 [data-pb="clickid"]').placeholder = '{' + click.key + '}';
+    lf.forEach(f => { if (this.pb[f.k] === undefined || this.pbFrom[f.k] !== f.key) { if (this.pb[f.k] === undefined || this.pb[f.k] === '{' + (this.pbFrom[f.k] || '') + '}') this.pb[f.k] = f.def; this.pbFrom[f.k] = f.key; } });
+    const sig = lf.map(f => f.k + ':' + f.key + ':' + f.val).join('|');
+    if (sig !== this.linkSig) {
+      this.linkSig = sig;
+      $('lb-linkg').classList.toggle('lb-hide', !lf.length);
+      $('lb-linkf').innerHTML = lf.map(f => this.prow(f.k, esc(f.key) + ' = ' + esc(f.val), 'Your link sends ' + f.key + '=' + f.val, f.def, this.pb[f.k] || '')).join('');
+    }
+    this.OPT.forEach(([g, , l]) => { const n = l.filter(f => this.pb[f[0]]).length; const el = document.querySelector(`[data-cnt="${g}"]`); if (el) el.textContent = n ? n + ' filled' : ''; });
+    const miss = this.missing(), extra = this.pbKeys().slice(this.REQ.length).filter(k => this.pb[k]).length;
+    $('lb-pbout').innerHTML = this.urlBox('Postback URL · ' + esc(this.pbDomain(o)) + (extra ? ' · ' + extra + ' extra' : ''), this.pbUrl(o, this.pb))
+      + `<div class="oe-info" style="margin-top:8px;font-size:12px">Our click id goes to the network in <b class="mono">${esc(click.key)}</b>. For Click ID, use the network's macro that sends <b class="mono">${esc(click.key)}</b> back (often <span class="mono">{${esc(click.key)}}</span>).</div>`
       + (this.dom(o) === 'direct' ? '<div class="oe-warn">This offer has no domain of its own, so the postback uses moneywise2026.com.</div>' : '')
-      + (miss.length ? `<div class="oe-warn">Fill in: ${miss.map(k => ({ clickid: 'Click ID', txid: 'Transaction ID', payout: 'Payout' })[k]).join(', ')}.</div>` : '<div class="lb-ok">Postback is complete.</div>');
+      + (miss.length ? `<div class="oe-warn">Required: ${miss.join(', ')}.</div>` : '<div class="lb-ok">Postback is complete. Save to keep it.</div>');
+    if (this.dirty) $('lb-msg').textContent = miss.length ? 'Fill the required postback boxes to save.' : 'Changed, not saved.';
+  },
+  async post(o, body) {
+    const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id: o.id, ...body }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    Object.assign(o, body);
   },
   async save() {
-    const o = this.find(this.offerId); if (!o) return;
+    const o = this.find(this.offerId); if (!o || !this.ready() || this.missing().length) return;
     const params = this.used().map(r => ({ key: r.key.trim(), val: r.val }));
-    const postback = { ...this.pb };
+    const postback = {}; this.pbKeys().forEach(k => { if (this.pb[k]) postback[k] = this.pb[k]; });
     $('lb-saveb').disabled = true;
     try {
-      const r = await fetch('offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _action: 'update', id: o.id, params, postback }) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      o.params = params; o.postback = postback; this.dirty = false;
-      const op = $('lb-offer').selectedOptions[0]; if (op && !op.textContent.endsWith(' ✓')) op.textContent += ' ✓';
-      $('lb-msg').textContent = '✓ Saved. This offer opens with these settings next time.';
+      await this.post(o, { params, postback, lbSavedAt: new Date().toISOString() });
+      this.dirty = false; this.fillSelect(); this.hist(o.id);
+      $('lb-msg').textContent = '✓ Saved. It is listed under Saved setups below.';
     } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
-    $('lb-saveb').disabled = false;
+    this.steps();
+  },
+  edit(id) {
+    if (id !== this.offerId && this.dirty && !confirm('Changes on this offer are not saved. Leave them?')) return;
+    $('lb-offer').value = id; this.pick(id);
+    $('lb-s1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  async remove(id) {
+    const o = this.find(id); if (!o || !confirm('Remove the saved link and postback of "' + o.name + '"?')) return;
+    try {
+      await this.post(o, { params: [], postback: null, lbSavedAt: '' });
+      this.fillSelect(); this.hist();
+      if (id === this.offerId) this.pick(id);
+    } catch (e) { alert('Failed: ' + e.message); }
+  },
+  hist(flash) {
+    const ago = t => { if (!t) return '—'; const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+    const all = this.offers.filter(o => this.isSaved(o)).sort((a, b) => (b.lbSavedAt || b.updatedAt || '').localeCompare(a.lbSavedAt || a.updatedAt || ''));
+    const list = all.filter(o => !this.hq || [o.name, o.id, o.network, o.account].some(v => this.lc(v).includes(this.hq)));
+    $('lb-hist').innerHTML = (list.map(o => {
+      const n = this.netOf(o), extra = this.pbKeys(o.params).slice(this.REQ.length).filter(k => o.postback[k]).length;
+      return `<div class="lb-hi${o.id === flash ? ' flash' : ''}">
+        <div class="lb-hi-top">
+          <i style="background:${esc((n && n.color) || o.color || '#94a3b8')}"></i>
+          <div class="grow"><b>${esc(o.name)}</b><small>${esc(o.network || 'No network')} · ${esc(this.dom(o) === 'direct' ? 'Direct' : this.dom(o))} · saved ${esc(ago(o.lbSavedAt || o.updatedAt))}</small></div>
+          <span class="status st-approved">Link set up</span>
+          <button class="mini" data-hact="edit" data-id="${esc(o.id)}">Edit</button>
+          <button class="mini del" data-hact="rm" data-id="${esc(o.id)}" title="Remove setup">✕</button>
+        </div>
+        <div class="lb-hi-tags">${o.params.map(r => `<span class="mono">${esc(r.key)}=${esc(r.val)}</span>`).join('')}<span class="pb">Postback: 4 required${extra ? ' + ' + extra + ' extra' : ''}</span></div>
+        ${this.links(o, o.params).map(([k, v]) => this.urlBox(k, v)).join('')}
+        ${this.urlBox('Postback URL', this.pbUrl(o, o.postback, o.params))}
+      </div>`;
+    }).join('')) || `<div class="muted" style="text-align:center;padding:18px 0">${all.length ? 'No saved setup matches the search.' : 'No offer is set up yet. Saved setups appear here.'}</div>`;
+    const c = document.querySelector('.lb-hist header small'); if (c) c.textContent = all.length + ' offer' + (all.length === 1 ? '' : 's') + ' with link and postback set up';
   },
 };
 
