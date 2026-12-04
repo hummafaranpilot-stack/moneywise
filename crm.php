@@ -298,6 +298,61 @@ no_cache_headers();
   .idtags i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .idmb { margin-top: 10px; font-size: 10.5px; flex-wrap: wrap; display: flex; align-items: center; justify-content: center; gap: 6px; }
   body.dark .idcard2 { border-color: var(--line); } body.dark .idring { background: #1e3a5f; } body.dark .idtags span { background: var(--bg); }
+
+  .idedit { position: absolute; top: 10px; left: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 8px; border: 1px solid #e6ecf3; background: rgba(255,255,255,.85); color: #64748b; display: grid; place-items: center; cursor: pointer; opacity: .75; transition: opacity .15s, color .15s; }
+  .idedit svg { width: 13px; height: 13px; }
+  .idcard2:hover .idedit { opacity: 1; } .idedit:hover { color: var(--blue); border-color: #bfdbfe; }
+  /* Edit identity modal */
+  .idm { background: var(--card); border-radius: 18px; width: 620px; max-width: 100%; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 80px rgba(15,23,42,.25); }
+  .idm-hero { position: relative; display: flex; align-items: center; gap: 18px; padding: 24px 24px 20px; background: linear-gradient(135deg, #eff5ff 0%, #f8fbff 60%, #ffffff 100%); border-bottom: 1px solid var(--line); }
+  body.dark .idm-hero { background: linear-gradient(135deg, #1e3a5f 0%, var(--card) 70%); }
+  .idm-x { position: absolute; top: 12px; right: 12px; }
+  .idm-avwrap { position: relative; cursor: pointer; flex: none; border-radius: 50%; padding: 5px; background: #fff; box-shadow: 0 6px 20px rgba(59,130,246,.18); }
+  .idm-avwrap .idav.ini { font-size: 30px !important; }
+  .idm-cam { position: absolute; right: 2px; bottom: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; border: 3px solid #fff; }
+  .idm-cam svg { width: 13px; height: 13px; }
+  .idm-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .idm-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+  .idm-nameinput { border: none; background: transparent; font: 700 22px Inter, sans-serif; color: var(--text); padding: 2px 0; outline: none; border-bottom: 1px dashed transparent; width: 100%; }
+  .idm-nameinput:hover, .idm-nameinput:focus { border-bottom-color: #cbd5e1; }
+  .idm-statusseg { display: inline-flex; gap: 6px; }
+  .idm-statusseg button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 3px 12px; font: 600 12px Inter, sans-serif; cursor: pointer; }
+  .idm-statusseg button i { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
+  .idm-statusseg button.on.active { background: #dcfce7; border-color: #86efac; color: #15803d; } .idm-statusseg button.on.active i { background: #16a34a; }
+  .idm-statusseg button.on.paused { background: #f1f5f9; border-color: #cbd5e1; color: #475569; } .idm-statusseg button.on.paused i { background: #64748b; }
+  .idm-link { align-self: flex-start; border: none; background: none; color: var(--muted); font: 500 11.5px Inter, sans-serif; cursor: pointer; padding: 0; }
+  .idm-link:hover { color: var(--red); }
+  .idm-body { overflow-y: auto; padding: 6px 24px 10px; }
+  .idm-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .idm-sec:last-child { border-bottom: none; }
+  @media (max-width: 560px) { .idm-sec { grid-template-columns: 1fr; } }
+  .idm-sechead { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .idm-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .idm-field.full { grid-column: 1 / -1; }
+  .idm-lbl { font-size: 12px; font-weight: 600; color: var(--text); }
+  .idm-lbl em { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 6px; font-size: 11px; }
+  .idm-field input, .idm-field textarea, .pfx { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: 400 13px Inter, sans-serif; }
+  .idm-field > input { height: 38px; padding: 0 12px; }
+  .idm-field input:focus, .idm-field textarea:focus, .pfx:focus-within, .chips:focus-within { outline: none; border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+  .idm-field textarea { padding: 10px 12px; resize: vertical; min-height: 80px; }
+  .mono-in { font-family: ui-monospace, Menlo, monospace !important; }
+  .pfx { display: flex; align-items: center; height: 38px; overflow: hidden; }
+  .pfx span { padding: 0 10px; height: 100%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 12.5px; border-right: 1px solid var(--line); }
+  .pfx input { border: none !important; box-shadow: none !important; flex: 1; height: 100%; padding: 0 12px; background: transparent; outline: none; min-width: 0; }
+  .idm-hint { font-size: 11.5px; color: var(--muted); min-height: 14px; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 38px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: text; }
+  .chips input { border: none !important; box-shadow: none !important; outline: none; flex: 1; min-width: 120px; height: 26px; padding: 0 4px; background: transparent; font: 400 13px Inter, sans-serif; color: var(--text); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--blue-soft); color: #1d4ed8; border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 12px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .chip button { border: none; background: transparent; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; width: 18px; height: 18px; border-radius: 50%; }
+  .chip button:hover { background: rgba(29,78,216,.12); }
+  .idm-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--line); background: var(--card); }
+  .idm-foot .pbtn, .idm-foot .tool-btn { height: 36px; padding: 0 16px; font-size: 13px; border-radius: 10px; }
+
+  .idgroup { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .idgroup:not(:first-child) { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .idgroup b { font-size: 10.5px; padding: 1px 8px; border-radius: 999px; }
+  .idgroup.ok b { background: #dcfce7; color: #15803d; } .idgroup.off b { background: #f1f5f9; color: #64748b; }
+  .idgroup.off ~ .idcard2 { opacity: .82; }
 </style>
 </head>
 <body>
@@ -372,28 +427,51 @@ no_cache_headers();
   </div>
 </div>
 
-<div class="mback" id="id-modal" onclick="if(event.target===this) this.classList.remove('open')">
-  <div class="mbox">
-    <div class="mhead"><b id="idm-title">Add Identity</b><button class="icon-btn" onclick="document.getElementById('id-modal').classList.remove('open')">✕</button></div>
-    <div class="mgrid">
-      <div class="full avrow"><span id="idm-av"></span>
-        <label class="tool-btn solid" style="cursor:pointer;margin:0">Upload picture<input type="file" accept="image/*" hidden onchange="ID.pickFile(this)"></label>
-        <button class="tool-btn" type="button" onclick="ID.setAvatar('')">Remove</button></div>
-      <label>Name *<input id="idm-name" placeholder="e.g. Ryan Foster" oninput="if(!ID.avatarUri) ID.setAvatar('')"></label>
-      <label>Status<select id="idm-status"><option value="active">Active</option><option value="paused">Paused</option></select></label>
-      <label class="full">Emails <span class="opt">comma separated</span><input id="idm-emails"></label>
-      <label class="full">Telegram <span class="opt">username or t.me link</span>
-        <input id="idm-tg" placeholder="@username or https://t.me/username" onchange="ID.fetchTg()" onblur="ID.fetchTg()">
-        <span class="opt" id="idm-tgmsg"></span></label>
-      <label>Phone <span class="opt">US</span><input id="idm-phone" placeholder="+1 (555) 123-4567" inputmode="tel" oninput="this.value=ID.usPhone(this.value)"></label>
-      <label>Phone provider<input id="idm-provider" list="idm-providers" placeholder="e.g. Google Voice">
-        <datalist id="idm-providers"><option>Google Voice</option><option>TextNow</option><option>T-Mobile</option><option>Verizon</option><option>AT&amp;T</option><option>Mint Mobile</option><option>Twilio</option><option>Hushed</option><option>Burner</option><option>TextFree</option></datalist></label>
-      <label>Media buyer ID<input id="idm-mb" placeholder="e.g. RF_SA_US_934831"></label>
-      <label>Domains <span class="opt">comma separated</span><input id="idm-domains"></label>
-      <label>FB pages <span class="opt">comma separated</span><input id="idm-fb"></label>
-      <label class="full">Notes<textarea id="idm-notes" rows="3"></textarea></label>
+<div class="mback" id="id-modal" onclick="if(event.target===this) ID.closeEdit()">
+  <div class="idm">
+    <div class="idm-hero">
+      <button class="icon-btn idm-x" onclick="ID.closeEdit()" title="Close">✕</button>
+      <label class="idm-avwrap" title="Upload picture">
+        <span id="idm-av"></span>
+        <span class="idm-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <input type="file" accept="image/*" hidden onchange="ID.pickFile(this)">
+      </label>
+      <div class="idm-hero-txt">
+        <div class="idm-kicker" id="idm-title">Edit Identity</div>
+        <input id="idm-name" class="idm-nameinput" placeholder="Full name" oninput="if(!ID.avatarUri) ID.setAvatar('')">
+        <div class="idm-statusseg" id="idm-statusseg">
+          <button type="button" data-v="active"><i></i>Active</button><button type="button" data-v="paused"><i></i>Paused</button>
+        </div>
+        <button type="button" class="idm-link" onclick="ID.setAvatar('')">Remove picture</button>
+      </div>
     </div>
-    <div class="mfoot"><button class="tool-btn solid" onclick="document.getElementById('id-modal').classList.remove('open')">Cancel</button><button class="pbtn" onclick="ID.save()">Save Identity</button></div>
+
+    <div class="idm-body">
+      <div class="idm-sec">
+        <div class="idm-sechead">Contact</div>
+        <div class="idm-field full"><span class="idm-lbl">Emails <em>press Enter after each</em></span><div class="chips" id="idm-emails" data-ph="name@example.com"></div></div>
+        <div class="idm-field full"><span class="idm-lbl">Telegram <em>the picture is pulled automatically</em></span>
+          <div class="pfx"><span>t.me/</span><input id="idm-tg" placeholder="username" onchange="ID.fetchTg()" onblur="ID.fetchTg()"></div>
+          <span class="idm-hint" id="idm-tgmsg"></span></div>
+        <div class="idm-field"><span class="idm-lbl">Phone <em>US</em></span><div class="pfx"><span>🇺🇸</span><input id="idm-phone" placeholder="+1 (555) 123-4567" inputmode="tel" oninput="this.value=ID.usPhone(this.value)"></div></div>
+        <div class="idm-field"><span class="idm-lbl">Phone provider</span><input id="idm-provider" list="idm-providers" placeholder="e.g. Google Voice">
+          <datalist id="idm-providers"><option>Google Voice</option><option>TextNow</option><option>T-Mobile</option><option>Verizon</option><option>AT&amp;T</option><option>Mint Mobile</option><option>Twilio</option><option>Hushed</option><option>Burner</option><option>TextFree</option></datalist></div>
+      </div>
+
+      <div class="idm-sec">
+        <div class="idm-sechead">Work</div>
+        <div class="idm-field full"><span class="idm-lbl">Media buyer ID</span><input id="idm-mb" class="mono-in" placeholder="e.g. RF_SA_US_934831"></div>
+        <div class="idm-field"><span class="idm-lbl">Domains</span><div class="chips" id="idm-domains" data-ph="risingmax.net"></div></div>
+        <div class="idm-field"><span class="idm-lbl">FB pages</span><div class="chips" id="idm-fb" data-ph="Daily Wellness"></div></div>
+      </div>
+
+      <div class="idm-sec">
+        <div class="idm-sechead">Notes</div>
+        <div class="idm-field full"><textarea id="idm-notes" rows="3" placeholder="Anything worth remembering about this account…"></textarea></div>
+      </div>
+    </div>
+
+    <div class="idm-foot"><button class="tool-btn solid" onclick="ID.closeEdit()">Cancel</button><button class="pbtn" onclick="ID.save()">Save Identity</button></div>
   </div>
 </div>
 
@@ -748,7 +826,7 @@ const ID = {
     $('id-status').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.status = b.dataset.v; $('id-status').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
     $('id-add').onclick = () => this.edit(null);
     $('id-cards').onchange = e => { const t = e.target; if (t.dataset && t.dataset.status) this.setStatus(t.dataset.status, t.value); };
-    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button, select')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); };
+    $('id-cards').onclick = e => { const c = e.target.closest('[data-open]'); if (c && !e.target.closest('button, select')) this.showPanel(c.dataset.open); const b = e.target.closest('[data-copy]'); if (b) this.copy(b.dataset.copy, b); const ed = e.target.closest('[data-edit]'); if (ed) this.edit(this.find(ed.dataset.edit)); };
     this.load();
   },
 
@@ -760,7 +838,7 @@ const ID = {
     $('id-kpis').innerHTML = chip('Identities', this.list.length) + chip('Active', this.list.filter(p => (p.status || 'active') === 'active').length, 'ok')
       + chip('Paused', this.list.filter(p => p.status === 'paused').length, 'warn');
 
-    $('id-cards').innerHTML = rows.map(p => {
+    const card = p => {
       const nets = this.netsOf(p.name), cnt = { active: 0, pending: 0, paused: 0 };
       nets.forEach(n => cnt[this.netState(n)]++);
       const live = this.offersOf(p.name).filter(o => o.enabled !== false).length;
@@ -774,6 +852,7 @@ const ID = {
       const icBars = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>';
       return `<div class="idcard2" data-open="${esc(p.name)}">
         <span class="blob tl"></span><span class="blob br"></span>
+        <button class="idedit" data-edit="${esc(p.name)}" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <select class="idst ${st}" data-status="${esc(p.name)}" title="Change status"><option value="active"${st === 'active' ? ' selected' : ''}>● Active</option><option value="paused"${st === 'paused' ? ' selected' : ''}>● Paused</option></select>
         <div class="idring">${this.avatar(p, 60)}</div>
         <div class="idn">${esc(p.name)}</div>
@@ -789,7 +868,14 @@ const ID = {
         <div class="idtags">${nets.map(n => `<span><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
         ${p.mediaBuyerId ? `<div class="idmb"><span class="muted">Media buyer ID</span> <span class="mono">${esc(p.mediaBuyerId)}</span> <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></div>` : ''}
       </div>`;
-    }).join('') || `<div class="muted">${this.loaded ? 'No identities match.' : 'Loading…'}</div>`;
+    };
+    // Active identities on top; paused ones in their own section below.
+    const act = rows.filter(p => (p.status || 'active') === 'active'), pau = rows.filter(p => p.status === 'paused');
+    const head = (t, n, cls) => `<div class="idgroup ${cls}"><span>${t}</span><b>${n}</b></div>`;
+    let out = '';
+    if (act.length) out += (pau.length ? head('Active', act.length, 'ok') : '') + act.map(card).join('');
+    if (pau.length) out += head('Paused', pau.length, 'off') + pau.map(card).join('');
+    $('id-cards').innerHTML = out || `<div class="muted">${this.loaded ? 'No identities match.' : 'Loading…'}</div>`;
   },
   find(name) { return this.list.find(p => this.lc(p.name) === this.lc(name)); },
   copy(text, btn) { navigator.clipboard.writeText(text).catch(() => {}); if (btn) { const o = btn.innerHTML; btn.innerHTML = '✓'; setTimeout(() => btn.innerHTML = o, 1000); } },
@@ -847,22 +933,49 @@ const ID = {
     this.editing = p ? p.name : null;
     $('idm-title').textContent = p ? 'Edit Identity' : 'Add Identity';
     $('idm-name').value = p ? p.name : '';
-    $('idm-emails').value = p ? this.emailsOf(p).join(', ') : '';
-    $('idm-tg').value = p ? p.telegram || '' : '';
+    this.chipsSet('idm-emails', p ? this.emailsOf(p) : []);
+    $('idm-tg').value = p ? (p.telegram || '').replace(/^@/, '') : '';
     $('idm-phone').value = p ? p.phone || '' : '';
     $('idm-provider').value = p ? p.phoneProvider || '' : '';
     this.lastTg = p ? (p.telegram || '') : '';
-    $('idm-status').value = p ? p.status || 'active' : 'active';
+    this.setEditStatus(p ? p.status || 'active' : 'active');
     $('idm-mb').value = p ? p.mediaBuyerId || '' : '';
-    $('idm-domains').value = p ? (p.domains || []).join(', ') : '';
-    $('idm-fb').value = p ? (p.fbPages || []).join(', ') : '';
+    this.chipsSet('idm-domains', p ? p.domains || [] : []);
+    this.chipsSet('idm-fb', p ? p.fbPages || [] : []);
     $('idm-notes').value = p ? p.notes || '' : '';
     this.setAvatar(p ? p.avatar || '' : '');
     $('idm-tgmsg').textContent = '';
     $('id-modal').classList.add('open');
     $('idm-name').focus();
   },
-  setAvatar(uri) { this.avatarUri = uri; $('idm-av').innerHTML = uri ? `<img class="idav" style="width:56px;height:56px" src="${uri}">` : `<span class="idav ini" style="width:56px;height:56px;font-size:20px">${esc(this.initials($('idm-name').value))}</span>`; },
+  setAvatar(uri) { this.avatarUri = uri; $('idm-av').innerHTML = uri ? `<img class="idav" style="width:88px;height:88px" src="${uri}">` : `<span class="idav ini" style="width:88px;height:88px;font-size:30px">${esc(this.initials($('idm-name').value || '?'))}</span>`; },
+  closeEdit() { $('id-modal').classList.remove('open'); },
+  setEditStatus(v) { this.editStatus = v; $('idm-statusseg').querySelectorAll('button').forEach(b => { b.className = b.dataset.v === v ? 'on ' + v : ''; b.onclick = () => this.setEditStatus(b.dataset.v); }); },
+  // Chip inputs: type and press Enter or comma; Backspace on an empty box removes the last chip.
+  chipsSet(id, arr) {
+    const box = $(id);
+    box.innerHTML = '';
+    (arr || []).forEach(v => this.chipAdd(box, v));
+    const inp = document.createElement('input');
+    inp.placeholder = box.dataset.ph || '';
+    inp.onkeydown = e => {
+      if ((e.key === 'Enter' || e.key === ',' || e.key === 'Tab') && inp.value.trim()) { e.preventDefault(); this.chipAdd(box, inp.value); inp.value = ''; }
+      else if (e.key === 'Backspace' && !inp.value) { const last = box.querySelectorAll('.chip'); if (last.length) last[last.length - 1].remove(); }
+    };
+    inp.onblur = () => { if (inp.value.trim()) { this.chipAdd(box, inp.value); inp.value = ''; } };
+    inp.onpaste = () => setTimeout(() => { const parts = inp.value.split(/[,\n]/); if (parts.length > 1) { parts.forEach(x => this.chipAdd(box, x)); inp.value = ''; } }, 0);
+    box.appendChild(inp);
+    box.onclick = e => { if (e.target === box) inp.focus(); };
+  },
+  chipAdd(box, v) {
+    v = String(v).trim().replace(/,$/, ''); if (!v) return;
+    if ([...box.querySelectorAll('.chip')].some(c => c.dataset.v.toLowerCase() === v.toLowerCase())) return;
+    const c = document.createElement('span'); c.className = 'chip'; c.dataset.v = v;
+    c.innerHTML = esc(v) + '<button type="button" title="Remove">×</button>';
+    c.querySelector('button').onclick = () => c.remove();
+    const inp = box.querySelector('input'); box.insertBefore(c, inp || null);
+  },
+  chipsGet(id) { const box = $(id); const extra = (box.querySelector('input') || {}).value || ''; return [...box.querySelectorAll('.chip')].map(c => c.dataset.v).concat(extra.trim() ? [extra.trim()] : []); },
   pickFile(input) {
     const f = input.files && input.files[0]; if (!f) return;
     const img = new Image(), rd = new FileReader();
@@ -897,7 +1010,7 @@ const ID = {
     $('idm-tgmsg').textContent = 'Getting the picture from Telegram…';
     try {
       const r = await this.post({ _action: 'tgfetch', telegram: v });
-      $('idm-tg').value = '@' + r.username;
+      $('idm-tg').value = r.username;
       this.lastTg = $('idm-tg').value;
       if (r.avatar) this.setAvatar(r.avatar);
       $('idm-tgmsg').textContent = r.avatar ? '✓ Picture added from Telegram' : (r.found ? '@' + r.username + ' has no public picture' : 'No public Telegram profile for @' + r.username);
@@ -910,10 +1023,10 @@ const ID = {
       if (!confirm('Rename "' + this.editing + '" to "' + name + '"? Every network and offer using the old name will be renamed too.')) return;
     }
     try {
-      await this.post({ _action: 'save', originalName: this.editing || '', name, emails: $('idm-emails').value, telegram: $('idm-tg').value.trim(),
-        phone: $('idm-phone').value.trim(), phoneProvider: $('idm-provider').value.trim(), status: $('idm-status').value, mediaBuyerId: $('idm-mb').value.trim(),
-        domains: $('idm-domains').value, fbPages: $('idm-fb').value, notes: $('idm-notes').value, avatar: this.avatarUri || '' });
-      $('id-modal').classList.remove('open');
+      await this.post({ _action: 'save', originalName: this.editing || '', name, emails: this.chipsGet('idm-emails'), telegram: $('idm-tg').value.trim(),
+        phone: $('idm-phone').value.trim(), phoneProvider: $('idm-provider').value.trim(), status: this.editStatus, mediaBuyerId: $('idm-mb').value.trim(),
+        domains: this.chipsGet('idm-domains'), fbPages: this.chipsGet('idm-fb'), notes: $('idm-notes').value, avatar: this.avatarUri || '' });
+      this.closeEdit();
       if (this.open_ && this.editing && this.lc(this.open_) === this.lc(this.editing)) this.open_ = name;
       await this.load();
     } catch (e) { alert('Save failed: ' + e.message); }
