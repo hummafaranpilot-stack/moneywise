@@ -566,6 +566,17 @@ no_cache_headers();
   .lb-prow.req input { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
   .lb-prow input:not(:placeholder-shown) { background: var(--blue-soft); }
   .lb-hide { display: none !important; }
+  .lb-tabs { display: flex; justify-content: center; gap: 4px; margin: 2px auto 0; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; width: max-content; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .lb-tabs button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: 600 13px Inter, sans-serif; cursor: pointer; transition: background .15s, color .15s; }
+  .lb-tabs button svg { width: 15px; height: 15px; }
+  .lb-tabs button:hover { color: var(--text); }
+  .lb-tabs button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.3); }
+  .lb-tc { font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--bg); color: var(--muted); }
+  .lb-tc:empty { display: none; }
+  .lb-tabs button.on .lb-tc { background: rgba(255,255,255,.25); color: #fff; }
+  .lb-pane { display: flex; flex-direction: column; gap: 18px; }
+  .lb-pane[style*="none"] { display: none !important; }
+  #lb-msg a { color: var(--blue); font-weight: 600; }
   #lb-s4 { animation: lbIn .3s ease; }
   @keyframes lbIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .lb-next { margin-top: 4px; font-size: 12px; color: var(--muted); text-align: center; border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
@@ -1759,7 +1770,7 @@ const PL = {
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------
 const LB = {
-  offers: [], nets: [], offerId: '', rows: [], pb: {}, pbFrom: {}, linkSig: null, dirty: false, hq: '',
+  offers: [], nets: [], offerId: '', rows: [], pb: {}, pbFrom: {}, linkSig: null, dirty: false, hq: '', tab: 'build',
   // Macros the admin picks for each network parameter, with what fills them.
   MACROS: [
     ['Click ID', [['{clickid}', 'Click ID'], ['{fbclid}', 'Facebook click ID'], ['{gclid}', 'Google click ID'], ['{ttclid}', 'TikTok click ID']]],
@@ -1821,6 +1832,8 @@ const LB = {
         <h2>Link Builder</h2>
         <p>Build an offer's traffic link and its postback in four steps</p>
       </div>
+      <div class="lb-tabs" id="lb-tabs"><button type="button" data-tab="build">${I.plus}Build Link</button><button type="button" data-tab="hist"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>History<span class="lb-tc" id="lb-tc"></span></button></div>
+      <div id="lb-build" class="lb-pane">
       <div class="lb-steps" id="lb-steps"></div>
       <section class="oe-box" id="lb-s1">
         <header><span class="oe-n">1</span><div><b>Offer</b><small>Choose the offer to build its traffic link</small></div></header>
@@ -1848,11 +1861,14 @@ const LB = {
         <div id="lb-pbout" style="margin-top:14px"></div>
       </section>
       <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><button class="pbtn" id="lb-saveb">Save for this offer</button></div>
+      </div>
+      <div id="lb-histv" class="lb-pane">
       <section class="oe-box lb-hist">
         <header><span class="oe-n">${I.check || '✓'}</span><div><b>Saved setups</b><small>Offers whose link and postback are set up</small></div>
           <span class="grow"></span><input id="lb-hq" class="lb-hq" placeholder="Search offers…"></header>
         <div id="lb-hist"></div>
       </section>
+      </div>
     </div>`;
   },
   async mount() {
@@ -1865,6 +1881,8 @@ const LB = {
     $('lb-s4').oninput = e => { const k = e.target.dataset.pb; if (!k) return; this.pb[k] = e.target.value.trim(); this.touch(); this.pbOut(); };
     $('lb-saveb').onclick = () => this.save();
     $('lb-hq').oninput = e => { this.hq = this.lc(e.target.value); this.hist(); };
+    $('lb-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) this.setTab(b.dataset.tab); };
+    this.setTab(this.tab);
     document.querySelector('.lb').onclick = e => {
       const b = e.target.closest('[data-copy]');
       if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); return; }
@@ -1880,6 +1898,12 @@ const LB = {
     $('lb-offer').innerHTML = '<option value="">— choose an offer —</option>'
       + [['fav', '★ Favourites'], ['ready', 'Ready to Launch'], ['other', 'All other offers']].map(([k, l]) => { const g = grp(k); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; }).join('');
     $('lb-offer').value = this.offerId;
+  },
+  setTab(t) {
+    this.tab = t;
+    document.querySelectorAll('#lb-tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('lb-build').style.display = t === 'build' ? '' : 'none';
+    $('lb-histv').style.display = t === 'hist' ? '' : 'none';
   },
   touch() { this.dirty = true; $('lb-msg').textContent = 'Changed, not saved.'; },
   pick(id) {
@@ -2022,13 +2046,13 @@ const LB = {
     try {
       await this.post(o, { params, postback, lbSavedAt: new Date().toISOString() });
       this.dirty = false; this.fillSelect(); this.hist(o.id);
-      $('lb-msg').textContent = '✓ Saved. It is listed under Saved setups below.';
+      $('lb-msg').innerHTML = '✓ Saved. <a href="#" onclick="LB.setTab(\'hist\');return false">See it in History</a>';
     } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
     this.steps();
   },
   edit(id) {
     if (id !== this.offerId && this.dirty && !confirm('Changes on this offer are not saved. Leave them?')) return;
-    $('lb-offer').value = id; this.pick(id);
+    this.setTab('build'); $('lb-offer').value = id; this.pick(id);
     $('lb-s1').scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
   async remove(id) {
@@ -2059,6 +2083,7 @@ const LB = {
       </div>`;
     }).join('')) || `<div class="muted" style="text-align:center;padding:18px 0">${all.length ? 'No saved setup matches the search.' : 'No offer is set up yet. Saved setups appear here.'}</div>`;
     const c = document.querySelector('.lb-hist header small'); if (c) c.textContent = all.length + ' offer' + (all.length === 1 ? '' : 's') + ' with link and postback set up';
+    $('lb-tc').textContent = all.length || '';
   },
 };
 
