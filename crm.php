@@ -355,6 +355,14 @@ no_cache_headers();
   .idgroup b { font-size: 10.5px; padding: 1px 8px; border-radius: 999px; }
   .idgroup.ok b { background: #dcfce7; color: #15803d; } .idgroup.off b { background: #f1f5f9; color: #64748b; }
   .idgroup.off ~ .idcard2 { opacity: .82; }
+
+  .idnets { padding-top: 2px; }
+  .idnets + .idnets { margin-top: 10px; padding-top: 10px; border-top: 1px solid #edf1f6; }
+  .idnets-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .idnets.off .idtags span { opacity: .6; }
+  .idtags span.pending { background: #fffbeb; }
+  .idtags em { font-style: normal; font-size: 9.5px; color: #b45309; font-weight: 600; }
+  .idtags .none { background: none !important; font-size: 11px; }
 </style>
 </head>
 <body>
@@ -868,7 +876,14 @@ const ID = {
         <div class="idsub">
           <span>${icClock}${cnt.pending} Pending</span><span>${icPause}${cnt.paused} Paused</span>
         </div>
-        <div class="idtags">${nets.map(n => `<span><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}</span>`).join('') || '<span class="muted">No networks</span>'}</div>
+        ${(() => {
+          // Running networks (Active + Pending) first; Paused ones below a line.
+          const pill = n => `<span class="${this.netState(n)}"><i style="background:${esc(n.color || '#94a3b8')}"></i>${esc(n.name)}${this.netState(n) === 'pending' ? ' <em>pending</em>' : ''}</span>`;
+          const run = nets.filter(n => this.netState(n) !== 'paused'), off = nets.filter(n => this.netState(n) === 'paused');
+          if (!nets.length) return '<div class="idtags"><span class="muted">No networks</span></div>';
+          return `<div class="idnets"><div class="idnets-h">Active &amp; Pending</div><div class="idtags">${run.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`
+            + `<div class="idnets off"><div class="idnets-h">Paused</div><div class="idtags">${off.map(pill).join('') || '<span class="muted none">None</span>'}</div></div>`;
+        })()}
         ${p.mediaBuyerId ? `<div class="idmb"><span class="muted">Media buyer ID</span> <span class="mono">${esc(p.mediaBuyerId)}</span> <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button></div>` : ''}
       </div>`;
     };
@@ -900,7 +915,10 @@ const ID = {
         <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + (p.phoneProvider ? ` <span class="tag">${esc(p.phoneProvider)}</span>` : '') + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
         <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
       </div>
-      <div class="dsec"><h4>Networks (${nets.length})</h4>${nets.map(n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`).join('') || '<div class="muted">None</div>'}</div>
+      ${(() => { const row = n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`;
+        const run = nets.filter(n => this.netState(n) !== 'paused'), off = nets.filter(n => this.netState(n) === 'paused');
+        return `<div class="dsec"><h4>Networks · Active &amp; Pending (${run.length})</h4>${run.map(row).join('') || '<div class="muted">None</div>'}</div><div class="dsec"><h4>Networks · Paused (${off.length})</h4>${off.map(row).join('') || '<div class="muted">None</div>'}</div>`; })()}
+      <div class="dsec" style="display:none"><h4>Networks (${nets.length})</h4>${nets.map(n => `<div class="drow"><span><span class="ndot" style="background:${esc(n.color || '#94a3b8')}"></span>${esc(n.name)}</span><span>${esc(n.paymentTerms || '')} ${pillSt(this.netState(n))}</span></div>`).join('') || '<div class="muted">None</div>'}</div>
       <div class="dsec"><h4>Offers (${offers.length})</h4>${offers.map(o => {
           const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + (dom === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
           return `<div class="drow"><span>${o.enabled === false ? '<span class="muted">' + esc(o.name) + ' (off)</span>' : esc(o.name)}${o.prelander ? ` <span class="ndot" title="Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}" style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></span>` : ''}</span><span><button class="mini" data-copy="${esc(link)}">${I.copy}Link</button></span></div>`; }).join('') || '<div class="muted">None</div>'}</div>
