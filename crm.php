@@ -602,8 +602,9 @@ no_cache_headers();
   .db-col { position: absolute; bottom: 0; top: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; }
   .db-col i { display: block; width: 100%; max-width: 26px; min-height: 0; border-radius: 4px 4px 0 0; transition: opacity .15s; }
   .db-col:hover i { opacity: .75; } .db-col:hover { background: color-mix(in srgb, var(--blue) 6%, transparent); }
-  .db-xax { position: relative; height: 18px; }
-  .db-xax span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .db-xax { position: relative; height: 32px; }
+  .db-xax small { display: block; font-size: 9.5px; opacity: .75; margin-top: 1px; }
+  .db-xax span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; text-align: center; line-height: 1.2; }
   .db-tip { position: absolute; display: none; pointer-events: none; z-index: 5; background: #0f172a; color: #fff; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
   .db-al { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; padding: 9px 10px; border-radius: 10px; margin-bottom: 6px; background: var(--bg); }
   .db-al.bad { background: var(--red-soft); } .db-al.warn { background: var(--amber-soft); }
@@ -2038,6 +2039,15 @@ const DB = {
     if (byDay) return this.ny(k + 'T12:00:00Z', long ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
     const h = +k; return (h % 12 || 12) + (long ? ':00' : '') + (h < 12 ? ' AM' : ' PM');
   },
+  // Pakistan time of an hour slot of a one-day chart (d.from is 12:00 AM New York that day).
+  slotPk(k, d, long) {
+    const t = new Date(new Date(d.from).getTime() + (+k) * 3600e3);
+    return t.toLocaleString('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', ...(long ? { minute: '2-digit' } : {}) }) + ' PKT';
+  },
+  // X-axis label: NY on top, PKT below for hourly charts.
+  axis(k, d) { return d.byDay ? esc(this.slot(k, true)) : `${esc(this.slot(k, false))}<small>${esc(this.slotPk(k, d))}</small>`; },
+  // Tooltip time: "2:00 PM NY · 12:00 AM PKT" (or the day).
+  tipTime(k, d) { return d.byDay ? this.slot(k, true, true) : this.slot(k, false, true) + ' NY · ' + this.slotPk(k, d, true); },
   hover(box) {
     const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; box.appendChild(tipEl); box.style.position = 'relative';
     box.onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = box.getBoundingClientRect(); tipEl.style.left = Math.max(0, Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth)) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
@@ -2149,8 +2159,8 @@ const DB = {
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
     const d = this.data, s = d.series;
-    const lab = k => this.slot(k, d.byDay);
-    const tip = x => this.slot(x.key, d.byDay, true);
+    const lab = k => this.axis(k, d);
+    const tip = x => this.tipTime(x.key, d);
     const one = (key, title, color, fmt) => {
       const max = Math.max(1, ...s.map(x => x[key])), W = 100 / s.length, total = s.reduce((a, x) => a + x[key], 0);
       const every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
@@ -2365,8 +2375,8 @@ const CK = {
     $('ck-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
     // Chart: valid clicks per hour/day, blocked in the tooltip (one measure, one axis).
     const s = d.series, max = Math.max(1, ...s.map(x => x.valid)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
-    const lab = k => DB.slot(k, d.byDay);
-    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.valid)} valid · ${DB.num(x.blocked)} blocked`;
+    const lab = k => DB.axis(k, d);
+    const tip = x => DB.tipTime(x.key, d) + `: ${DB.num(x.valid)} valid · ${DB.num(x.blocked)} blocked`;
     $('ck-chsub').textContent = (d.byDay ? 'Valid clicks per day' : 'Valid clicks per hour') + ' · hover for blocked';
     $('ck-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.valid / max * 100}%;background:var(--blue)"></i></div>`).join('')}</div>
       <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
@@ -2530,10 +2540,10 @@ const CV = {
     $('cv-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
     // Chart: conversions per hour/day; payout in the tooltip (one measure, one axis).
     const s = d.series, max = Math.max(1, ...s.map(x => x.conv)), W = 100 / s.length, every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
-    const tip = x => DB.slot(x.key, d.byDay, true) + `: ${DB.num(x.conv)} conversions (${DB.num(x.approved)} approved)`;
+    const tip = x => DB.tipTime(x.key, d) + `: ${DB.num(x.conv)} conversions (${DB.num(x.approved)} approved)`;
     $('cv-chsub').textContent = (d.byDay ? 'Per day' : 'Per hour') + ' · hover for approved';
     $('cv-chart').innerHTML = `<div class="db-ch"><div class="db-plot" style="height:150px"><span class="db-ymax">${DB.num(max)}</span>${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}"><i style="height:${x.conv / max * 100}%;background:var(--teal)"></i></div>`).join('')}</div>
-      <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? DB.slot(x.key, d.byDay) : ''}</span>`).join('')}</div></div>`;
+      <div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? DB.axis(x.key, d) : ''}</span>`).join('')}</div></div>`;
     DB.hover($('cv-chart'));
     const B = d.breakdowns || {};
     const card = (title, list, opt = {}) => {
