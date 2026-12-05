@@ -11,6 +11,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/postbacks.php';
 require_once __DIR__ . '/includes/network-hold.php';
+require_once __DIR__ . '/includes/bots.php';
 require_login_api();
 no_cache_headers();
 
@@ -56,6 +57,9 @@ $offersById = [];
 foreach ($offers as $o) $offersById[$o['id']] = $o;
 $networks = networks_list();
 $clicks = db_read('clicks-log.json', []);
+// Bots were redirected but are not valid clicks: they get counted apart (see includes/bots.php).
+foreach ($clicks as &$c) { if (!empty($c['valid']) && ($b = click_bot($c))) { $c['valid'] = false; $c['_bot'] = $b; } }
+unset($c);
 $clickById = [];
 foreach ($clicks as $c) { if (($c['s2'] ?? '') !== '') $clickById[$c['s2']] = $c; }
 
@@ -93,10 +97,10 @@ $conversions = array_values(array_filter($conversions, fn($c) => strtotime($c['t
 
 // ---------- totals ----------
 function empty_totals() {
-    return ['clicks' => 0, 'valid' => 0, 'blocked' => 0, 'conv' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0,
+    return ['clicks' => 0, 'valid' => 0, 'blocked' => 0, 'bots' => 0, 'conv' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0,
             'approvedUsd' => 0.0, 'pendingUsd' => 0.0];
 }
-function add_click(&$t, $c) { $t['clicks']++; if (!empty($c['valid'])) $t['valid']++; else $t['blocked']++; }
+function add_click(&$t, $c) { $t['clicks']++; if (!empty($c['_bot'])) $t['bots']++; elseif (!empty($c['valid'])) $t['valid']++; else $t['blocked']++; }
 function add_conv(&$t, $c) {
     $t['conv']++;
     if ($c['status'] === 'approved') { $t['approved']++; $t['approvedUsd'] += $c['payout']; }
@@ -129,7 +133,7 @@ foreach ($clicks as $c) {
         add_click($cur, $c);
         $offerRow($id); add_click($offerStats[$id], $c);
         if (!empty($c['valid'])) { $k = bucket_key($t, $byDay, $tz); if (isset($series[$k])) $series[$k]['valid']++; }
-        else { $r = $c['reason'] ?? 'other'; $blockedReasons[$r] = ($blockedReasons[$r] ?? 0) + 1; }
+        elseif (empty($c['_bot'])) { $r = $c['reason'] ?? 'other'; $blockedReasons[$r] = ($blockedReasons[$r] ?? 0) + 1; }
     } elseif ($t >= $ps && $t < $pe) add_click($prev, $c);
     if (!empty($c['valid'])) {
         $favRow($id);

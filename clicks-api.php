@@ -13,6 +13,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/postbacks.php';
 require_once __DIR__ . '/includes/ua.php';
+require_once __DIR__ . '/includes/bots.php';
 require_login_api();
 no_cache_headers();
 
@@ -52,12 +53,12 @@ $pbAll = db_read('postbacks.json', []);
 $convByClick = conversions_by_click($pbAll);          // counted (Settings date onward): totals and the Converted filter
 $convShown = conversions_by_click($pbAll, true);      // every conversion postback: shown on the click
 
-$totals = ['total' => 0, 'valid' => 0, 'blocked' => 0, 'prelander' => 0, 'converted' => 0, 'uniqueIps' => 0, 'withDevice' => 0];
+$totals = ['total' => 0, 'valid' => 0, 'blocked' => 0, 'bots' => 0, 'prelander' => 0, 'converted' => 0, 'uniqueIps' => 0, 'withDevice' => 0];
 $ips = [];
 $series = [];
 if ($byDay) { for ($d = $start; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['valid' => 0, 'blocked' => 0]; }
 else { for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['valid' => 0, 'blocked' => 0]; }
-$bd = ['device' => [], 'os' => [], 'browser' => [], 'app' => [], 'state' => [], 'offer' => [], 'placement' => [], 'reason' => [], 'isp' => []];
+$bd = ['device' => [], 'os' => [], 'browser' => [], 'app' => [], 'state' => [], 'offer' => [], 'placement' => [], 'reason' => [], 'isp' => [], 'bot' => []];
 $inc = function ($k, $v) use (&$bd) { if ($v === null || $v === '') return; $bd[$k][$v] = ($bd[$k][$v] ?? 0) + 1; };
 $rows = [];
 
@@ -66,10 +67,13 @@ foreach (db_read('clicks-log.json', []) as $c) {
     if (!$t || $t < $s0 || $t >= $e0) continue;
     $id = $c['offerId'] ?? '';
     if ($fOffer !== '' && $id !== $fOffer) continue;
-    $valid = !empty($c['valid']);
+    // A bot passed our checks and was redirected, but is not counted as a valid click.
+    $bot = !empty($c['valid']) ? click_bot($c) : null;
+    $valid = !empty($c['valid']) && !$bot;
     $conv = ($c['s2'] ?? '') !== '' ? ($convByClick[$c['s2']] ?? null) : null;
     if ($fStatus === 'valid' && !$valid) continue;
-    if ($fStatus === 'blocked' && $valid) continue;
+    if ($fStatus === 'blocked' && (!empty($c['valid']))) continue;
+    if ($fStatus === 'bot' && !$bot) continue;
     if ($fStatus === 'prelander' && empty($c['prelander'])) continue;
     if ($fStatus === 'converted' && !$conv) continue;
 
@@ -81,13 +85,13 @@ foreach (db_read('clicks-log.json', []) as $c) {
     $campaign = $real($ck ? ($params[$ck] ?? null) : null) ?? $real($params['campaign_id'] ?? null);
 
     $totals['total']++;
-    $valid ? $totals['valid']++ : $totals['blocked']++;
+    if ($bot) $totals['bots']++; elseif ($valid) $totals['valid']++; else $totals['blocked']++;
     if (!empty($c['prelander'])) $totals['prelander']++;
     if ($conv) $totals['converted']++;
     if (!empty($c['ua'])) $totals['withDevice']++;
     if (!empty($c['ip'])) $ips[$c['ip']] = 1;
     $k = (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
-    if (isset($series[$k])) $series[$k][$valid ? 'valid' : 'blocked']++;
+    if (isset($series[$k])) $series[$k][$valid ? 'valid' : 'blocked']++;   // bots go with blocked in the chart tooltip
 
     if (!empty($c['ua'])) {
         // Families for the charts: "iOS 17", "Android 14", "Windows", "macOS"; browsers without version.
@@ -103,14 +107,15 @@ foreach (db_read('clicks-log.json', []) as $c) {
     if ($valid) $inc('state', $c['region'] ?? null);
     $inc('offer', $id);
     $inc('placement', $placement);
-    if (!$valid) $inc('reason', $c['reason'] ?? 'other');
+    if (!$valid && !$bot) $inc('reason', $c['reason'] ?? 'other');
+    if ($bot) $inc('bot', $bot);
     $inc('isp', $c['isp'] ?? null);
 
     if ($q !== '') {
         $hay = strtolower(implode(' ', [$c['ip'] ?? '', $c['city'] ?? '', $c['region'] ?? '', $c['zip'] ?? '', $c['s2'] ?? '', $c['isp'] ?? '', $id, $offers[$id]['name'] ?? '', $ua['os'], $ua['browser'], $ua['model'], $placement ?? '']));
         if (strpos($hay, $q) === false) continue;
     }
-    $rows[] = $c + ['_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => ($c['s2'] ?? '') !== '' ? ($convShown[$c['s2']] ?? null) : null];
+    $rows[] = $c + ['_bot' => $bot, '_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => ($c['s2'] ?? '') !== '' ? ($convShown[$c['s2']] ?? null) : null];
 }
 $totals['uniqueIps'] = count($ips);
 
@@ -123,7 +128,7 @@ $out = array_map(function ($c) use ($offers) {
         'ts' => $c['ts'], 'offerId' => $c['offerId'] ?? '', 'offerName' => $o['name'] ?? ($c['offerId'] ?? ''), 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '', 'offerDomain' => $o['domain'] ?? '',
         'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
         'ip' => $c['ip'] ?? '', 'country' => $c['country'] ?? null, 'region' => $c['region'] ?? null, 'city' => $c['city'] ?? null, 'zip' => $c['zip'] ?? null,
-        'valid' => !empty($c['valid']), 'reason' => $c['reason'] ?? null, 'prelander' => !empty($c['prelander']), 's2' => $c['s2'] ?? '',
+        'valid' => !empty($c['valid']) && !$c['_bot'], 'bot' => $c['_bot'], 'reason' => $c['reason'] ?? null, 'prelander' => !empty($c['prelander']), 's2' => $c['s2'] ?? '',
         'device' => $c['_ua']['device'], 'os' => $c['_ua']['os'], 'browser' => $c['_ua']['browser'], 'app' => $c['_ua']['app'], 'model' => $c['_ua']['model'],
         'ua' => $c['ua'] ?? '', 'ref' => $c['ref'] ?? '', 'lang' => $c['lang'] ?? '', 'host' => $c['host'] ?? '', 'params' => $c['params'] ?? null,
         'isp' => $c['isp'] ?? null, 'org' => $c['org'] ?? null, 'mobile' => $c['mobile'] ?? null, 'proxy' => $c['proxy'] ?? null, 'hosting' => $c['hosting'] ?? null,

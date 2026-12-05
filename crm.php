@@ -132,6 +132,7 @@ no_cache_headers();
   td.user { display: flex; align-items: center; gap: 10px; font-weight: 500; }
   td.email { color: var(--muted); }
   .status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .st-bot { background: #eef2f7; color: #475569; } body.dark .st-bot { background: #1e293b; color: #94a3b8; }
   .st-approved { background: var(--green-soft); color: var(--green-ink); }
   .st-pending { background: var(--amber-soft); color: var(--amber-ink); }
   .st-rejected { background: var(--red-soft); color: var(--red); }
@@ -753,6 +754,22 @@ no_cache_headers();
   .sp-pb { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
   .sp-pbf { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; } .sp-pbf .grow { flex: 1; } .sp-pbf a.mini { text-decoration: none; }
   .sp-hint { font-size: 11.5px; color: var(--muted); }
+  body[data-route="activity"] #page-title, body[data-route="activity"] #crumbs { display: none; }
+  .al-day { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 14px 4px 6px; }
+  .al-day:first-child { padding-top: 0; }
+  .al-row { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; cursor: pointer; border-left: 3px solid var(--blue); }
+  .al-row.created { border-left-color: #22c55e; } .al-row.deleted { border-left-color: #ef4444; }
+  .al-row:hover { background: var(--bg); }
+  .al-top { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+  .al-ic { font-size: 16px; width: 24px; text-align: center; flex: none; }
+  .al-main { flex: 1; min-width: 0; } .al-main b { font-size: 13px; font-weight: 500; } .al-main b span { font-weight: 700; }
+  .al-main small { display: block; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .al-auto { font-size: 10.5px; font-weight: 700; background: var(--bg); color: var(--muted); border-radius: 999px; padding: 2px 8px; }
+  .al-when { text-align: right; font-size: 12px; flex: none; }
+  .al-det { display: none; padding: 0 12px 12px 46px; cursor: default; } .al-row.open .al-det { display: block; }
+  .al-det td { white-space: normal; word-break: break-word; vertical-align: top; }
+  .al-from .mono { color: #b91c1c; text-decoration: line-through; text-decoration-color: rgba(185,28,28,.4); } .al-to .mono { color: var(--green-ink); }
+  .al-meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
   .mgrid label small { font-weight: 400; font-size: 11px; }
   @media (max-width: 900px) { .sp-grid { grid-template-columns: 1fr; } .sp-k4 { grid-template-columns: repeat(2, 1fr); } }
 
@@ -901,6 +918,7 @@ no_cache_headers();
 
     <div class="side-head">TOOLS</div>
     <a class="nav-item" href="#settings" data-route="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    <a class="nav-item" href="#activity" data-route="activity"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity log</a>
   </div>
   <div class="side-user">
     <div class="avatar" id="side-av" style="background:var(--blue)">SA</div>
@@ -1125,6 +1143,7 @@ const VIEWS = {
   'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', live: true, render: () => FBP.html(), mount: () => FBP.mount() },
 
   settings: { group: 'Tools', title: 'Settings', live: true, render: () => ST.html(), mount: () => ST.mount() },
+  activity: { group: 'Tools', title: 'Activity log', live: true, render: () => AL.html(), mount: () => AL.mount() },
 };
 
 
@@ -2037,6 +2056,11 @@ const DB = {
       return `<button type="button" class="db-cv st-${v.status === 'declined' ? 'rejected' : v.status === 'approved' ? 'approved' : 'pending'}" data-cv="${esc(c.s2)}" title="Conversion postback received (${esc(v.status)}). Open its details">`
         + `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="7.5 12.5 10.5 15.5 16.5 9"/></svg>Conv.${amt ? ' ' + esc(amt) : ''}</button>`;
     }
+    return this.status(c);
+  },
+  // Redirected / Pre-lander / Bot / Blocked, without the conversion.
+  status(c) {
+    if (c.bot) return `<span class="status st-bot" title="${esc(c.bot)}: redirected so ad review works, but not counted as a click">🤖 ${esc(c.bot)}</span>`;
     return c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`;
   },
   time(iso) {
@@ -2111,7 +2135,7 @@ const DB = {
     };
     const blocked = Object.entries(d.blockedReasons || {}).map(([k, v]) => k + ' ' + v).join(', ');
     const tiles = [
-      ['Clicks (valid US)', this.num(t.valid), delta(t.valid, p.valid), t.blocked ? `<span title="${esc(blocked)}">${this.num(t.blocked)} blocked</span>` : 'none blocked'],
+      ['Clicks (valid US)', this.num(t.valid), delta(t.valid, p.valid), `<span title="${esc(blocked)}">${this.num(t.blocked)} blocked</span> · <span title="Facebook crawler, bots and data-center visits: redirected, not counted">${this.num(t.bots || 0)} bots</span>`],
       ['Conversions', this.num(t.conv), delta(t.conv, p.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
       ['Approved', this.num(t.approved), delta(t.approved, p.approved), 'conversions approved'],
       ['Pending', this.num(t.pending), delta(t.pending, p.pending), 'waiting for approval'],
@@ -2147,12 +2171,12 @@ const DB = {
     const l = this.data.topOffers || [], t = this.data.totals, max = Math.max(1, ...l.map(o => o.valid));
     const dup = {}; l.forEach(o => { dup[o.name] = (dup[o.name] || 0) + 1; });
     const sum = k => l.reduce((a, o) => a + (o[k] || 0), 0);
-    const V = sum('valid'), BL = sum('blocked'), C = sum('conv');
+    const V = sum('valid'), BL = sum('blocked'), BT = sum('bots'), C = sum('conv');
     $('db-top').innerHTML = l.length ? `<table class="db-tbl db-offt"><thead><tr><th>Offer</th><th>Valid clicks</th><th class="n">Conv</th><th class="n">Approved</th><th class="n">Pending</th><th class="n">CR</th></tr></thead><tbody>
       ${l.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${o.exists ? esc(o.network || '—') + (dup[o.name] > 1 ? ' · ' + esc(o.id) : '') : 'not an offer (wrong link)'}</small></div></div></td>
-        <td class="db-clk"><div><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em>${o.blocked ? `<small>+${this.num(o.blocked)} blocked</small>` : ''}</div><i><u style="width:${o.valid / max * 100}%"></u></i></td>
+        <td class="db-clk"><div><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em>${o.blocked || o.bots ? `<small>${[o.blocked ? '+' + this.num(o.blocked) + ' blocked' : '', o.bots ? '+' + this.num(o.bots) + ' bots' : ''].filter(Boolean).join(' · ')}</small>` : ''}</div><i><u style="width:${o.valid / max * 100}%"></u></i></td>
         <td class="n">${this.num(o.conv)}</td><td class="n ok">${this.num(o.approved)}</td><td class="n">${this.num(o.pending)}</td><td class="n">${o.cr}%</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL ? `<small>+ ${this.num(BL)} blocked = ${this.num(V + BL)} all</small>` : ''}</div></td>
+      <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL || BT ? `<small>${BL ? '+ ' + this.num(BL) + ' blocked ' : ''}${BT ? '+ ' + this.num(BT) + ' bots ' : ''}= ${this.num(V + BL + BT)} all</small>` : ''}</div></td>
         <td class="n"><b>${this.num(C)}</b></td><td class="n ok"><b>${this.num(sum('approved'))}</b></td><td class="n"><b>${this.num(sum('pending'))}</b></td><td class="n"><b>${V ? Math.round(C / V * 10000) / 100 : 0}%</b></td></tr></tfoot></table>`
       : '<div class="db-empty">No clicks or conversions in this range.</div>';
   },
@@ -2226,7 +2250,7 @@ const DB = {
 // ---------- Clicks (live: clicks-api.php, all in New York time) ----------
 const CK = {
   range: 'today', offer: '', status: '', q: '', page: 1, data: null, rows: [], seq: 0, qTimer: null,
-  STATUS: [['', 'All clicks'], ['valid', 'Valid (US)'], ['blocked', 'Blocked'], ['prelander', 'Saw pre-lander'], ['converted', 'Converted']],
+  STATUS: [['', 'All clicks'], ['valid', 'Valid (US)'], ['blocked', 'Blocked'], ['bot', 'Bots (redirected)'], ['prelander', 'Saw pre-lander'], ['converted', 'Converted']],
   REASON: { 'non-us-ip': 'Non-US IP', 'geo-lookup-failed': 'Geo lookup failed', 'offer-not-found': 'Offer not found', 'offer-disabled': 'Offer disabled', 'network-disabled': 'Network disabled' },
   DEV: {
     Mobile: '<svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>',
@@ -2331,11 +2355,11 @@ const CK = {
     const sel = $('ck-offer'); if (sel.options.length <= 1) { sel.innerHTML = '<option value="">All offers</option>' + (d.offers || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''); sel.value = this.offer; }
     const pc = (v, of) => of ? Math.round(v / of * 100) + '%' : '—';
     const tiles = [
-      ['Total clicks', DB.num(t.total), 'everything that hit a link'],
+      ['Total clicks', DB.num(t.total), DB.num(t.uniqueIps) + ' unique IPs'],
       ['Valid (US)', DB.num(t.valid), pc(t.valid, t.total) + ' of total'],
       ['Blocked', DB.num(t.blocked), pc(t.blocked, t.total) + ' of total'],
+      ['Bots', DB.num(t.bots || 0), 'redirected, not counted'],
       ['Saw pre-lander', DB.num(t.prelander), pc(t.prelander, t.valid) + ' of valid'],
-      ['Unique IPs', DB.num(t.uniqueIps), t.total ? (t.total / Math.max(1, t.uniqueIps)).toFixed(2) + ' clicks per IP' : '—'],
       ['Converted', DB.num(t.converted), pc(t.converted, t.valid) + ' of valid'],
     ];
     $('ck-kpis').innerHTML = tiles.map(([l, v, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div><span>${s}</span></div></div>`).join('');
@@ -2367,7 +2391,8 @@ const CK = {
       + card('Offers', 'offer', B.offer || [], { label: r => r[2] || r[0], filter: 'offer' })
       + card('Placement', 'placement', B.placement || [], { sub: 'From the link\'s {ad_placement}', empty: 'No placement in the links yet.', filter: 'q' })
       + card('ISP', 'isp', B.isp || [], { empty: noUa, filter: 'q' })
-      + card('Blocked reasons', 'reason', B.reason || [], { label: r => this.REASON[r[0]] || r[0], empty: 'Nothing blocked.' });
+      + card('Blocked reasons', 'reason', B.reason || [], { label: r => this.REASON[r[0]] || r[0], empty: 'Nothing blocked.' })
+      + card('Bots', 'bot', B.bot || [], { sub: 'Redirected, not counted as clicks', empty: 'No bots.' });
   },
   where(c) { return [c.city, c.region].filter(Boolean).join(', ') || c.country || '—'; },
   table() {
@@ -2384,7 +2409,7 @@ const CK = {
       <td>${this.brIcon(c)}</td>
       <td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
       <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
-      <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(this.REASON[c.reason] || c.reason || 'Blocked')}</span>`}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
+      <td>${DB.status(c)}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
       <td>${c.conversion ? DB.result(c) : '<span class="muted">—</span>'}</td>
     </tr>`).join('') || `<tr><td colspan="10"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
@@ -2396,7 +2421,7 @@ const CK = {
     const ts = new Date(c.ts);
     $('ck-panel').innerHTML = `
       <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')} · ${esc(c.offerId)}</small></div></div><button class="icon-btn" onclick="CK.close()">✕</button></div>
-      <div class="ck-dres">${c.valid ? `<span class="status st-approved">${c.prelander ? 'Valid · saw pre-lander' : 'Valid · redirected'}</span>` : `<span class="status st-rejected">Blocked · ${esc(this.REASON[c.reason] || c.reason || '')}</span>`}
+      <div class="ck-dres">${c.bot ? `<span class="status st-bot">🤖 ${esc(c.bot)} · redirected, not counted</span>` : c.valid ? `<span class="status st-approved">${c.prelander ? 'Valid · saw pre-lander' : 'Valid · redirected'}</span>` : `<span class="status st-rejected">Blocked · ${esc(this.REASON[c.reason] || c.reason || '')}</span>`}
         ${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">Converted · ${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : ''}</div>
       <div class="dsec"><h4>When</h4>${kv('New York', esc(DB.ny(c.ts, { dateStyle: 'medium', timeStyle: 'medium' })))}${kv('Pakistan', esc(ts.toLocaleString('en-US', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'medium' })))}${c.tz ? kv('Visitor\'s time', esc(ts.toLocaleString('en-US', { timeZone: c.tz, timeStyle: 'short' })) + ' <span class="muted">' + esc(c.tz) + '</span>') : ''}</div>
       <div class="dsec"><h4>Device</h4>${c.ua ? kv('Type', esc(c.device)) + kv('Model', esc(c.model)) + kv('OS', esc(c.os)) + kv('Browser', esc(c.browser)) + kv('Opened in app', esc(c.app || 'No (regular browser)')) + kv('Language', esc(c.lang)) : '<div class="muted" style="font-size:12px">Not recorded for this click (device details are saved for new clicks).</div>'}</div>
@@ -2970,6 +2995,66 @@ const PU = {
     ], onSave: async v => { if (!v.domain) v.domain = this.host(v.url); m ? await API.post('postback-urls', 'update', { id: m.id, item: v }) : await API.post('postback-urls', 'create', { item: v }); await this.load(); } });
   },
   async del(m) { if (!confirm('Delete the ' + (m.network || '') + ' postback from this list?')) return; try { await API.post('postback-urls', 'delete', { id: m.id }); this.load(); } catch (e) { alert('Failed: ' + e.message); } },
+};
+
+// ---------- Activity log (live: activity-api.php) ----------
+const AL = {
+  area: '', action: '', auto: '', q: '', page: 1, data: null, qTimer: null,
+  IC: { Offer: '🏷️', Network: '🕸️', Identity: '👤', Plan: '🗓️', Domain: '🌐', 'FB page': '📘', 'Ad account': '📣', 'Postback URL': '↩️', Settings: '⚙️' },
+  // Plain names for the fields people change most.
+  F: { name: 'Name', link: 'Destination link', domain: 'Domain', network: 'Network', account: 'Identity', payout: 'Payout', priority: 'Favourite', stage: 'Stage', readyWeek: 'Launch week',
+       prelander: 'Pre-lander', enabled: 'Enabled', deleted: 'Deleted', params: 'Link parameters', postback: 'Postback', dailyCap: 'Daily cap', cap: 'Weekly cap',
+       weeklyThreshold: 'Weekly threshold', pendingSince: 'Pending since', status: 'Status', identity: 'Identity', rootText: 'Root page text', passwordHash: 'Password' },
+  html() {
+    return `<div class="db sp">${pageHead('Activity log', 'Every change to offers, postbacks, networks, identities, domains, accounts and settings')}
+      <div class="sp-bar"><select id="al-area" class="ofsel"><option value="">All areas</option></select>
+        <select id="al-action" class="ofsel"><option value="">All changes</option><option value="created">Created</option><option value="updated">Updated</option><option value="deleted">Deleted</option></select>
+        <select id="al-auto" class="ofsel"><option value="">By you and automatic</option><option value="0">Only by you</option><option value="1">Only automatic</option></select>
+        <input id="al-q" class="ofsel" placeholder="Search offer, field, value…" style="flex:1;min-width:200px"></div>
+      <section class="db-card"><header><b>Changes</b><small id="al-count"></small><span class="ck-pg" id="al-pg"></span></header><div id="al-list"><div class="db-empty">Loading…</div></div><div class="ck-pgfoot" id="al-pg2"></div></section></div>`;
+  },
+  mount() {
+    const f = (id, k) => $(id).onchange = e => { this[k] = e.target.value; this.page = 1; this.load(); };
+    f('al-area', 'area'); f('al-action', 'action'); f('al-auto', 'auto');
+    $('al-q').value = this.q;
+    $('al-q').oninput = e => { clearTimeout(this.qTimer); this.qTimer = setTimeout(() => { this.q = e.target.value.trim(); this.page = 1; this.load(); }, 300); };
+    document.querySelector('.sp').addEventListener('click', e => {
+      const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { this.page = +p.dataset.pg; this.load(); return; }
+      const t = e.target.closest('.al-row'); if (t && !e.target.closest('a')) t.classList.toggle('open');
+    });
+    this.load();
+  },
+  async load() {
+    try {
+      const r = await fetch('activity-api.php?' + new URLSearchParams({ area: this.area, action: this.action, auto: this.auto, q: this.q, page: this.page }));
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      this.data = await r.json();
+    } catch (e) { $('al-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    this.draw();
+  },
+  val(v) { return v === '' ? '<span class="muted">empty</span>' : `<span class="mono">${esc(v)}</span>`; },
+  draw() {
+    const d = this.data;
+    $('al-area').innerHTML = '<option value="">All areas</option>' + Object.entries(d.areas).map(([a, n]) => `<option value="${esc(a)}"${a === this.area ? ' selected' : ''}>${esc(a)} (${n})</option>`).join('');
+    $('al-count').textContent = DB.num(d.matched) + ' change' + (d.matched === 1 ? '' : 's');
+    const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Newer</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Older ›</button>`;
+    $('al-pg').innerHTML = $('al-pg2').innerHTML = d.pages > 1 ? pg : '';
+    let day = '';
+    $('al-list').innerHTML = d.entries.map(e => {
+      const dk = DB.ny(e.ts, { weekday: 'long', month: 'short', day: 'numeric' });
+      const head = dk !== day ? `<div class="al-day">${esc((day = dk))}</div>` : '';
+      const ch = e.changes || [], verb = { created: 'Created', updated: 'Changed', deleted: 'Deleted' }[e.action] || e.action;
+      const summary = e.action === 'updated' ? ch.slice(0, 3).map(c => this.F[c.field] || c.field).join(', ') + (ch.length > 3 ? ' +' + (ch.length - 3) : '') : '';
+      return head + `<div class="al-row ${esc(e.action)}">
+        <div class="al-top"><span class="al-ic">${this.IC[e.area] || '•'}</span>
+          <div class="al-main"><b>${esc(verb)} ${esc(e.area.toLowerCase())} <span>${esc(e.target || e.targetId || '')}</span></b><small>${esc(summary)}</small></div>
+          ${e.auto ? '<span class="al-auto" title="Done by the CRM itself while a page loaded (plans, stars of held networks)">automatic</span>' : ''}
+          <span class="al-when">${DB.tcell(e.ts)}</span></div>
+        <div class="al-det">${ch.length ? `<table class="db-tbl"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>${ch.map(c => `<tr><td>${esc(this.F[c.field] || c.field)}</td><td class="al-from">${this.val(c.from)}</td><td class="al-to">${this.val(c.to)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted" style="font-size:12px">No field details.</div>'}
+          <div class="al-meta">${esc(e.by || 'Admin')} · ${esc(e.device || '')} · IP ${esc(e.ip || '—')} · ${esc(e.via || '')}</div></div>
+      </div>`;
+    }).join('') || `<div class="db-empty">${d.total ? 'No change matches.' : 'No changes recorded yet. Changes are logged from now on.'}</div>`;
+  },
 };
 
 // ---------- Link Builder (live: per-offer parameter mapping + postback, saved on the offer) ----------

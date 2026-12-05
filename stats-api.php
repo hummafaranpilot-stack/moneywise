@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/postbacks.php';
+require_once __DIR__ . '/includes/bots.php';
 require_login_api();
 no_cache_headers();
 
@@ -25,7 +26,7 @@ foreach ($filtered as $c) {
     $key = $c['offerId'] ?: '(unknown)';
     if (!isset($byOffer[$key])) $byOffer[$key] = ['offerId' => $key, 'total' => 0, 'valid' => 0, 'redirected' => 0];
     $byOffer[$key]['total']++;
-    if (!empty($c['valid'])) $byOffer[$key]['valid']++;
+    if (!empty($c['valid']) && !click_bot($c)) $byOffer[$key]['valid']++;   // bots are redirected but not valid
     if (!empty($c['redirected'])) $byOffer[$key]['redirected']++;
 }
 $offers = array_values($byOffer);
