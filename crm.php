@@ -548,7 +548,7 @@ no_cache_headers();
 
   /* ---- Dashboard ---- */
   body[data-route="dashboard"] #page-title, body[data-route="dashboard"] #crumbs { display: none; }
-  .db { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 6px auto 0; transition: opacity .2s; }
+  .db { display: flex; flex-direction: column; gap: 16px; max-width: 1440px; margin: 6px auto 0; transition: opacity .2s; }
   .db.loading { opacity: .55; }
   .db-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .db-top h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
@@ -675,6 +675,19 @@ no_cache_headers();
   .br-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; cursor: help; vertical-align: middle; }
   .br-ic svg { width: 22px; height: 22px; display: block; }
   .br-ic:hover { background: var(--bg); }
+  .db-tc b { display: block; font-weight: 500; white-space: nowrap; } .db-tc small { display: block; font-size: 11px; color: var(--muted); opacity: .8; white-space: nowrap; }
+  .db-rc { max-height: 620px; overflow: auto; border-radius: 10px; }
+  .db-rc thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .db-rc td.wrap { white-space: normal; min-width: 150px; }
+  .db-ip { max-width: 190px; } .db-ip > span, .db-ip > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .db-more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; height: 36px; border: 1px dashed var(--line); border-radius: 10px; background: none; color: var(--blue); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+  .db-more:hover { background: var(--blue-soft); border-color: transparent; } .db-more span { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+  .db-cv { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 999px; padding: 3px 10px 3px 6px; font: 700 11.5px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+  .db-cv svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .db-cv:hover { filter: brightness(.95); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px currentColor; }
+  .cv-clk { display: flex; align-items: center; gap: 10px; font-size: 12.5px; background: var(--blue-soft); border-radius: 12px; padding: 8px 12px; }
+  .cv-clk .mini { margin-left: auto; }
+  .cv-nc { display: block; font-size: 10px; font-weight: 700; color: var(--amber-ink); text-transform: uppercase; letter-spacing: .04em; }
   .ck-via b { display: block; font-weight: 500; font-size: 12.5px; } .ck-via small { display: block; font-size: 11px; color: var(--muted); }
   .ck-dev { display: flex; align-items: center; gap: 7px; } .ck-dev svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
   .ck-dev small, .ck-sm { display: block; font-size: 11px; color: var(--muted); }
@@ -2004,6 +2017,21 @@ const DB = {
     box.onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = box.getBoundingClientRect(); tipEl.style.left = Math.max(0, Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth)) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     box.onmouseleave = () => { tipEl.style.display = 'none'; };
   },
+  pk(iso) {
+    const o = { timeZone: 'Asia/Karachi' }, same = new Date().toLocaleDateString('en-US', o) === new Date(iso).toLocaleDateString('en-US', o);
+    return new Date(iso).toLocaleString('en-US', { ...o, ...(same ? {} : { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' }) + ' PKT';
+  },
+  // Time cell: New York on top, Pakistan below in a light colour.
+  tcell(iso) { return `<span class="db-tc"><b>${esc(this.time(iso))}</b><small>${esc(this.pk(iso))}</small></span>`; },
+  // Result of a click: a received conversion postback wins over Redirected / Pre-lander; it opens that conversion.
+  result(c) {
+    if (c.conversion) {
+      const v = c.conversion, amt = v.payout ? (v.currency && v.currency !== 'USD' ? v.payout + ' ' + v.currency : this.money(v.payout)) : '';
+      return `<button type="button" class="db-cv st-${v.status === 'declined' ? 'rejected' : v.status === 'approved' ? 'approved' : 'pending'}" data-cv="${esc(c.s2)}" title="Conversion postback received (${esc(v.status)}). Open its details">`
+        + `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="7.5 12.5 10.5 15.5 16.5 9"/></svg>Conv.${amt ? ' ' + esc(amt) : ''}</button>`;
+    }
+    return c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`;
+  },
   time(iso) {
     const d = new Date(iso), today = this.ny(new Date().toISOString(), { dateStyle: 'medium' }) === this.ny(iso, { dateStyle: 'medium' });
     return today ? this.ny(iso, { hour: 'numeric', minute: '2-digit' }) : this.ny(iso, { month: 'short', day: 'numeric' }) + ', ' + this.ny(iso, { hour: 'numeric', minute: '2-digit' });
@@ -2123,21 +2151,35 @@ const DB = {
   },
   conv() {
     const l = this.data.latestConversions || [];
-    $('db-conv').innerHTML = l.map(c => `<div class="db-li">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
+    $('db-conv').innerHTML = l.map(c => `<div class="db-li">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}${c.counted === false ? ' · not counted yet' : ''}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
   },
-  async recentClicks(my) {
+  // Recent clicks: 10 at first, "Show more" adds 10 (next pages load as needed); scrolls inside its box.
+  async recentClicks(my, more) {
     try {
-      const r = await fetch('clicks-api.php?range=' + this.range); if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json(); if (my !== this.seq || !$('db-clicks')) return;
-      const l = (d.rows || []).slice(0, 10);
-      $('db-clicks').innerHTML = l.length ? `<table class="db-tbl ck-tbl"><thead><tr><th>Time (NY)</th><th>Offer</th><th>Via</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${l.map(c => `<tr onclick="CK.range=DB.range;location.hash='clicks'">
-        <td>${esc(this.time(c.ts))}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
-        <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
+      if (!more) { this.rc = { rows: [], shown: 10, page: 0, pages: 1 }; }
+      const rc = this.rc;
+      if (rc.shown > rc.rows.length && rc.page < rc.pages) {
+        const r = await fetch('clicks-api.php?' + new URLSearchParams({ range: this.range, page: rc.page + 1 })); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json(); if (my !== this.seq || !$('db-clicks')) return;
+        rc.rows = rc.rows.concat(d.rows || []); rc.page = d.page; rc.pages = d.pages; rc.total = d.matched;
+      }
+      const l = rc.rows.slice(0, rc.shown);
+      const body = l.map(c => `<tr data-ck="1">
+        <td>${this.tcell(c.ts)}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
+        <td class="wrap">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
         <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
-        <td>${CK.brIcon(c)}</td><td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
-        <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(CK.REASON[c.reason] || c.reason || 'Blocked')}</span>`}</td></tr>`).join('')}</tbody></table>`
+        <td>${CK.brIcon(c)}</td><td class="db-ip"><span class="mono" title="${esc(c.ip)}">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm" title="${esc(c.isp)}">${esc(c.isp)}</small>` : ''}</td>
+        <td>${this.result(c)}</td></tr>`).join('');
+      const left = (rc.total || rc.rows.length) - l.length;
+      $('db-clicks').innerHTML = l.length ? `<div class="db-rc"><table class="db-tbl ck-tbl"><thead><tr><th>Time</th><th>Offer</th><th>Via</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></div>`
+        + (left > 0 ? `<button type="button" class="db-more" id="db-more">Show more <span>${this.num(Math.min(10, left))} of ${this.num(left)} left</span></button>` : '')
         : '<div class="db-empty">No clicks in this range.</div>';
+      $('db-clicks').onclick = e => {
+        const cv = e.target.closest('[data-cv]'); if (cv) { e.stopPropagation(); CV.openClick(cv.dataset.cv); return; }
+        if (e.target.closest('#db-more')) { const box = $('db-clicks').querySelector('.db-rc'), top = box ? box.scrollTop : 0; rc.shown += 10; this.recentClicks(my, true).then(() => { const b2 = $('db-clicks').querySelector('.db-rc'); if (b2) b2.scrollTop = top + 200; }); return; }
+        if (e.target.closest('tr[data-ck]')) { CK.range = this.range; location.hash = 'clicks'; }
+      };
     } catch (e) { if ($('db-clicks')) $('db-clicks').innerHTML = `<div class="db-empty">Could not load clicks: ${esc(e.message)}</div>`; }
   },
   // Offers set "Ready" for a launch week, with a launch checklist. Both boxes share the row by their number of offers.
@@ -2244,7 +2286,7 @@ const CK = {
     $('ck-status').onchange = e => { this.status = e.target.value; this.page = 1; this.load(); };
     $('ck-q').value = this.q; $('ck-status').value = this.status;
     $('ck-q').oninput = e => { clearTimeout(this.qTimer); this.qTimer = setTimeout(() => { this.q = e.target.value.trim(); this.page = 1; this.load(); }, 300); };
-    $('ck-rows').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
+    $('ck-rows').onclick = e => { const cv = e.target.closest('[data-cv]'); if (cv) { CV.openClick(cv.dataset.cv); return; } const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
     document.querySelector('.ck').addEventListener('click', e => {
       const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { this.page = +p.dataset.pg; this.load(true); }
       const f = e.target.closest('[data-bf]'); if (f) { if (f.dataset.bf === 'offer') { this.offer = f.dataset.v; $('ck-offer').value = this.offer; } else { $('ck-q').value = this.q = f.dataset.v; } this.page = 1; this.load(); }
@@ -2320,7 +2362,7 @@ const CK = {
     const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Prev</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Next ›</button>`;
     $('ck-pg').innerHTML = d.pages > 1 ? pg : ''; $('ck-pg2').innerHTML = d.pages > 1 ? pg : '';
     $('ck-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
-      <td>${esc(DB.time(c.ts))}</td>
+      <td>${DB.tcell(c.ts)}</td>
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td>
       <td>${this.via(c)}</td>
       <td>${esc(this.where(c))}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
@@ -2329,7 +2371,7 @@ const CK = {
       <td><span class="mono">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm">${esc(c.isp)}</small>` : ''}</td>
       <td>${c.placement ? esc(c.placement) : '<span class="muted">—</span>'}</td>
       <td>${c.valid ? `<span class="status st-approved">${c.prelander ? 'Pre-lander' : 'Redirected'}</span>` : `<span class="status st-rejected">${esc(this.REASON[c.reason] || c.reason || 'Blocked')}</span>`}${c.proxy ? ' <span class="status st-pending" title="IP is a proxy or VPN">Proxy</span>' : ''}${c.hosting ? ' <span class="status st-pending" title="IP belongs to a data center">DC</span>' : ''}</td>
-      <td>${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : '<span class="muted">—</span>'}</td>
+      <td>${c.conversion ? DB.result(c) : '<span class="muted">—</span>'}</td>
     </tr>`).join('') || `<tr><td colspan="10"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
   open(i) {
@@ -2357,7 +2399,9 @@ const CK = {
 
 // ---------- Conversions (live: conversions-api.php, all in New York time) ----------
 const CV = {
-  range: 'today', offer: '', network: '', status: '', q: '', page: 1, data: null, rows: [], seq: 0, qTimer: null,
+  range: 'today', offer: '', network: '', status: '', q: '', page: 1, data: null, rows: [], seq: 0, qTimer: null, click: '',
+  // From a click: show that click's conversion (any date) and open its details.
+  openClick(cid) { this.click = cid; this.page = 1; if (location.hash === '#conversions') this.load(); else location.hash = 'conversions'; },
   STATUS: [['', 'All statuses'], ['approved', 'Approved'], ['pending', 'Pending'], ['hold', 'Hold'], ['declined', 'Declined'], ['unknown', 'Unknown']],
   tone: s => s === 'approved' ? 'approved' : s === 'declined' ? 'rejected' : 'pending',
   dur(sec) {
@@ -2380,6 +2424,7 @@ const CV = {
         </div>
       </div>
       <div id="cv-note"></div>
+      <div id="cv-clk"></div>
       <div class="db-kpis" id="cv-kpis"></div>
       <section class="db-card"><header><b>Conversions over time</b><small id="cv-chsub"></small></header><div id="cv-chart"></div></section>
       <div class="ck-grid" id="cv-bd"></div>
@@ -2391,7 +2436,7 @@ const CV = {
     </div>`;
   },
   mount() {
-    $('cv-range').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.page = 1; this.load(); } };
+    $('cv-range').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { this.range = b.dataset.r; this.click = ''; this.page = 1; this.load(); } };
     $('cv-offer').onchange = e => { this.offer = e.target.value; this.page = 1; this.load(); };
     $('cv-net').onchange = e => { this.network = e.target.value; this.page = 1; this.load(); };
     $('cv-status').onchange = e => { this.status = e.target.value; this.page = 1; this.load(); };
@@ -2413,13 +2458,15 @@ const CV = {
     const el = document.querySelector('.cv'); el.classList.add('loading');
     const my = ++this.seq;
     try {
-      const u = 'conversions-api.php?' + new URLSearchParams({ range: this.range, offer: this.offer, network: this.network, status: this.status, q: this.q, page: this.page });
+      const u = 'conversions-api.php?' + new URLSearchParams({ range: this.range, offer: this.offer, network: this.network, status: this.status, q: this.q, page: this.page, click: this.click });
       const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
       if (my !== this.seq || !$('cv-kpis')) return;
       this.data = d; this.rows = d.rows || [];
       if (!rowsOnly) this.draw();
       this.table();
+      $('cv-clk').innerHTML = this.click ? `<div class="cv-clk">Showing the conversion of click <span class="mono">${esc(this.click.length > 24 ? this.click.slice(0, 24) + '…' : this.click)}</span><button class="mini" id="cv-clkx">✕ Show all</button></div>` : '';
+      if (this.click) { const x = $('cv-clkx'); if (x) x.onclick = () => { this.click = ''; this.load(); }; if (this.rows.length) this.open(0); }
       if (rowsOnly) document.querySelector('.cv .ck-tbl').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) { if ($('cv-kpis')) $('cv-kpis').innerHTML = `<div class="oe-warn">Could not load conversions: ${esc(e.message)}</div>`; }
     const el2 = document.querySelector('.cv'); if (el2) el2.classList.remove('loading');
@@ -2473,7 +2520,7 @@ const CV = {
     const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Prev</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Next ›</button>`;
     $('cv-pg').innerHTML = d.pages > 1 ? pg : ''; $('cv-pg2').innerHTML = d.pages > 1 ? pg : '';
     $('cv-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
-      <td>${esc(DB.time(c.ts))}</td>
+      <td>${DB.tcell(c.ts)}${c.counted === false ? '<small class="cv-nc" title="Before the count start date in Settings: listed, not counted">not counted</small>' : ''}</td>
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')}</small></div></div></td>
       <td><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span>${c.history.length > 1 ? `<small class="ck-sm">${c.history.length} updates</small>` : ''}</td>
       <td class="n"><b>${DB.money(c.payout)}</b>${c.currency && c.currency !== 'USD' ? ` <span class="muted">${esc(c.currency)}</span>` : ''}</td>

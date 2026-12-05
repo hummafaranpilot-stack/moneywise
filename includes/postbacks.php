@@ -40,8 +40,12 @@ function postback_click_id($p) {
     return (string) ($p['s2'] ?? '');
 }
 
-/** Latest postback per click id: [clickId => ['status' => ..., 'payout' => ..., 'ts' => ...]]. */
-function conversions_by_click($postbacks) {
+/**
+ * Latest conversion postback per click id: [clickId => ['status', 'payout', 'currency', 'txid', 'ts', 'firstTs', 'counted']].
+ * Only postbacks with a known status are conversions (other hits are events or tests).
+ * $all = false keeps only conversions counted from the Settings date; true keeps every one (for showing them).
+ */
+function conversions_by_click($postbacks, $all = false) {
     $out = [];
     $first = [];
     foreach ($postbacks as $pb) {
@@ -49,12 +53,17 @@ function conversions_by_click($postbacks) {
         $cid = postback_click_id($p);
         if ($cid === '') continue;
         // A conversion is dated by its first postback; ones that started before the count start stay out.
+        $st = status_name($p['status'] ?? '');
+        if ($st === null) continue;
         if (!isset($first[$cid])) $first[$cid] = $pb['ts'];
-        if (!conversion_counts($first[$cid])) continue;
+        $counted = conversion_counts($first[$cid]);
+        if (!$all && !$counted) continue;
         $out[$cid] = [
-            'status' => status_name($p['status'] ?? '') ?? 'unknown',
+            'status' => $st,
             'payout' => is_numeric($p['payout'] ?? null) ? (float) $p['payout'] : 0.0,
-            'ts'     => $pb['ts'],
+            'currency' => (string) ($p['currency'] ?? ''),
+            'txid' => (string) ($p['txid'] ?? ''),
+            'ts' => $pb['ts'], 'firstTs' => $first[$cid], 'counted' => $counted,
         ];
     }
     return $out;

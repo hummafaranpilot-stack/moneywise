@@ -48,7 +48,9 @@ $paramFor = function ($offerId, $macro) use ($offers) {
     return null;
 };
 $real = fn($v) => ($v === null || $v === '' || $v[0] === '{') ? null : $v;
-$convByClick = conversions_by_click(db_read('postbacks.json', []));
+$pbAll = db_read('postbacks.json', []);
+$convByClick = conversions_by_click($pbAll);          // counted (Settings date onward): totals and the Converted filter
+$convShown = conversions_by_click($pbAll, true);      // every conversion postback: shown on the click
 
 $totals = ['total' => 0, 'valid' => 0, 'blocked' => 0, 'prelander' => 0, 'converted' => 0, 'uniqueIps' => 0, 'withDevice' => 0];
 $ips = [];
@@ -108,7 +110,7 @@ foreach (db_read('clicks-log.json', []) as $c) {
         $hay = strtolower(implode(' ', [$c['ip'] ?? '', $c['city'] ?? '', $c['region'] ?? '', $c['zip'] ?? '', $c['s2'] ?? '', $c['isp'] ?? '', $id, $offers[$id]['name'] ?? '', $ua['os'], $ua['browser'], $ua['model'], $placement ?? '']));
         if (strpos($hay, $q) === false) continue;
     }
-    $rows[] = $c + ['_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => $conv];
+    $rows[] = $c + ['_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => ($c['s2'] ?? '') !== '' ? ($convShown[$c['s2']] ?? null) : null];
 }
 $totals['uniqueIps'] = count($ips);
 

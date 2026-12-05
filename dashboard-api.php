@@ -88,6 +88,7 @@ $conversions = array_values($conversions);
 // Last postback of any age, for the "no postback" alert; then drop conversions before the count start.
 $lastPostbackTs = null;
 foreach ($conversions as $c) { if (!$lastPostbackTs || $c['lastTs'] > $lastPostbackTs) $lastPostbackTs = $c['lastTs']; }
+$allConversions = $conversions;   // every one, for the Latest conversions list
 $conversions = array_values(array_filter($conversions, fn($c) => strtotime($c['ts']) >= $convFromTs));
 
 // ---------- totals ----------
@@ -148,7 +149,6 @@ foreach ($conversions as $c) {
         $offerRow($id); add_conv($offerStats[$id], $c);
         $k = bucket_key($t, $byDay, $tz);
         if (isset($series[$k])) { $series[$k]['conv']++; if ($c['status'] === 'approved') $series[$k]['approvedUsd'] += $c['payout']; }
-        $latestConv[] = $c;
     } elseif ($t >= $ps && $t < $pe) add_conv($prev, $c);
     $favRow($id);
     if ($t >= $todayTs) $fav[$id]['todayConv']++;
@@ -237,8 +237,13 @@ $rank = ['bad' => 0, 'warn' => 1, 'info' => 2];
 usort($alerts, fn($a, $b) => $rank[$a['level']] <=> $rank[$b['level']]);
 
 // ---------- latest ----------
+// Latest conversions lists every conversion in the range, also ones before the count start (marked).
+foreach ($allConversions as $c) {
+    $t = strtotime($c['ts']);
+    if ($t && $t >= $s0 && $t < $e0) $latestConv[] = $c + ['counted' => $t >= $convFromTs];
+}
 usort($latestConv, fn($a, $b) => strcmp($b['ts'], $a['ts']));
-$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched']] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
+$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted']] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
 
 $out = [];
 foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'valid' => $v['valid'], 'conv' => $v['conv'], 'approvedUsd' => round($v['approvedUsd'], 2)];

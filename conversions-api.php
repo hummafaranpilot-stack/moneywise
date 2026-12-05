@@ -40,6 +40,7 @@ $fOffer = (string) ($_GET['offer'] ?? '');
 $fNet = strtolower(trim((string) ($_GET['network'] ?? '')));
 $fStatus = (string) ($_GET['status'] ?? '');
 $q = strtolower(trim((string) ($_GET['q'] ?? '')));
+$fClick = (string) ($_GET['click'] ?? '');   // one click's conversion, whatever its date
 $page = max(1, (int) ($_GET['page'] ?? 1));
 const PAGE_SIZE = 50;
 
@@ -95,9 +96,12 @@ $ttcBucket = function ($sec) {
 $rows = [];
 
 foreach ($conv as $c) {
-    if (!conversion_counts($c['firstTs'])) continue;
+    // Every conversion is listed; only ones from the Settings date onward count in the totals, chart and breakdowns.
+    $counted = conversion_counts($c['firstTs']);
     $t = strtotime($c['firstTs']);
-    if (!$t || $t < $s0 || $t >= $e0) continue;
+    if (!$t) continue;
+    if ($fClick !== '') { if ($c['clickid'] !== $fClick) continue; }
+    elseif ($t < $s0 || $t >= $e0) continue;
     $p = $c['params'];
     $click = $c['clickid'] !== '' ? ($clickById[$c['clickid']] ?? null) : null;
     // The offer comes from our click; the postback's offer= is only a fallback (a network-wide postback
@@ -120,28 +124,30 @@ foreach ($conv as $c) {
     $region = $click['region'] ?? ($p['region'] ?? null);
     $city = $click['city'] ?? ($p['city'] ?? null);
 
-    $totals['conv']++;
-    $totals[$c['status']] = ($totals[$c['status']] ?? 0) + 1;
-    if ($c['status'] === 'approved') $totals['approvedUsd'] += $c['payout'];
-    elseif ($c['status'] === 'declined') $totals['declinedUsd'] += $c['payout'];
-    else $totals['pendingUsd'] += $c['payout'];
-    $totals['payoutSum'] += $c['payout'];
-    if ($click) { $totals['matched']++; $totals['ttcSum'] += $ttc; $totals['ttcN']++; }
-    $k = (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
-    if (isset($series[$k])) {
-        $series[$k]['conv']++;
-        if ($c['status'] === 'approved') { $series[$k]['approved']++; $series[$k]['approvedUsd'] += $c['payout']; }
-        elseif ($c['status'] !== 'declined') $series[$k]['pendingUsd'] += $c['payout'];
+    if ($counted) {
+        $totals['conv']++;
+        $totals[$c['status']] = ($totals[$c['status']] ?? 0) + 1;
+        if ($c['status'] === 'approved') $totals['approvedUsd'] += $c['payout'];
+        elseif ($c['status'] === 'declined') $totals['declinedUsd'] += $c['payout'];
+        else $totals['pendingUsd'] += $c['payout'];
+        $totals['payoutSum'] += $c['payout'];
+        if ($click) { $totals['matched']++; $totals['ttcSum'] += $ttc; $totals['ttcN']++; }
+        $k = (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
+        if (isset($series[$k])) {
+            $series[$k]['conv']++;
+            if ($c['status'] === 'approved') { $series[$k]['approved']++; $series[$k]['approvedUsd'] += $c['payout']; }
+            elseif ($c['status'] !== 'declined') $series[$k]['pendingUsd'] += $c['payout'];
+        }
+        $usd = $c['status'] === 'declined' ? 0 : $c['payout'];
+        $inc('status', $c['status']);
+        $inc('offer', $offerId ?: '(unknown)', $usd);
+        $inc('network', $network ?: '(none)', $usd);
+        $inc('state', $region);
+        if (!empty($click['ua'])) $inc('device', $ua['device'] . ($ua['app'] ? ' · ' . $ua['app'] : ''));
+        $inc('placement', $placement);
+        $inc('ttc', $ttcBucket($ttc));
+        $inc('goal', $real($p['goal'] ?? null));
     }
-    $usd = $c['status'] === 'declined' ? 0 : $c['payout'];
-    $inc('status', $c['status']);
-    $inc('offer', $offerId ?: '(unknown)', $usd);
-    $inc('network', $network ?: '(none)', $usd);
-    $inc('state', $region);
-    if (!empty($click['ua'])) $inc('device', $ua['device'] . ($ua['app'] ? ' · ' . $ua['app'] : ''));
-    $inc('placement', $placement);
-    $inc('ttc', $ttcBucket($ttc));
-    $inc('goal', $real($p['goal'] ?? null));
 
     $row = [
         'ts' => $c['firstTs'], 'lastTs' => $c['lastTs'], 'status' => $c['status'], 'payout' => round($c['payout'], 2),
@@ -149,7 +155,7 @@ foreach ($conv as $c) {
         'txid' => $c['txid'], 'clickid' => $c['clickid'], 'offerId' => $offerId, 'offerName' => $o['name'] ?? ($p['offer_name'] ?? ($offerId ?: '(unknown)')),
         'network' => $network, 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
         'city' => $city, 'region' => $region, 'zip' => $click['zip'] ?? null, 'placement' => $placement, 'campaign' => $campaign, 'ttc' => $ttc,
-        'history' => $c['history'], 'params' => $p, 'matched' => (bool) $click,
+        'history' => $c['history'], 'params' => $p, 'matched' => (bool) $click, 'counted' => $counted,
         'click' => $click ? [
             'ts' => $click['ts'], 'ip' => $click['ip'] ?? '', 'isp' => $click['isp'] ?? null, 'proxy' => $click['proxy'] ?? null, 'hosting' => $click['hosting'] ?? null,
             'country' => $click['country'] ?? null, 'prelander' => !empty($click['prelander']), 'host' => $click['host'] ?? '', 'ref' => $click['ref'] ?? '',
