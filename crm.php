@@ -631,7 +631,14 @@ no_cache_headers();
   .db-fr .db-card > header small { order: 3; flex-basis: 100%; }
   .db-wk { margin-left: auto; align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; }
   .db-wk.nx { background: var(--blue-soft); color: var(--blue); }
-  .db-cks { display: flex; flex-wrap: wrap; gap: 5px; }
+  .db-cl { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .db-cl > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; font-size: 12.5px; }
+  .db-cl > div + div { border-top: 1px solid var(--line); }
+  .db-cl span { font-weight: 600; } .db-cl small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+  .db-cl i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12px; flex: none; }
+  .db-cl .ok i { background: var(--green-soft); color: var(--green-ink); } .db-cl .warn i { background: var(--amber-soft); color: var(--amber-ink); } .db-cl .no i { background: var(--red-soft); color: #b91c1c; }
+  .db-rdy { font-size: 12px; font-weight: 700; text-align: center; border-radius: 9px; padding: 6px; }
+  .db-rdy.ok { background: var(--green-soft); color: var(--green-ink); } .db-rdy.no { background: var(--amber-soft); color: var(--amber-ink); }
   .db-ck { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
   .db-ck.ok { background: var(--green-soft); color: var(--green-ink); } .db-ck.warn { background: var(--amber-soft); color: var(--amber-ink); } .db-ck.no { background: var(--red-soft); color: #b91c1c; }
   body.dark .db-ck.no { color: #fca5a5; }
@@ -2188,13 +2195,20 @@ const DB = {
     const wk = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
     $('db-rdsub').textContent = 'Next week starts ' + wk(d.nextMonday) + (l.length ? ' · ' + l.length + ' offer' + (l.length === 1 ? '' : 's') : '');
     $('db-fr').style.gridTemplateColumns = `${Math.max(1, f)}fr ${Math.max(1, l.length)}fr`;
-    const chk = (ok, label, warn) => `<span class="db-ck ${ok ? 'ok' : warn ? 'warn' : 'no'}">${ok ? '✓' : warn ? '!' : '✕'} ${label}</span>`;
-    $('db-ready').innerHTML = l.map(o => `<div class="db-fv">
+    // Launch checklist: one row per item, the label on the left and ✓ / ! / ✕ in one column on the right.
+    const items = o => [
+      ['Link & postback', o.linkSet ? 'ok' : 'no', o.linkSet ? 'Set in Link Builder' : 'Not set up in Link Builder'],
+      ['Pre-lander', o.prelander === 'needed' ? 'warn' : 'ok', o.prelander === 'live' ? 'Live' : o.prelander === 'needed' ? 'Still pending' : 'Not used'],
+      ['Network', o.netState === 'active' ? 'ok' : o.netState === 'pending' ? 'warn' : 'no', o.netState ? o.netState[0].toUpperCase() + o.netState.slice(1) : 'Not found'],
+    ];
+    const mark = { ok: '✓', warn: '!', no: '✕' };
+    $('db-ready').innerHTML = l.map(o => { const it = items(o), left = it.filter(x => x[1] !== 'ok').length; return `<div class="db-fv">
         <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}</small></div>
           <span class="db-wk${o.nextWeek ? ' nx' : ''}">${o.readyWeek ? (o.nextWeek ? 'Next week' : 'Week of ' + esc(wk(o.readyWeek))) : 'No week'}</span></div>
-        <div class="db-cks">${chk(o.linkSet, 'Link &amp; postback')}${chk(o.prelander === 'live' || !o.prelander, o.prelander === 'live' ? 'Pre-lander live' : o.prelander === 'needed' ? 'Pre-lander pending' : 'No pre-lander', o.prelander === 'needed')}${chk(o.netState === 'active', 'Network ' + (o.netState || 'unknown'), o.netState === 'pending')}</div>
+        <div class="db-cl">${it.map(([k, st, v]) => `<div class="${st}"><span>${esc(k)}<small>${esc(v)}</small></span><i>${mark[st]}</i></div>`).join('')}</div>
+        <div class="db-rdy ${left ? 'no' : 'ok'}">${left ? `${left} thing${left === 1 ? '' : 's'} left before launch` : '✓ Ready to launch'}</div>
         <div class="db-fvf">${[o.payout ? 'Payout ' + esc(o.payout) : '', o.dailyCap != null ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null ? 'Cap ' + esc(o.cap) + '/week' : '', esc(o.domain)].filter(Boolean).join(' · ')}</div>
-      </div>`).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
+      </div>`; }).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
   },
   favs() {
     const l = this.data.favourites || [];
