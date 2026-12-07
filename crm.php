@@ -2259,7 +2259,7 @@ const DB = {
         rc.rows = rc.rows.concat(d.rows || []); rc.page = d.page; rc.pages = d.pages; rc.total = d.matched;
       }
       const l = rc.rows.slice(0, rc.shown);
-      const body = l.map(c => `<tr data-ck="1">
+      const body = l.map((c, i) => `<tr data-ck="${i}">
         <td>${this.rtcell(c.ts)}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
         <td class="wrap">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
         <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
@@ -2273,7 +2273,7 @@ const DB = {
       $('db-clicks').onclick = e => {
         const cv = e.target.closest('[data-cv]'); if (cv) { e.stopPropagation(); CV.openClick(cv.dataset.cv); return; }
         if (e.target.closest('#db-more')) { const box = $('db-clicks').querySelector('.db-rc'), top = box ? box.scrollTop : 0; rc.shown += 10; this.recentClicks(my, true).then(() => { const b2 = $('db-clicks').querySelector('.db-rc'); if (b2) b2.scrollTop = top + 200; }); return; }
-        if (e.target.closest('tr[data-ck]')) { CK.range = this.range; location.hash = 'clicks'; }
+        const tr = e.target.closest('tr[data-ck]'); if (tr) CK.show(rc.rows[+tr.dataset.ck]);
       };
     } catch (e) { if ($('db-clicks')) $('db-clicks').innerHTML = `<div class="db-empty">Could not load clicks: ${esc(e.message)}</div>`; }
   },
@@ -2477,8 +2477,11 @@ const CK = {
       <td>${c.conversion ? DB.result(c) : '<span class="muted">—</span>'}</td>
     </tr>`).join('') || `<tr><td colspan="10"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
-  open(i) {
-    const c = this.rows[i]; if (!c) return;
+  open(i) { this.show(this.rows[i]); },
+  // Click details in a side panel; on other pages (Dashboard) the panel is added for the moment and removed on close.
+  show(c) {
+    if (!c) return;
+    if (!$('ck-drawer')) document.body.insertAdjacentHTML('beforeend', '<div class="drawer-back" id="ck-drawer" data-tmp="1" onclick="if(event.target===this) CK.close()"><div class="drawer ck-drawer" id="ck-panel"></div></div>');
     const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : v}</span></div>`;
     const yn = v => v === null || v === undefined ? null : v ? '<b style="color:#b45309">Yes</b>' : 'No';
     const params = c.params && typeof c.params === 'object' ? Object.entries(c.params) : [];
@@ -2497,7 +2500,7 @@ const CK = {
     $('ck-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
     $('ck-drawer').classList.add('open');
   },
-  close() { const d = $('ck-drawer'); if (d) d.classList.remove('open'); },
+  close() { const d = $('ck-drawer'); if (d) { if (d.dataset.tmp) d.remove(); else d.classList.remove('open'); } },
 };
 
 // ---------- Conversions (live: conversions-api.php, all in New York time) ----------
@@ -2752,6 +2755,8 @@ function offerPrefix(d) {
   const r = ((typeof APP !== 'undefined' && APP.domains) || []).find(x => x.domain === d), p = (r && r.linkPath) || (d === 'moneywise2026.com' ? 'root' : 'offerid');
   return p === 'root' ? '/' : '/' + p + '=';
 }
+window.addEventListener('hashchange', () => { const d = document.querySelector('#ck-drawer[data-tmp]'); if (d) d.remove(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ck-drawer')) CK.close(); });
 const APP = {
   settings: {}, domains: [],
   async init() {
