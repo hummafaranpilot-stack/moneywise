@@ -390,6 +390,7 @@ no_cache_headers();
   .ofsec.fav .ofsec-h b { color: #b45309; } .ofsec.fav .ofsec-h em { background: #fef3c7; color: #b45309; }
   .ofsec.active .ofsec-h b { color: #15803d; } .ofsec.active .ofsec-h em { background: #dcfce7; color: #15803d; }
   .ofsec.ready .ofsec-h b { color: #1d4ed8; } .ofsec.ready .ofsec-h em { background: var(--blue-soft); color: #1d4ed8; }
+  .ofsec.held .ofsec-h b { color: #64748b; } .ofsec.held .ofsec-h em { background: #f1f5f9; color: #64748b; } .ofsec.held .ofc2 { opacity: .7; }
   .ofgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
   @media (max-width: 520px) { .ofgrid { grid-template-columns: 1fr; } }
   .ofnone { padding: 6px 2px; font-size: 12px; }
@@ -1678,7 +1679,7 @@ const OF = {
     this.load();
   },
   fillFilters() {
-    const live = this.nets.filter(n => this.netState(n) !== 'paused');
+    const live = this.nets;
     const names = [...new Set(live.map(n => n.name))].sort((a, b) => a.localeCompare(b));
     const ids = [...new Set(live.map(n => (n.identity || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     $('of-net').innerHTML = '<option value="">All networks</option>' + names.map(n => `<option${n === this.net ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -1687,12 +1688,11 @@ const OF = {
   find(id) { return this.list.find(o => o.id === id); },
   copy(text, btn) { navigator.clipboard.writeText(text).catch(() => {}); if (btn) { btn.classList.add('ok'); setTimeout(() => btn.classList.remove('ok'), 900); } },
 
-  // Offers whose network is Paused are never shown; offers with no matching network still are.
+  // Offers whose network is Paused go in their own section at the bottom, so nothing disappears.
+  paused(o) { const n = this.netOf(o); return !!(n && this.netState(n) === 'paused'); },
   visible() {
     const q = this.lc(this.q);
     return this.list.filter(o => {
-      const n = this.netOf(o);
-      if (n && this.netState(n) === 'paused') return false;
       if (!this.showOff && o.enabled === false) return false;
       if (this.net && this.lc(o.network) !== this.lc(this.net)) return false;
       if (this.ident && this.lc(o.account) !== this.lc(this.ident)) return false;
@@ -1702,7 +1702,8 @@ const OF = {
   },
   draw() {
     if (!$('of-sections')) return;
-    const all = this.visible(), next = this.monday(1);
+    const shown = this.visible(), next = this.monday(1);
+    const all = shown.filter(o => !this.paused(o)), held = shown.filter(o => this.paused(o)).sort((a, b) => this.lc(a.network).localeCompare(this.lc(b.network)) || this.lc(a.name).localeCompare(this.lc(b.name)));
     const byNet = (a, b) => this.lc(a.network).localeCompare(this.lc(b.network)) || this.lc(a.name).localeCompare(this.lc(b.name));
     const fav = all.filter(o => this.kind(o) === 'fav').sort(byNet);
     const ready = all.filter(o => this.kind(o) === 'ready').sort((a, b) => (a.readyWeek || '9').localeCompare(b.readyWeek || '9') || byNet(a, b));
@@ -1714,7 +1715,8 @@ const OF = {
       <div class="ofgrid">${items.map(o => this.card(o)).join('') || '<div class="muted ofnone">No offers here.</div>'}</div></div>`;
     $('of-sections').innerHTML = sec('fav', '★ Favourites', 'Running this week', fav)
       + sec('ready', 'Ready to Launch', 'Next week (' + this.fmtWeek(next) + ') or the week after', ready)
-      + sec('active', 'Active', 'All other offers of Active and Pending networks', rest);
+      + sec('active', 'Active', 'All other offers of Active and Pending networks', rest)
+      + (held.length ? sec('held', 'Paused networks', 'These offers are hidden from the sections above because their network is Paused. Set the network to Active or Pending on the Networks page.', held) : '');
   },
   // Favourite = starred (the same star the old Offers page uses); Ready = stage 'ready'; else Active.
   kind(o) { return o.priority ? 'fav' : o.stage === 'ready' ? 'ready' : 'active'; },
@@ -1952,7 +1954,19 @@ const OF = {
       prelander: $('ofm-pl').value, ...this.stageFields(st),
     };
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
-    try { await this.api(body); this.close(); await this.load(); } catch (e) { alert('Save failed: ' + e.message); }
+    try {
+      await this.api(body); this.close(); await this.load();
+      // Say why a just-saved offer isn't on screen instead of letting it look lost.
+      const o = this.find(id); if (!o) return;
+      const why = [];
+      if (!this.showOff && o.enabled === false) why.push('it is disabled (tick Show disabled)');
+      if (this.net && this.lc(o.network) !== this.lc(this.net)) why.push('the network filter is ' + this.net);
+      if (this.ident && this.lc(o.account) !== this.lc(this.ident)) why.push('the identity filter is ' + this.ident);
+      if (this.dom && (o.domain || 'moneywise2026.com') !== this.dom) why.push('the domain filter is ' + this.dom);
+      if (this.q) why.push('the search box has "' + this.q + '"');
+      if (why.length) alert('Saved. "' + o.name + '" is not shown because ' + why.join(', ') + '.');
+      else if (this.paused(o)) { alert('Saved. "' + o.name + '" is under Paused networks at the bottom, because its network ' + o.network + ' is Paused.'); }
+    } catch (e) { alert('Save failed: ' + e.message); }
   },
 };
 
