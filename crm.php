@@ -1629,7 +1629,7 @@ const OF = {
   netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
   netOf(o) {
     const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network));
-    return same.find(n => this.lc(n.identity) === this.lc(o.account)) || (same.length === 1 ? same[0] : null);
+    return same.filter(n => this.lc(n.identity) === this.lc(o.account)).sort((a, b) => (a.enabled === false) - (b.enabled === false))[0] || (same.length === 1 ? same[0] : null);
   },
   path(o) { const d = o.domain || 'moneywise2026.com'; return d === 'direct' ? (o.link || '') : d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
   link(o, v) { if ((o.domain || '') === 'direct') return o.link || ''; return 'https://' + this.path(o) + (v === 'pre' ? '?prelander=1' : v === 'direct' ? '?prelander=0' : ''); },
@@ -1794,7 +1794,7 @@ const OF = {
     const usable = this.nets.filter(n => this.netState(n) !== 'paused' || (o && n === this.netOf(o)));
     const cur = o ? this.netOf(o) : null;
     $('ofm-net').innerHTML = '<option value="">— select network —</option>' + usable.sort((a, b) => (a.name + a.identity).localeCompare(b.name + b.identity))
-      .map(n => `<option value="${esc(n.id)}"${cur === n ? ' selected' : ''}>${esc(n.name)} · ${esc(n.identity || '—')}${this.netState(n) === 'pending' ? ' (pending)' : ''}</option>`).join('');
+      .map(n => `<option value="${esc(n.id)}"${cur === n ? ' selected' : ''}>${esc(n.name)} · ${esc(n.identity || '—')}${this.netState(n) === 'pending' ? ' (pending)' : this.netState(n) === 'paused' ? ' (paused)' : ''}</option>`).join('');
     $('ofm-name').value = o ? o.name || '' : '';
     $('ofm-id').value = o ? (clone ? this.unusedId(o.id) : o.id) : '';
     $('ofm-id').readOnly = !!(o && !clone);
@@ -3132,7 +3132,7 @@ const LB = {
   lc: v => (v || '').toLowerCase().trim(),
   find(id) { return this.offers.find(o => o.id === id); },
   netState: n => n.enabled === false ? 'paused' : (n.pendingSince ? 'pending' : 'active'),
-  netOf(o) { const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network)); return same.find(n => this.lc(n.identity) === this.lc(o.account)) || (same.length === 1 ? same[0] : null); },
+  netOf(o) { const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network)); return same.filter(n => this.lc(n.identity) === this.lc(o.account)).sort((a, b) => (a.enabled === false) - (b.enabled === false))[0] || (same.length === 1 ? same[0] : null); },
   dom(o) { return o.domain || 'moneywise2026.com'; },
   hasPre(o) { return !!o.prelander && this.dom(o) !== 'direct'; },
   // Postback always goes to the offer's own domain (direct offers fall back to the main one).

@@ -16,9 +16,10 @@ function offer_network($offer, $networks) {
     $lc = fn($v) => strtolower(trim((string) $v));
     if ($lc($offer['network'] ?? '') === '') return null;
     $sameName = array_values(array_filter($networks, fn($n) => $lc($n['name'] ?? '') === $lc($offer['network'] ?? '')));
-    foreach ($sameName as $n) {
-        if ($lc($n['identity'] ?? '') === $lc($offer['account'] ?? '')) return $n;
-    }
+    // A paused duplicate of the same network and identity never wins over a live one.
+    $match = array_values(array_filter($sameName, fn($n) => $lc($n['identity'] ?? '') === $lc($offer['account'] ?? '')));
+    usort($match, fn($a, $b) => (int) (($a['enabled'] ?? true) === false) - (int) (($b['enabled'] ?? true) === false));
+    if ($match) return $match[0];
     return count($sameName) === 1 ? $sameName[0] : null;
 }
 
