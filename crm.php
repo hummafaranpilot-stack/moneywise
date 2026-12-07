@@ -1157,7 +1157,7 @@ const VIEWS = {
 // ---------- Networks (live: networks-api.php, same data as the old Networks page) ----------
 const NW = {
   list: [], loaded: false, q: '', state: '', ident: '', editingId: null, clone: false,
-  TERMS: ['Weekly Net-0', 'Weekly Net-1', 'Weekly Net-2', 'Weekly Net-3', 'Weekly Net-4', 'Weekly Net-5', 'Weekly Net-6', 'Monthly Net-7', 'Monthly Net-15', 'Monthly Net-30'],
+  TERMS: ['Weekly Net-0', 'Weekly Net-1', 'Weekly Net-2', 'Weekly Net-3', 'Weekly Net-4', 'Weekly Net-5', 'Weekly Net-6', 'Weekly Net-7', 'Monthly Net-7', 'Monthly Net-15', 'Monthly Net-30'],
   METHODS: ['Wire', 'ACH', 'USDT'],
   FB: '<svg class="mi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19v-6h2l.3-2.4h-2.3V9.1c0-.7.2-1.2 1.2-1.2h1.2V5.8c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2V13h2v6h2.4z"/></svg>',
   TRK: '<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',

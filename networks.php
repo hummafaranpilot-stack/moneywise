@@ -158,6 +158,7 @@ no_cache_headers();
           <option value="Weekly Net-4">Weekly Net-4</option>
           <option value="Weekly Net-5">Weekly Net-5</option>
           <option value="Weekly Net-6">Weekly Net-6</option>
+          <option value="Weekly Net-7">Weekly Net-7</option>
           <option value="Monthly Net-7">Monthly Net-7</option>
           <option value="Monthly Net-15">Monthly Net-15</option>
           <option value="Monthly Net-30">Monthly Net-30</option>
