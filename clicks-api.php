@@ -133,7 +133,7 @@ $out = array_map(function ($c) use ($offers) {
         'ua' => $c['ua'] ?? '', 'ref' => $c['ref'] ?? '', 'lang' => $c['lang'] ?? '', 'host' => $c['host'] ?? '', 'params' => $c['params'] ?? null,
         'isp' => $c['isp'] ?? null, 'org' => $c['org'] ?? null, 'mobile' => $c['mobile'] ?? null, 'proxy' => $c['proxy'] ?? null, 'hosting' => $c['hosting'] ?? null,
         'tz' => $c['tz'] ?? null, 'lat' => $c['lat'] ?? null, 'lon' => $c['lon'] ?? null,
-        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'],
+        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'], 'chainFrom' => $c['chainFrom'] ?? null,
     ];
 }, $rows);
 

@@ -84,6 +84,8 @@ function geo_meta($geo) {
 }
 
 function append_click($record) {
+    global $chainFrom;
+    if (!empty($chainFrom)) $record['chainFrom'] = $chainFrom;
     $record += click_meta();
     $clicks = db_read('clicks-log.json', []);
     $clicks[] = $record;
@@ -176,6 +178,34 @@ try {
     apply_due_plans();
 } catch (Throwable $e) {}
 
+// Offer chain (Offers → Edit → "Send traffic to"): a link of offer abc is served as offer cbc, in the
+// same request (no extra hop), with every parameter kept. Where both offers are set up in Link Builder,
+// each value also goes under the name cbc's network expects (matched by macro, e.g. {fbclid}).
+// Chains can go further (abc → cbc → xyz); a loop stops at the first repeat.
+$chainFrom = null;
+$chainForward = [];
+try {
+    $byId = [];
+    foreach (db_read('offers.json', []) as $o) if (empty($o['deleted']) && isset($o['id'])) $byId[$o['id']] = $o;
+    $start = $offerId; $seen = [$offerId => true];
+    while (isset($byId[$offerId]) && ($to = trim((string) ($byId[$offerId]['forwardTo'] ?? ''))) !== '' && isset($byId[$to]) && !isset($seen[$to])) {
+        $seen[$to] = true; $offerId = $to;
+    }
+    if ($offerId !== $start) {
+        $chainFrom = $start;
+        $byMacro = [];
+        foreach ($byId[$start]['params'] ?? [] as $r) {
+            $v = (string) ($_GET[$r['key'] ?? ''] ?? '');
+            if (($r['val'] ?? '') !== '' && $v !== '' && $v[0] !== '{') $byMacro[$r['val']] = $v;
+        }
+        foreach ($byId[$offerId]['params'] ?? [] as $r) {
+            $k = $r['key'] ?? ''; $m = $r['val'] ?? '';
+            $have = (string) ($_GET[$k] ?? '');
+            if ($k !== '' && isset($byMacro[$m]) && ($have === '' || $have[0] === '{')) $chainForward[$k] = $byMacro[$m];
+        }
+    }
+} catch (Throwable $e) {}
+
 $map = db_read('offers-map.json', []);
 $dest = $map[$offerId] ?? null;
 $ip = client_ip();
@@ -191,7 +221,7 @@ foreach (['fbclid', 'subid2', 'sub2', 'aff_click_id', 'click_id'] as $k) {
     if ($s2 === '' || $s2[0] === '{') $s2 = (string) ($_GET[$k] ?? $s2);
 }
 // Params we add or overwrite on the way to the destination.
-$forward = [];
+$forward = $chainForward;
 
 // A param that carries a real value — not empty and not an unreplaced macro like "{fbclid}".
 function real_param($name) {

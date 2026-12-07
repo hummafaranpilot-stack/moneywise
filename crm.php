@@ -466,6 +466,7 @@ no_cache_headers();
   .ofc2-btn.del:hover { color: var(--red); border-color: #fca5a5; }
   .ofc2-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
+  .ofc2-chain { color: #7c3aed; } .ofc2-chain b { color: inherit; }
   .ofc2-lnk { display: flex; align-items: center; gap: 8px; background: #f1f5fb; border-radius: 12px; padding: 8px 8px 8px 12px; font: 500 12px ui-monospace, Menlo, monospace; color: var(--text); }
   .ofc2-lnk > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
   .ofc2-lnk span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1077,6 +1078,11 @@ no_cache_headers();
             <label>Weekly threshold<input id="ofm-th" type="number" min="0" step="any" placeholder="1000"></label>
             <label>Threshold in<select id="ofm-thtype"><option value="conversions">Conversions</option><option value="balance">Balance ($)</option></select></label>
           </div>
+        </section>
+
+        <section class="oe-box">
+          <header><span class="oe-n">5</span><div><b>Offer chain</b><small>Send this offer's live traffic to another offer, with all parameters</small></div></header>
+          <div id="ofm-chain"></div>
         </section>
       </div>
 
@@ -1761,6 +1767,7 @@ const OF = {
           <button class="ofc2-btn ic del" data-act="del" data-id="${id}" title="Delete">✕</button>
         </div>
         ${meta ? `<div class="ofc2-meta">${icBars}${meta}</div>` : ''}
+        ${o.forwardTo ? `<div class="ofc2-meta ofc2-chain" title="Traffic on this offer's links is served by ${esc(o.forwardTo)}">⛓ Sends traffic to <b>${esc((this.find(o.forwardTo) || {}).name || o.forwardTo)}</b></div>` : ''}
         <div class="ofc2-lnk">${icLink}<span>${esc(this.path(o))}</span>${pre ? `<button class="mini" data-act="copy" data-v="pre" data-id="${id}">${I.copy}Pre</button><button class="mini" data-act="copy" data-v="direct" data-id="${id}">${I.copy}Direct</button>` : `<button class="mini" data-act="copy" data-v="" data-id="${id}">${I.copy}</button>`}</div>
       </div>
     </div>`;
@@ -1808,6 +1815,7 @@ const OF = {
     $('ofm-th').value = o && o.weeklyThreshold != null ? o.weeklyThreshold : '';
     $('ofm-thtype').value = o && o.weeklyThresholdType === 'balance' ? 'balance' : 'conversions';
     $('ofm-pl').value = o && o.prelander ? (clone ? 'needed' : o.prelander) : '';
+    this.chainTo = o && !clone ? o.forwardTo || '' : ''; this.chainOpen = !!this.chainTo; this.drawChain();
     const w1 = this.monday(1), w2 = this.monday(2);
     const sv = o && !clone ? this.stageVal(o) : 'ready:' + w1;
     $('ofm-stage').innerHTML = this.stageOpts(sv).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
@@ -1937,6 +1945,16 @@ const OF = {
     if (!this.editingId) return;
     try { await this.imgApi({ _action: 'clear', id: this.editingId }); this.imageSaved(''); $('ofm-imgmsg').textContent = 'Picture removed'; } catch (e) { alert('Failed: ' + e.message); }
   },
+  // Offer chain box: "+ Add next offer" opens a picker; the redirect then serves that offer for this offer's links.
+  drawChain() {
+    const box = $('ofm-chain'); if (!box) return;
+    if (!this.chainOpen) { box.innerHTML = '<button type="button" class="mini" onclick="OF.chainOpen=true;OF.drawChain()">+ Add next offer</button>'; return; }
+    const self = this.editingId, others = this.list.filter(x => x.id !== self).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const path = id => { const out = []; let cur = id; const seen = new Set([self]); while (cur && !seen.has(cur)) { seen.add(cur); const x = this.find(cur); if (!x) break; out.push(x.name || x.id); cur = x.forwardTo; } return out; };
+    box.innerHTML = `<div class="oe-grid"><label>Send traffic to<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${others.map(x => `<option value="${esc(x.id)}"${x.id === this.chainTo ? ' selected' : ''}>${esc(x.name || x.id)} · ${esc(x.id)}${x.enabled === false ? ' (off)' : ''}</option>`).join('')}</select>
+      <small>${this.chainTo ? 'Links of this offer now open: ' + esc([($('ofm-name').value || self || 'this offer'), ...path(this.chainTo)].join(' → ')) + '. Same parameters, no extra redirect.' : 'Pick the offer that should get this offer\'s traffic.'}</small></label>
+      <label style="align-self:end"><button type="button" class="mini del" onclick="OF.chainOpen=false;OF.chainTo='';OF.drawChain()">Remove chain</button><small>Traffic goes back to this offer.</small></label></div>`;
+  },
   unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
   async save() {
     const name = $('ofm-name').value.trim(), link = $('ofm-link').value.trim();
@@ -1953,7 +1971,9 @@ const OF = {
       payout: $('ofm-payout').value.trim(), conversionRate: $('ofm-cr').value.trim(),
       dailyCap: num($('ofm-daily').value), cap: num($('ofm-weekly').value), weeklyThreshold: num($('ofm-th').value), weeklyThresholdType: $('ofm-thtype').value,
       prelander: $('ofm-pl').value, ...this.stageFields(st),
+      forwardTo: this.chainOpen && $('ofm-fwd') ? $('ofm-fwd').value : '',
     };
+    if (body.forwardTo && body.forwardTo === id) { alert('An offer can\'t send traffic to itself.'); return; }
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try {
       await this.api(body); this.close(); await this.load();
@@ -2346,7 +2366,7 @@ const CK = {
   // Which of our domains the click came in on, and the offer's identity · network.
   via(c) {
     const host = (c.host || '').replace(/^www\./, '') || (c.offerDomain && c.offerDomain !== 'direct' ? c.offerDomain : '') || '';
-    return `<span class="ck-via"><b>${host ? esc(host) : '<span class="muted">—</span>'}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')}</small></span>`;
+    return `<span class="ck-via"><b>${host ? esc(host) : '<span class="muted">—</span>'}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')}</small>${c.chainFrom ? `<small class="ofc2-chain" title="Came in on ${esc(c.chainFrom)}'s link and went to this offer (Offer chain)">⛓ from ${esc(c.chainFrom)}</small>` : ''}</span>`;
   },
   brKey(c) {
     const a = (c.app || '').toLowerCase(), b = (c.browser || '').toLowerCase();

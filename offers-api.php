@@ -64,6 +64,8 @@ if ($action === 'create') {
         'stage' => in_array($body['stage'] ?? '', ['active', 'ready'], true) ? $body['stage'] : '',
         'readyWeek' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($body['readyWeek'] ?? '')) ? $body['readyWeek'] : '',
         'color' => $body['color'] ?? '#64748b',
+        // Offer chain: this offer's links are served by that offer (see index.php).
+        'forwardTo' => trim((string) ($body['forwardTo'] ?? '')),
         'createdAt' => gmdate('c'),
     ];
     $offers[] = $new;
