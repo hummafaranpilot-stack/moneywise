@@ -467,7 +467,9 @@ no_cache_headers();
   .ofc2-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
   .oe-chain { padding: 10px 12px; border: 1px dashed #c4b5fd; border-radius: 10px; background: rgba(124,58,237,.04); font-size: 13px; }
-  .oe-chain > small { color: var(--muted); } .oe-chain #ofm-chain { margin-top: 8px; } .oe-chain .oe-grid { margin: 0; }
+  .oe-chain-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .oe-chain-h small { color: var(--muted); flex-basis: 100%; padding-left: 42px; margin-top: -4px; }
+  .oe-chain-h .tgl { width: 32px; height: 18px; flex: none; }
+  .oe-chain #ofm-chain:not(:empty) { margin-top: 10px; } .oe-chain-sel { display: grid; gap: 4px; } .oe-chain-sel small { color: var(--muted); }
   .ofc2-chain { color: #7c3aed; } .ofc2-chain b { color: inherit; }
   .ofc2-lnk { display: flex; align-items: center; gap: 8px; background: #f1f5fb; border-radius: 12px; padding: 8px 8px 8px 12px; font: 500 12px ui-monospace, Menlo, monospace; color: var(--text); }
   .ofc2-lnk > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
@@ -1050,7 +1052,7 @@ no_cache_headers();
             <label class="full">Offer name *<input id="ofm-name" placeholder="e.g. Forest Green Farms CBD" oninput="OF.preview()"></label>
             <label>Unique ID *<input id="ofm-id" class="mono-in" placeholder="forestgreenfarmscbd" oninput="OF.preview()"><small>Used in the traffic link. Can't change later.</small></label>
             <label>Domain<select id="ofm-domain" onchange="OF.preview()"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select><small>Which of our domains the link is built on.</small></label>
-            <div class="full oe-chain"><b>Offer chain</b> <small>Send this offer's live traffic to another offer, with all parameters</small><div id="ofm-chain"></div></div>
+            <div class="full oe-chain"><div class="oe-chain-h"><button type="button" class="tgl" id="ofm-fwd-on" onclick="OF.chainOpen=!OF.chainOpen;if(!OF.chainOpen)OF.chainTo='';OF.drawChain()"><span></span></button><b>Redirect entire offer</b><small>When on, all traffic on this offer's links goes to the offer you pick, with every parameter</small></div><div id="ofm-chain"></div></div>
             <label class="full">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
           </div>
         </section>
@@ -1765,7 +1767,7 @@ const OF = {
           <button class="ofc2-btn ic del" data-act="del" data-id="${id}" title="Delete">✕</button>
         </div>
         ${meta ? `<div class="ofc2-meta">${icBars}${meta}</div>` : ''}
-        ${o.forwardTo ? `<div class="ofc2-meta ofc2-chain" title="Traffic on this offer's links is served by ${esc(o.forwardTo)}">⛓ Sends traffic to <b>${esc((this.find(o.forwardTo) || {}).name || o.forwardTo)}</b></div>` : ''}
+        ${o.forwardTo ? `<div class="ofc2-meta ofc2-chain" title="Traffic on this offer's links is served by ${esc(o.forwardTo)}">↪ Redirecting all traffic to <b>${esc((this.find(o.forwardTo) || {}).name || o.forwardTo)}</b></div>` : ''}
         <div class="ofc2-lnk">${icLink}<span>${esc(this.path(o))}</span>${pre ? `<button class="mini" data-act="copy" data-v="pre" data-id="${id}">${I.copy}Pre</button><button class="mini" data-act="copy" data-v="direct" data-id="${id}">${I.copy}Direct</button>` : `<button class="mini" data-act="copy" data-v="" data-id="${id}">${I.copy}</button>`}</div>
       </div>
     </div>`;
@@ -1943,15 +1945,15 @@ const OF = {
     if (!this.editingId) return;
     try { await this.imgApi({ _action: 'clear', id: this.editingId }); this.imageSaved(''); $('ofm-imgmsg').textContent = 'Picture removed'; } catch (e) { alert('Failed: ' + e.message); }
   },
-  // Offer chain box: "+ Add next offer" opens a picker; the redirect then serves that offer for this offer's links.
+  // "Redirect entire offer": toggle on, pick the next offer; the redirect then serves that offer for this offer's links.
   drawChain() {
     const box = $('ofm-chain'); if (!box) return;
-    if (!this.chainOpen) { box.innerHTML = '<button type="button" class="mini" onclick="OF.chainOpen=true;OF.drawChain()">+ Add next offer</button>'; return; }
+    $('ofm-fwd-on').classList.toggle('on', !!this.chainOpen);
+    if (!this.chainOpen) { box.innerHTML = ''; return; }
     const self = this.editingId, others = this.list.filter(x => x.id !== self).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     const path = id => { const out = []; let cur = id; const seen = new Set([self]); while (cur && !seen.has(cur)) { seen.add(cur); const x = this.find(cur); if (!x) break; out.push(x.name || x.id); cur = x.forwardTo; } return out; };
-    box.innerHTML = `<div class="oe-grid"><label>Send traffic to<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${others.map(x => `<option value="${esc(x.id)}"${x.id === this.chainTo ? ' selected' : ''}>${esc(x.name || x.id)} · ${esc(x.id)}${x.enabled === false ? ' (off)' : ''}</option>`).join('')}</select>
-      <small>${this.chainTo ? 'Links of this offer now open: ' + esc([($('ofm-name').value || self || 'this offer'), ...path(this.chainTo)].join(' → ')) + '. Same parameters, no extra redirect.' : 'Pick the offer that should get this offer\'s traffic.'}</small></label>
-      <label style="align-self:end"><button type="button" class="mini del" onclick="OF.chainOpen=false;OF.chainTo='';OF.drawChain()">Remove chain</button><small>Traffic goes back to this offer.</small></label></div>`;
+    box.innerHTML = `<label class="oe-chain-sel">Next offer<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${others.map(x => `<option value="${esc(x.id)}"${x.id === this.chainTo ? ' selected' : ''}>${esc(x.name || x.id)} · ${esc(x.id)}${x.enabled === false ? ' (off)' : ''}</option>`).join('')}</select>
+      <small>${this.chainTo ? 'All traffic: ' + esc([($('ofm-name').value || self || 'this offer'), ...path(this.chainTo)].join(' → ')) + '. Same parameters, no extra hop.' : 'Pick the offer that should get all of this offer\'s traffic.'}</small></label>`;
   },
   unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
   async save() {
@@ -1971,6 +1973,7 @@ const OF = {
       prelander: $('ofm-pl').value, ...this.stageFields(st),
       forwardTo: this.chainOpen && $('ofm-fwd') ? $('ofm-fwd').value : '',
     };
+    if (this.chainOpen && !body.forwardTo) { alert('Redirect entire offer is on: pick the next offer, or turn it off.'); return; }
     if (body.forwardTo && body.forwardTo === id) { alert('An offer can\'t send traffic to itself.'); return; }
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try {
@@ -2364,7 +2367,7 @@ const CK = {
   // Which of our domains the click came in on, and the offer's identity · network.
   via(c) {
     const host = (c.host || '').replace(/^www\./, '') || (c.offerDomain && c.offerDomain !== 'direct' ? c.offerDomain : '') || '';
-    return `<span class="ck-via"><b>${host ? esc(host) : '<span class="muted">—</span>'}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')}</small>${c.chainFrom ? `<small class="ofc2-chain" title="Came in on ${esc(c.chainFrom)}'s link and went to this offer (Offer chain)">⛓ from ${esc(c.chainFrom)}</small>` : ''}</span>`;
+    return `<span class="ck-via"><b>${host ? esc(host) : '<span class="muted">—</span>'}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')}</small>${c.chainFrom ? `<small class="ofc2-chain" title="Came in on ${esc(c.chainFrom)}'s link and was redirected to this offer (Redirect entire offer)">↪ from ${esc(c.chainFrom)}</small>` : ''}</span>`;
   },
   brKey(c) {
     const a = (c.app || '').toLowerCase(), b = (c.browser || '').toLowerCase();

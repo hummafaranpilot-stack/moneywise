@@ -178,7 +178,7 @@ try {
     apply_due_plans();
 } catch (Throwable $e) {}
 
-// Offer chain (Offers → Edit → "Send traffic to"): a link of offer abc is served as offer cbc, in the
+// Redirect entire offer (Offers → Edit, toggle under Unique ID): a link of offer abc is served as offer cbc, in the
 // same request (no extra hop), with every parameter kept. Where both offers are set up in Link Builder,
 // each value also goes under the name cbc's network expects (matched by macro, e.g. {fbclid}).
 // Chains can go further (abc → cbc → xyz); a loop stops at the first repeat.
