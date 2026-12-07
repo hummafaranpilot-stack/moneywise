@@ -875,6 +875,7 @@ no_cache_headers();
   .lb-hi .lb-urlbox { padding: 8px 10px; } .lb-hi .lb-urlbox code { font-size: 11.5px; }
   @media (max-width: 760px) { .lb-hq { width: 130px; } }
   .lb-save { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; bottom: 16px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
+  .lb-editing { margin-top: 10px; font-size: 12.5px; background: var(--amber-soft); color: var(--amber-ink); border-radius: 10px; padding: 8px 12px; }
   .lb-all { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
   .lb-all input { accent-color: var(--blue); }
   .lb-save .pbtn { height: 38px; padding: 0 20px; border-radius: 11px; }
@@ -3181,7 +3182,7 @@ const LB = {
           <div class="lb-pb">${l.map(f => inp(f, false)).join('')}</div></details>`).join('')}
         <div id="lb-pbout" style="margin-top:14px"></div>
       </section>
-      <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><label class="lb-all" id="lb-allw"><input type="checkbox" id="lb-all" checked><span id="lb-allt"></span></label><button class="pbtn" id="lb-saveb">Save</button></div>
+      <div class="lb-save"><span class="idm-hint" id="lb-msg"></span><span class="grow"></span><label class="lb-all" id="lb-allw"><input type="checkbox" id="lb-all" checked><span id="lb-allt"></span></label><button class="tool-btn" id="lb-discard" style="display:none">Discard changes</button><button class="pbtn" id="lb-saveb">Save</button></div>
       </div>
       <div id="lb-histv" class="lb-pane">
       <section class="oe-box lb-hist">
@@ -3201,6 +3202,7 @@ const LB = {
     $('lb-addrow').onclick = () => { this.rows.push({ key: '', val: this.rows.some(r => this.CLICK.includes(r.val)) ? '{campaign_id}' : '{fbclid}' }); this.touch(); this.drawRows(); const ins = $('lb-rows').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); };
     $('lb-s4').oninput = e => { const k = e.target.dataset.pb; if (!k) return; this.pb[k] = e.target.value.trim(); this.touch(); this.pbOut(); };
     $('lb-saveb').onclick = () => this.save();
+    $('lb-discard').onclick = () => { this.dirty = false; this.pick(this.offerId); };
     $('lb-hq').oninput = e => { this.hq = this.lc(e.target.value); this.hist(); };
     $('lb-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) this.setTab(b.dataset.tab); };
     this.setTab(this.tab);
@@ -3227,8 +3229,26 @@ const LB = {
     $('lb-histv').style.display = t === 'hist' ? '' : 'none';
   },
   touch() { this.dirty = true; $('lb-msg').textContent = 'Changed, not saved.'; },
+  // The setup as it stands now, to compare with what is saved (editing a saved link shows Update).
+  snapOf() {
+    const p = {}, b = {};
+    this.used().forEach(r => { p[r.key.trim()] = r.val; });
+    this.pbKeys().forEach(k => { if (this.pb[k]) b[k] = this.pb[k]; });
+    return { p, b };
+  },
+  // What differs from the saved setup, in plain words.
+  diff() {
+    if (!this.saved) return [];
+    const now = this.snapOf(), was = this.saved, out = [];
+    const keys = o => Object.keys(o);
+    keys(now.p).forEach(k => { if (!(k in was.p)) out.push('added ' + k); else if (was.p[k] !== now.p[k]) out.push(k + ' macro'); });
+    keys(was.p).forEach(k => { if (!(k in now.p)) out.push('removed ' + k); });
+    if (keys(now.p).join() !== keys(was.p).join() && !out.length) out.push('parameter order');
+    [...new Set([...keys(now.b), ...keys(was.b)])].forEach(k => { if ((now.b[k] || '') !== (was.b[k] || '')) out.push('postback ' + k); });
+    return out;
+  },
   pick(id) {
-    this.offerId = id; this.dirty = false;
+    this.offerId = id; this.dirty = false; this.saved = null;
     const o = this.find(id);
     ['lb-s2', 'lb-s3'].forEach(s => $(s).classList.toggle('off', !o));
     if (!o) { $('lb-offerinfo').innerHTML = '<div class="oe-info muted">Choose an offer to start.</div>'; this.rows = []; this.pb = {}; $('lb-copyfrom').textContent = ''; this.fillPb(); this.drawRows(); $('lb-msg').textContent = ''; return; }
@@ -3249,6 +3269,13 @@ const LB = {
     this.linkSig = null; this.pbFrom = {}; this.linkFields().forEach(f => { if (this.pb[f.k] !== undefined) this.pbFrom[f.k] = f.key; });
     $('lb-msg').textContent = msg || 'New: add the network\'s parameters.';
     this.fillPb(); this.drawRows();
+    // A saved setup opens in edit mode: Update is offered once something changes.
+    if (this.isSaved(o)) {
+      this.saved = this.snapOf();
+      $('lb-offerinfo').insertAdjacentHTML('beforeend', `<div class="lb-editing">✎ Editing the saved setup${o.lbSavedAt ? ' · saved ' + esc(DB.ny(o.lbSavedAt, { month: 'short', day: 'numeric' }) + ', ' + DB.ny(o.lbSavedAt, { hour: 'numeric', minute: '2-digit' })) + ' NY' : ''}. Change anything below, then press <b>Update</b>.</div>`);
+      $('lb-msg').textContent = 'Saved setup loaded. No changes yet.';
+    }
+    this.steps();
   },
   fillPb() { document.querySelectorAll('#lb-s4 [data-pb]').forEach(i => { i.value = this.pb[i.dataset.pb] || ''; }); },
   drawRows() {
@@ -3332,7 +3359,12 @@ const LB = {
     $('lb-steps').innerHTML = ['Offer', 'Parameters', 'Final URL', 'Postback'].map((l, i) => (i ? `<span class="ln${done[i - 1] ? ' done' : ''}"></span>` : '')
       + `<span class="st${done[i] ? ' done' : i === now ? ' now' : ''}"><i>${done[i] ? '✓' : i + 1}</i><span>${l}</span></span>`).join('');
     done.forEach((d, i) => $('lb-s' + (i + 1)).classList.toggle('done', d));
-    $('lb-saveb').disabled = !done[3];
+    // Saved setup: Update only when something changed; new setup: Save.
+    const ch = this.saved ? this.diff() : null;
+    $('lb-saveb').disabled = !done[3] || (ch && !ch.length);
+    $('lb-saveb').textContent = this.saved ? (ch.length ? 'Update' : 'Saved ✓') : 'Save';
+    $('lb-discard').style.display = ch && ch.length ? '' : 'none';
+    if (ch && ch.length && done[3]) $('lb-msg').textContent = ch.length + ' change' + (ch.length === 1 ? '' : 's') + ': ' + ch.slice(0, 4).join(', ') + (ch.length > 4 ? ' +' + (ch.length - 4) : '');
   },
   pbOut() {
     const o = this.find(this.offerId), rd = this.ready();
@@ -3358,7 +3390,12 @@ const LB = {
       + (!this.pb.txid ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No transaction ID: each click counts as one conversion, and a later postback for the same click updates it.</div>' : '')
       + (!this.pb.status ? '<div class="oe-info" style="margin-top:8px;font-size:12px">No status macro: the postback sends <span class="mono">status=1</span>, so every conversion counts as approved.</div>' : '')
       + (miss.length ? `<div class="oe-warn">Required: ${miss.join(', ')}.</div>` : '<div class="lb-ok">Postback is complete. Save to keep it.</div>');
-    if (this.dirty) $('lb-msg').textContent = miss.length ? 'Fill the required postback boxes to save.' : 'Changed, not saved.';
+    if (this.dirty) {
+      const ch = this.saved ? this.diff() : null;
+      $('lb-msg').textContent = miss.length ? 'Fill the required postback boxes to save.'
+        : ch ? (ch.length ? ch.length + ' change' + (ch.length === 1 ? '' : 's') + ': ' + ch.slice(0, 4).join(', ') + (ch.length > 4 ? ' +' + (ch.length - 4) : '') : 'No changes: same as the saved setup.')
+        : 'Changed, not saved.';
+    }
     const sib = this.siblings(o);
     $('lb-allw').style.display = sib.length ? '' : 'none';
     $('lb-allt').textContent = `Also on ${sib.length} other ${o.network} · ${o.account || 'no identity'} offer${sib.length === 1 ? '' : 's'}`;
@@ -3385,8 +3422,9 @@ const LB = {
         await this.post(x, { postback: { ...postback }, lbSavedAt: when, ...(Array.isArray(x.params) && x.params.length ? {} : { params: params.map(r => ({ ...r })) }) });
         done++;
       }
-      this.dirty = false; this.fillSelect(); this.hist(o.id);
-      $('lb-msg').innerHTML = `✓ Saved${done ? ' on ' + (done + 1) + ' offers' : ''}. <a href="#" onclick="LB.setTab('hist');return false">See them in History</a>`;
+      const wasSaved = !!this.saved;
+      this.dirty = false; this.saved = this.snapOf(); this.fillSelect(); this.hist(o.id);
+      $('lb-msg').innerHTML = `✓ ${wasSaved ? 'Updated' : 'Saved'}${done ? ' on ' + (done + 1) + ' offers' : ''}. <a href="#" onclick="LB.setTab('hist');return false">See them in History</a>`;
     } catch (e) { $('lb-msg').textContent = 'Save failed: ' + e.message; }
     this.steps();
   },
