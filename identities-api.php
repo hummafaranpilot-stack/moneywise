@@ -14,6 +14,7 @@
  * POST _action status       { name, status }  quick status change, networks untouched
  * POST _action delete       { name }  removes the saved details only (networks/offers untouched)
  * POST _action tgfetch      { telegram }  reads the public t.me page: display name, bio, profile photo
+ * POST _action tgrefresh    { name }  pulls the identity's current Telegram photo and saves it as its avatar
  */
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
@@ -170,8 +171,9 @@ if ($action === 'pause') {
     exit;
 }
 
-if ($action === 'tgfetch') {
-    $u = trim((string) ($body['telegram'] ?? ''));
+/** Public Telegram profile of a username or t.me link: name, bio and photo (as a data URI). */
+function tg_profile($raw) {
+    $u = trim((string) $raw);
     $u = preg_replace('#^(https?://)?(www\.)?(t\.me|telegram\.me)/#i', '', $u);
     $u = ltrim(trim($u, '/ '), '@');
     if (!preg_match('/^[A-Za-z0-9_]{4,32}$/', $u)) fail(400, 'not a valid Telegram username');
@@ -195,7 +197,26 @@ if ($action === 'tgfetch') {
         }
     }
     if ($title === '' || stripos($title, 'Telegram: Contact') === 0) $title = '';
-    echo json_encode(['username' => $u, 'link' => 'https://t.me/' . $u, 'name' => $title, 'bio' => $bio, 'avatar' => $avatar, 'found' => $title !== '' || $avatar !== '']);
+    return ['username' => $u, 'link' => 'https://t.me/' . $u, 'name' => $title, 'bio' => $bio, 'avatar' => $avatar, 'found' => $title !== '' || $avatar !== ''];
+}
+
+if ($action === 'tgfetch') {
+    echo json_encode(tg_profile($body['telegram'] ?? ''));
+    exit;
+}
+
+// Refresh button next to the Telegram username: pull the current profile photo and save it as the avatar.
+if ($action === 'tgrefresh') {
+    $name = trim((string) ($body['name'] ?? ''));
+    $i = null;
+    foreach ($recs as $k => $r) if (norm($r['name'] ?? '') === norm($name)) { $i = $k; break; }
+    if ($i === null || trim((string) ($recs[$i]['telegram'] ?? '')) === '') fail(404, 'No Telegram username saved for this identity');
+    $prof = tg_profile($recs[$i]['telegram']);
+    if ($prof['avatar'] === '') fail(404, 'No public profile photo on Telegram');
+    $recs[$i]['avatar'] = clean_avatar($prof['avatar']);
+    $recs[$i]['updatedAt'] = gmdate('c');
+    db_write(ID_FILE, array_values($recs));
+    echo json_encode(['avatar' => $recs[$i]['avatar']]);
     exit;
 }
 

@@ -327,6 +327,11 @@ no_cache_headers();
   .idm-avwrap { position: relative; cursor: pointer; flex: none; border-radius: 50%; padding: 5px; background: #fff; box-shadow: 0 6px 20px rgba(59,130,246,.18); }
   .idm-avwrap .idav.ini { font-size: 30px !important; }
   .idm-cam { position: absolute; right: 2px; bottom: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; border: 3px solid #fff; }
+  .tg-rf { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; vertical-align: middle; }
+  .tg-rf svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tg-rf:hover { background: var(--blue-soft); color: var(--blue); }
+  .tg-rf.spin svg { animation: tgSpin .8s linear infinite; } .tg-rf.ok { color: var(--green-ink); } .tg-rf.bad { color: #dc2626; }
+  @keyframes tgSpin { to { transform: rotate(360deg); } }
   .idm-cam svg { width: 13px; height: 13px; }
   .idm-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .idm-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
@@ -1403,7 +1408,7 @@ const ID = {
         <div class="idring">${this.avatar(p, 82)}</div>
         <div class="idn">${esc(p.name)}</div>
         <div class="ide">${esc(em || 'no email yet')}</div>
-        ${(p.phone || p.telegram) ? `<div class="idph">${p.phone ? `<span class="cp" data-copy="${esc(p.phone)}" title="Copy number">${esc(p.phone)}</span>` : ''}${p.telegram ? `<span class="cp tg" data-copy="@${esc(p.telegram.replace(/^@/, ''))}" title="Copy Telegram username">@${esc(p.telegram.replace(/^@/, ''))}</span>` : ''}</div>` : ''}
+        ${(p.phone || p.telegram) ? `<div class="idph">${p.phone ? `<span class="cp" data-copy="${esc(p.phone)}" title="Copy number">${esc(p.phone)}</span>` : ''}${p.telegram ? `<span class="cp tg" data-copy="@${esc(p.telegram.replace(/^@/, ''))}" title="Copy Telegram username">@${esc(p.telegram.replace(/^@/, ''))}</span><button type="button" class="tg-rf" title="Refresh profile photo from Telegram" onclick="ID.refreshDp(event, ${esc(JSON.stringify(p.name))}, this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button>` : ''}</div>` : ''}
         <div class="idstats">
           <div><span class="ic" style="color:#334155">${icNet}</span><b>${cnt.active}</b><small>Networks</small></div>
           <div><span class="ic" style="color:#3b82f6">${icOff}</span><b>${live}</b><small>Offers</small></div>
@@ -1442,6 +1447,21 @@ const ID = {
   },
 
   // ---- detail panel ----
+  // ↻ next to the Telegram username: pull the current Telegram photo and save it as the avatar.
+  async refreshDp(e, name, btn) {
+    e.stopPropagation(); e.preventDefault();
+    if (btn.classList.contains('spin')) return;
+    btn.classList.remove('bad', 'ok'); btn.classList.add('spin'); btn.title = 'Pulling the photo from Telegram…';
+    try {
+      const r = await this.post({ _action: 'tgrefresh', name });
+      const p = this.find(name); if (p) p.avatar = r.avatar;
+      btn.classList.remove('spin'); btn.classList.add('ok'); btn.title = 'Photo updated';
+      setTimeout(() => { this.draw(); if (this.open_ && this.lc(this.open_) === this.lc(name)) this.showPanel(name); }, 500);
+    } catch (err) {
+      btn.classList.remove('spin'); btn.classList.add('bad'); btn.title = 'Not updated: ' + err.message;
+      setTimeout(() => btn.classList.remove('bad'), 4000);
+    }
+  },
   showPanel(name) {
     const p = this.find(name); if (!p) return;
     this.open_ = p.name;
@@ -1454,7 +1474,7 @@ const ID = {
         <button class="mini" onclick="ID.edit(ID.find(${esc(JSON.stringify(p.name))}))">Edit</button><button class="icon-btn" onclick="ID.closePanel()">✕</button></div>
       <div class="dsec"><h4>Profile</h4>
         ${this.emailsOf(p).map(e => `<div class="drow"><span class="muted">Email</span><span>${esc(e)} <button class="mini" data-copy="${esc(e)}">${I.copy}</button></span></div>`).join('') || '<div class="drow"><span class="muted">Email</span><span class="muted">—</span></div>'}
-        <div class="drow"><span class="muted">Telegram</span><span>${tg ? `<a href="https://t.me/${esc(tg)}" target="_blank">@${esc(tg)}</a> <button class="mini" data-copy="@${esc(tg)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
+        <div class="drow"><span class="muted">Telegram</span><span>${tg ? `<a href="https://t.me/${esc(tg)}" target="_blank">@${esc(tg)}</a> <button type="button" class="tg-rf" title="Refresh profile photo from Telegram" onclick="ID.refreshDp(event, ${esc(JSON.stringify(p.name))}, this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button> <button class="mini" data-copy="@${esc(tg)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
         <div class="drow"><span class="muted">Phone</span><span>${p.phone ? esc(p.phone) + (p.phoneProvider ? ` <span class="tag">${esc(p.phoneProvider)}</span>` : '') + ` <button class="mini" data-copy="${esc(p.phone)}">${I.copy}</button>` : '<span class="muted">—</span>'}</span></div>
         <div class="drow"><span class="muted">Media buyer ID</span><span class="mono">${p.mediaBuyerId ? esc(p.mediaBuyerId) + ` <button class="mini" data-copy="${esc(p.mediaBuyerId)}">${I.copy}</button>` : '—'}</span></div>
       </div>
