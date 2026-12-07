@@ -466,6 +466,8 @@ no_cache_headers();
   .ofc2-btn.del:hover { color: var(--red); border-color: #fca5a5; }
   .ofc2-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
+  .oe-chain { padding: 10px 12px; border: 1px dashed #c4b5fd; border-radius: 10px; background: rgba(124,58,237,.04); font-size: 13px; }
+  .oe-chain > small { color: var(--muted); } .oe-chain #ofm-chain { margin-top: 8px; } .oe-chain .oe-grid { margin: 0; }
   .ofc2-chain { color: #7c3aed; } .ofc2-chain b { color: inherit; }
   .ofc2-lnk { display: flex; align-items: center; gap: 8px; background: #f1f5fb; border-radius: 12px; padding: 8px 8px 8px 12px; font: 500 12px ui-monospace, Menlo, monospace; color: var(--text); }
   .ofc2-lnk > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
@@ -1048,6 +1050,7 @@ no_cache_headers();
             <label class="full">Offer name *<input id="ofm-name" placeholder="e.g. Forest Green Farms CBD" oninput="OF.preview()"></label>
             <label>Unique ID *<input id="ofm-id" class="mono-in" placeholder="forestgreenfarmscbd" oninput="OF.preview()"><small>Used in the traffic link. Can't change later.</small></label>
             <label>Domain<select id="ofm-domain" onchange="OF.preview()"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select><small>Which of our domains the link is built on.</small></label>
+            <div class="full oe-chain"><b>Offer chain</b> <small>Send this offer's live traffic to another offer, with all parameters</small><div id="ofm-chain"></div></div>
             <label class="full">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
           </div>
         </section>
@@ -1078,11 +1081,6 @@ no_cache_headers();
             <label>Weekly threshold<input id="ofm-th" type="number" min="0" step="any" placeholder="1000"></label>
             <label>Threshold in<select id="ofm-thtype"><option value="conversions">Conversions</option><option value="balance">Balance ($)</option></select></label>
           </div>
-        </section>
-
-        <section class="oe-box">
-          <header><span class="oe-n">5</span><div><b>Offer chain</b><small>Send this offer's live traffic to another offer, with all parameters</small></div></header>
-          <div id="ofm-chain"></div>
         </section>
       </div>
 
