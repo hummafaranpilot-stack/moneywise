@@ -86,6 +86,7 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
         'city' => $click['city'] ?? ($p['city'] ?? ''),
         'region' => $click['region'] ?? ($p['region'] ?? ''),
         'matched' => (bool) $click,
+        'clickid' => $cid, 'txid' => $txid,
     ];
 }
 $conversions = array_values($conversions);
@@ -247,7 +248,7 @@ foreach ($allConversions as $c) {
     if ($t && $t >= $s0 && $t < $e0) $latestConv[] = $c + ['counted' => $t >= $convFromTs];
 }
 usort($latestConv, fn($a, $b) => strcmp($b['ts'], $a['ts']));
-$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted']] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
+$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted'], 'clickid' => $c['clickid'] ?? '', 'txid' => $c['txid'] ?? ''] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
 
 $out = [];
 foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'valid' => $v['valid'], 'conv' => $v['conv'], 'approvedUsd' => round($v['approvedUsd'], 2)];

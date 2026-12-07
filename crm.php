@@ -471,6 +471,7 @@ no_cache_headers();
   .oe-off { opacity: .5; } .oe-off input { cursor: not-allowed; text-decoration: line-through; }
   .oe-chain-h .tgl { width: 32px; height: 18px; flex: none; }
   .oe-chain #ofm-chain:not(:empty) { margin-top: 10px; } .oe-chain-sel { display: grid; gap: 4px; } .oe-chain-sel small { color: var(--muted); }
+  .db-li-btn { cursor: pointer; border-radius: 8px; } .db-li-btn:hover { background: var(--blue-soft); }
   .ofc2-chain { color: #7c3aed; } .ofc2-chain b { color: inherit; }
   .ofc2-lnk { display: flex; align-items: center; gap: 8px; background: #f1f5fb; border-radius: 12px; padding: 8px 8px 8px 12px; font: 500 12px ui-monospace, Menlo, monospace; color: var(--text); }
   .ofc2-lnk > svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
@@ -2280,7 +2281,8 @@ const DB = {
   },
   conv() {
     const l = this.data.latestConversions || [];
-    $('db-conv').innerHTML = l.map(c => `<div class="db-li">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}${c.counted === false ? ' · not counted yet' : ''}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
+    $('db-conv').onclick = e => { const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); } };
+    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}${c.counted === false ? ' · not counted yet' : ''}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
   },
   // Recent clicks: 10 at first, "Show more" adds 10 (next pages load as needed); scrolls inside its box.
@@ -2306,7 +2308,7 @@ const DB = {
         + (left > 0 ? `<button type="button" class="db-more" id="db-more">Show more <span>${this.num(Math.min(10, left))} of ${this.num(left)} left</span></button>` : '')
         : '<div class="db-empty">No clicks in this range.</div>';
       $('db-clicks').onclick = e => {
-        const cv = e.target.closest('[data-cv]'); if (cv) { e.stopPropagation(); CV.openClick(cv.dataset.cv); return; }
+        const cv = e.target.closest('[data-cv]'); if (cv) { e.stopPropagation(); CV.pop(cv.dataset.cv); return; }
         if (e.target.closest('#db-more')) { const box = $('db-clicks').querySelector('.db-rc'), top = box ? box.scrollTop : 0; rc.shown += 10; this.recentClicks(my, true).then(() => { const b2 = $('db-clicks').querySelector('.db-rc'); if (b2) b2.scrollTop = top + 200; }); return; }
         const tr = e.target.closest('tr[data-ck]'); if (tr) CK.show(rc.rows[+tr.dataset.ck]);
       };
@@ -2423,7 +2425,7 @@ const CK = {
     $('ck-status').onchange = e => { this.status = e.target.value; this.page = 1; this.load(); };
     $('ck-q').value = this.q; $('ck-status').value = this.status;
     $('ck-q').oninput = e => { clearTimeout(this.qTimer); this.qTimer = setTimeout(() => { this.q = e.target.value.trim(); this.page = 1; this.load(); }, 300); };
-    $('ck-rows').onclick = e => { const cv = e.target.closest('[data-cv]'); if (cv) { CV.openClick(cv.dataset.cv); return; } const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
+    $('ck-rows').onclick = e => { const cv = e.target.closest('[data-cv]'); if (cv) { CV.pop(cv.dataset.cv); return; } const tr = e.target.closest('tr[data-i]'); if (tr) this.open(+tr.dataset.i); };
     document.querySelector('.ck').addEventListener('click', e => {
       const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { this.page = +p.dataset.pg; this.load(true); }
       const f = e.target.closest('[data-bf]'); if (f) { if (f.dataset.bf === 'offer') { this.offer = f.dataset.v; $('ck-offer').value = this.offer; } else { $('ck-q').value = this.q = f.dataset.v; } this.page = 1; this.load(); }
@@ -2672,8 +2674,20 @@ const CV = {
       <td><span class="mono ck-sm" title="${esc(c.txid)}">${esc((c.txid || '—').slice(0, 14))}${(c.txid || '').length > 14 ? '…' : ''}</span></td>
     </tr>`).join('') || `<tr><td colspan="9"><div class="db-empty">No conversions${this.q || this.offer || this.network || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
-  open(i) {
-    const c = this.rows[i]; if (!c) return;
+  open(i) { this.show(this.rows[i]); },
+  // One conversion in a side panel, on any page (Dashboard, Clicks): fetched by click id, else transaction id.
+  async pop(cid, txid) {
+    try {
+      const q = cid ? { click: cid } : { range: '30d', q: txid || '' };
+      const r = await fetch('conversions-api.php?' + new URLSearchParams(q)); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json(), row = (d.rows || []).find(x => !txid || x.txid === txid) || (d.rows || [])[0];
+      if (!row) { alert('This conversion could not be found.'); return; }
+      this.show(row);
+    } catch (e) { alert('Could not load the conversion: ' + e.message); }
+  },
+  show(c) {
+    if (!c) return;
+    if (!$('cv-drawer')) document.body.insertAdjacentHTML('beforeend', '<div class="drawer-back" id="cv-drawer" data-tmp="1" onclick="if(event.target===this) CV.close()"><div class="drawer ck-drawer" id="cv-panel"></div></div>');
     const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : v}</span></div>`;
     const cp = (v) => v ? `<span class="mono ck-wrap">${esc(v)}</span> <button class="mini" data-copy="${esc(v)}">${I.copy}</button>` : null;
     const yn = v => v === null || v === undefined ? null : v ? '<b style="color:#b45309">Yes</b>' : 'No';
@@ -2692,7 +2706,7 @@ const CV = {
     $('cv-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
     $('cv-drawer').classList.add('open');
   },
-  close() { const d = $('cv-drawer'); if (d) d.classList.remove('open'); },
+  close() { const d = $('cv-drawer'); if (d) { if (d.dataset.tmp) d.remove(); else d.classList.remove('open'); } },
 };
 
 // ---------- Topbar: search palette (⌘K), theme colour, account menu ----------
@@ -2790,8 +2804,8 @@ function offerPrefix(d) {
   const r = ((typeof APP !== 'undefined' && APP.domains) || []).find(x => x.domain === d), p = (r && r.linkPath) || (d === 'moneywise2026.com' ? 'root' : 'offerid');
   return p === 'root' ? '/' : '/' + p + '=';
 }
-window.addEventListener('hashchange', () => { const d = document.querySelector('#ck-drawer[data-tmp]'); if (d) d.remove(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ck-drawer')) CK.close(); });
+window.addEventListener('hashchange', () => document.querySelectorAll('#ck-drawer[data-tmp], #cv-drawer[data-tmp]').forEach(d => d.remove()));
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('cv-drawer') && $('cv-drawer').classList.contains('open')) CV.close(); else if ($('ck-drawer')) CK.close(); });
 const APP = {
   settings: {}, domains: [],
   async init() {
