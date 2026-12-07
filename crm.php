@@ -599,6 +599,7 @@ no_cache_headers();
   .db-card > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
   .db-card > header b { font-size: 14px; } .db-card > header small { color: var(--muted); font-size: 11.5px; }
   .db-card > header a { margin-left: auto; font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; }
+  .db-card > header .db-rf { width: 26px; height: 26px; align-self: center; border: 1px solid var(--line); background: var(--card); } .db-card > header .db-rf svg { width: 14px; height: 14px; }
   .db-scroll { max-height: 384px; overflow: auto; }
   #db-chart { position: relative; display: flex; flex-direction: column; gap: 18px; }
   .db-chh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
@@ -2094,6 +2095,23 @@ const DB = {
   },
   // Time cell: New York on top, Pakistan below in a light colour.
   tcell(iso) { return `<span class="db-tc"><b>${esc(this.time(iso))}</b><small>${esc(this.pk(iso))}</small></span>`; },
+  // Under an hour old: "12 sec ago" / "11 min ago", counting live; after that the clock time.
+  ago(iso) { const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000)); return s < 60 ? s + ' sec ago' : s < 3600 ? Math.floor(s / 60) + ' min ago' : null; },
+  rtcell(iso) {
+    const a = this.ago(iso); if (!a) return this.tcell(iso);
+    return `<span class="db-tc" data-ago="${esc(iso)}" title="${esc(this.time(iso) + ' NY · ' + this.pk(iso))}"><b>${esc(a)}</b><small>${esc(this.time(iso))} · ${esc(this.pk(iso))}</small></span>`;
+  },
+  tickAgo() {
+    if (this.agoTimer) return;
+    this.agoTimer = setInterval(() => document.querySelectorAll('[data-ago]').forEach(el => {
+      const a = this.ago(el.dataset.ago);
+      if (a) el.firstElementChild.textContent = a; else el.outerHTML = this.tcell(el.dataset.ago);
+    }), 1000);
+  },
+  async refreshClicks(btn) {
+    btn.classList.add('spin');
+    try { await this.recentClicks(this.seq); } finally { btn.classList.remove('spin'); }
+  },
   // Result of a click: a received conversion postback wins over Redirected / Pre-lander; it opens that conversion.
   result(c) {
     if (c.conversion) {
@@ -2130,7 +2148,7 @@ const DB = {
         <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
         <section class="db-card"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
       </div>
-      <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
+      <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a><button type="button" class="tg-rf db-rf" title="Refresh: load the latest clicks" onclick="DB.refreshClicks(this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
     </div>`;
   },
   // Live New York clock; stops by itself once the Dashboard is left.
@@ -2242,12 +2260,13 @@ const DB = {
       }
       const l = rc.rows.slice(0, rc.shown);
       const body = l.map(c => `<tr data-ck="1">
-        <td>${this.tcell(c.ts)}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
+        <td>${this.rtcell(c.ts)}</td><td><div class="db-of">${this.dot({ name: c.offerName, image: c.image, color: c.color })}<b>${esc(c.offerName)}</b></div></td><td>${CK.via(c)}</td>
         <td class="wrap">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ` <span class="muted">${esc(c.zip)}</span>` : ''}</td>
         <td>${c.ua ? `<span class="ck-dev">${CK.DEV[c.device] || CK.DEV.Unknown}<span>${esc(c.model || c.device)}<small>${esc(c.os)}</small></span></span>` : '<span class="muted">—</span>'}</td>
         <td>${CK.brIcon(c)}</td><td class="db-ip"><span class="mono" title="${esc(c.ip)}">${esc(c.ip)}</span>${c.isp ? `<small class="ck-sm" title="${esc(c.isp)}">${esc(c.isp)}</small>` : ''}</td>
         <td>${this.result(c)}</td></tr>`).join('');
       const left = (rc.total || rc.rows.length) - l.length;
+      this.tickAgo();
       $('db-clicks').innerHTML = l.length ? `<div class="db-rc"><table class="db-tbl ck-tbl"><thead><tr><th>Time</th><th>Offer</th><th>Via</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></div>`
         + (left > 0 ? `<button type="button" class="db-more" id="db-more">Show more <span>${this.num(Math.min(10, left))} of ${this.num(left)} left</span></button>` : '')
         : '<div class="db-empty">No clicks in this range.</div>';

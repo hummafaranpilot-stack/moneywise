@@ -226,12 +226,12 @@ function offer_network_disabled($offer) {
     $lc = fn($v) => strtolower(trim((string) $v));
     $sameName = array_values(array_filter(db_read($file, []), fn($n) =>
         empty($n['deleted']) && $lc($n['name'] ?? '') === $lc($offer['network'] ?? '')));
-    $match = null;
-    foreach ($sameName as $n) {
-        if ($lc($n['identity'] ?? '') === $lc($offer['account'] ?? '')) { $match = $n; break; }
-    }
-    if (!$match && count($sameName) === 1) $match = $sameName[0];
-    return $match && ($match['enabled'] ?? true) === false;
+    // The same network + identity can be listed twice (an old paused copy): one live copy is enough.
+    $match = array_values(array_filter($sameName, fn($n) => $lc($n['identity'] ?? '') === $lc($offer['account'] ?? '')));
+    if (!$match && count($sameName) === 1) $match = $sameName;
+    if (!$match) return false;
+    foreach ($match as $n) if (($n['enabled'] ?? true) !== false) return false;
+    return true;
 }
 $blockReason = null;
 if ($offer && ($offer['enabled'] ?? true) === false) $blockReason = 'offer-disabled';
