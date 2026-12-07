@@ -468,6 +468,7 @@ no_cache_headers();
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
   .oe-chain { padding: 10px 12px; border: 1px dashed #c4b5fd; border-radius: 10px; background: rgba(124,58,237,.04); font-size: 13px; }
   .oe-chain-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .oe-chain-h small { color: var(--muted); flex-basis: 100%; padding-left: 42px; margin-top: -4px; }
+  .oe-off { opacity: .5; } .oe-off input { cursor: not-allowed; text-decoration: line-through; }
   .oe-chain-h .tgl { width: 32px; height: 18px; flex: none; }
   .oe-chain #ofm-chain:not(:empty) { margin-top: 10px; } .oe-chain-sel { display: grid; gap: 4px; } .oe-chain-sel small { color: var(--muted); }
   .ofc2-chain { color: #7c3aed; } .ofc2-chain b { color: inherit; }
@@ -1949,10 +1950,23 @@ const OF = {
   drawChain() {
     const box = $('ofm-chain'); if (!box) return;
     $('ofm-fwd-on').classList.toggle('on', !!this.chainOpen);
+    // While the whole offer is redirected its own destination link isn't used: shown disabled.
+    const lk = $('ofm-link'); lk.disabled = !!this.chainOpen; lk.closest('label').classList.toggle('oe-off', !!this.chainOpen);
+    lk.title = this.chainOpen ? 'Not used while Redirect entire offer is on' : '';
     if (!this.chainOpen) { box.innerHTML = ''; return; }
-    const self = this.editingId, others = this.list.filter(x => x.id !== self).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const self = this.editingId, byName = (a, b) => (a.name || '').localeCompare(b.name || '');
+    // Grouped like the Offers page: This week, Ready by launch week, Active, then paused networks and disabled offers.
+    const groups = new Map(), add = (g, x) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); };
+    const rest = this.list.filter(x => x.id !== self);
+    rest.filter(x => x.enabled !== false && !this.paused(x) && this.kind(x) === 'fav').sort(byName).forEach(x => add('★ This week', x));
+    rest.filter(x => x.enabled !== false && !this.paused(x) && this.kind(x) === 'ready').sort((a, b) => (a.readyWeek || '9').localeCompare(b.readyWeek || '9') || byName(a, b))
+      .forEach(x => add((x.readyWeek || this.monday(1)) === this.monday(1) ? 'Next week (' + this.fmtWeek(this.monday(1)) + ')' : 'Ready · ' + this.fmtWeek(x.readyWeek), x));
+    rest.filter(x => x.enabled !== false && !this.paused(x) && this.kind(x) === 'active').sort(byName).forEach(x => add('Active', x));
+    rest.filter(x => x.enabled !== false && this.paused(x)).sort(byName).forEach(x => add('Paused networks', x));
+    rest.filter(x => x.enabled === false).sort(byName).forEach(x => add('Disabled', x));
+    const opts = [...groups].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(x => `<option value="${esc(x.id)}"${x.id === this.chainTo ? ' selected' : ''}>${esc(x.name || x.id)} · ${esc(x.network || '—')}</option>`).join('')}</optgroup>`).join('');
     const path = id => { const out = []; let cur = id; const seen = new Set([self]); while (cur && !seen.has(cur)) { seen.add(cur); const x = this.find(cur); if (!x) break; out.push(x.name || x.id); cur = x.forwardTo; } return out; };
-    box.innerHTML = `<label class="oe-chain-sel">Next offer<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${others.map(x => `<option value="${esc(x.id)}"${x.id === this.chainTo ? ' selected' : ''}>${esc(x.name || x.id)} · ${esc(x.id)}${x.enabled === false ? ' (off)' : ''}</option>`).join('')}</select>
+    box.innerHTML = `<label class="oe-chain-sel">Next offer<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${opts}</select>
       <small>${this.chainTo ? 'All traffic: ' + esc([($('ofm-name').value || self || 'this offer'), ...path(this.chainTo)].join(' → ')) + '. Same parameters, no extra hop.' : 'Pick the offer that should get all of this offer\'s traffic.'}</small></label>`;
   },
   unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
@@ -1961,7 +1975,7 @@ const OF = {
     const id = this.editingId || $('ofm-id').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
     if (!name) { alert('Offer name required'); return; }
     if (!id) { alert('Unique ID required'); return; }
-    if (!link) { alert('Destination link required'); return; }
+    if (!link && !this.chainOpen) { alert('Destination link required'); return; }
     const n = this.nets.find(x => x.id === $('ofm-net').value);
     const num = v => v === '' ? null : Number(v);
     const st = $('ofm-stage').value;

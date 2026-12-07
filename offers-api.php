@@ -31,7 +31,7 @@ $offers = db_read('offers.json', []);
 
 if ($action === 'create') {
     if (empty($body['name'])) { http_response_code(400); echo json_encode(['error' => 'name required']); exit; }
-    if (empty($body['link'])) { http_response_code(400); echo json_encode(['error' => 'link required']); exit; }
+    if (empty($body['link']) && empty($body['forwardTo'])) { http_response_code(400); echo json_encode(['error' => 'link required']); exit; }
     $id = !empty($body['id']) ? slugify($body['id']) : slugify($body['name']);
     foreach ($offers as $o) {
         if ($o['id'] === $id) { http_response_code(409); echo json_encode(['error' => 'id already exists']); exit; }
