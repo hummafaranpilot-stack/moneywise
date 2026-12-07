@@ -120,6 +120,23 @@ $offerId = $_GET['offer'] ?? '';
 if ($offerId === '') {
     // Each parked domain shows its own text on the bare root page.
     $host = preg_replace('/^www\.|:\d+$/', '', strtolower($_SERVER['HTTP_HOST'] ?? ''));
+    // A domain with its own site (sites/<domain>.html) shows it. {{AVATAR}} becomes the photo of the
+    // identity named in its <meta name="identity">, from the Identities page.
+    $site = preg_match('/^[a-z0-9.-]+$/', $host) ? __DIR__ . '/sites/' . $host . '.html' : '';
+    if ($site !== '' && is_file($site)) {
+        $html = (string) file_get_contents($site);
+        $img = '';
+        if (preg_match('/<meta name="identity" content="([^"]+)"/', $html, $m)) {
+            foreach (db_read('identities.json', []) as $p) {
+                if (strcasecmp(trim($p['name'] ?? ''), $m[1]) === 0 && preg_match('#^data:image/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$#', (string) ($p['avatar'] ?? ''))) { $img = $p['avatar']; break; }
+            }
+        }
+        $initials = preg_match('/<meta name="identity" content="([^"]+)"/', $html, $m) ? implode('', array_map(fn($w) => strtoupper($w[0]), array_slice(preg_split('/\s+/', trim($m[1])), 0, 2))) : '';
+        $html = str_replace('{{AVATAR}}', $img !== '' ? '<img src="' . $img . '" alt="' . esc($m[1] ?? '') . '">' : '<b>' . esc($initials) . '</b>', $html);
+        header('Content-Type: text/html; charset=utf-8');
+        echo $html;
+        exit;
+    }
     // Only risingmax.net shows text; every other domain gets a blank page.
     $rootTexts = [
         'risingmax.net' => 'Server is Running!',
