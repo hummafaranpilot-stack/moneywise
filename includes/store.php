@@ -96,6 +96,18 @@ function store_read($name) {
 function store_write($name, $data) { db_write($name . '.json', $name === 'settings' ? $data : array_values($data)); }
 
 /** Settings with defaults filled in. Safe to call from public pages. */
+/**
+ * Path before the offer id in a domain's links, set per domain on the Domains page:
+ * offerid → /offerid=<id>, o_id → /o_id=<id>, root → /<id>. Default: /<id> on moneywise2026.com, else /offerid=.
+ */
+function offer_path_prefix($domain) {
+    static $m = null;
+    if ($m === null) { $m = []; foreach (store_read('domains') as $d) $m[strtolower($d['domain'] ?? '')] = $d['linkPath'] ?? ''; }
+    $p = $m[strtolower((string) $domain)] ?? '';
+    if (!in_array($p, ['offerid', 'o_id', 'root'], true)) $p = $domain === 'moneywise2026.com' ? 'root' : 'offerid';
+    return $p === 'root' ? '/' : '/' . $p . '=';
+}
+
 function app_settings() {
     static $s = null;
     if ($s === null) $s = store_read('settings');

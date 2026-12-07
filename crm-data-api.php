@@ -18,7 +18,7 @@ function fail($code, $msg) { http_response_code($code); echo json_encode(['error
 
 // Fields each list keeps; anything else sent is ignored.
 const STORE_FIELDS = [
-    'domains' => ['domain', 'type', 'identity', 'registrar', 'expires', 'ssl', 'rootText', 'status', 'notes'],
+    'domains' => ['domain', 'linkPath', 'type', 'identity', 'registrar', 'expires', 'ssl', 'rootText', 'status', 'notes'],
     'fb-pages' => ['name', 'pageId', 'url', 'identity', 'status', 'notes'],
     'ad-accounts' => ['accountId', 'name', 'identity', 'network', 'bm', 'offers', 'pages', 'currency', 'limit', 'payment', 'status', 'notes'],
     'postback-urls' => ['network', 'domain', 'url', 'notes'],
@@ -32,6 +32,7 @@ function clean_item($store, $in) {
         if (is_array($v)) $out[$k] = array_values(array_filter(array_map(fn($x) => trim((string) $x), $v), fn($x) => $x !== ''));
         else $out[$k] = trim((string) $v);
     }
+    if (isset($out['linkPath']) && !in_array($out['linkPath'], ['offerid', 'o_id', 'root'], true)) $out['linkPath'] = '';
     if (isset($out['domain'])) $out['domain'] = strtolower(preg_replace('#^https?://|/.*$#', '', $out['domain']));
     return $out;
 }

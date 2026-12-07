@@ -1485,7 +1485,7 @@ const ID = {
         return [['active', 'Active'], ['pending', 'Pending'], ['paused', 'Paused']].map(([st, label]) => { const l = nets.filter(n => this.netState(n) === st);
           return `<div class="dsec"><h4>Networks · ${label} (${l.length})</h4>${l.map(row).join('') || '<div class="muted">None</div>'}</div>`; }).join(''); })()}
       <div class="dsec"><h4>Offers (${offers.length})</h4>${offers.map(o => {
-          const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + (dom === 'moneywise2026.com' ? '/' : '/offerid=') + o.id;
+          const dom = o.domain || 'moneywise2026.com', link = dom === 'direct' ? (o.link || '') : 'https://' + dom + offerPrefix(dom) + o.id;
           return `<div class="drow"><span>${o.enabled === false ? '<span class="muted">' + esc(o.name) + ' (off)</span>' : esc(o.name)}${o.prelander ? ` <span class="ndot" title="Pre-lander ${o.prelander === 'live' ? 'live' : 'pending'}" style="background:${o.prelander === 'live' ? '#22c55e' : '#f59e0b'}"></span>` : ''}</span><span><button class="mini" data-copy="${esc(link)}">${I.copy}Link</button></span></div>`; }).join('') || '<div class="muted">None</div>'}</div>
       <div class="dsec"><h4>Domains / FB Pages</h4>
         <div class="tags">${(p.domains || []).map(d => `<span class="tag">🌐 ${esc(d)}</span>`).join('')}${(p.fbPages || []).map(d => `<span class="tag">📘 ${esc(d)}</span>`).join('') || ((p.domains || []).length ? '' : '<span class="muted">None added</span>')}</div></div>
@@ -1632,7 +1632,7 @@ const OF = {
     const same = this.nets.filter(n => this.lc(n.name) === this.lc(o.network));
     return same.filter(n => this.lc(n.identity) === this.lc(o.account)).sort((a, b) => (a.enabled === false) - (b.enabled === false))[0] || (same.length === 1 ? same[0] : null);
   },
-  path(o) { const d = o.domain || 'moneywise2026.com'; return d === 'direct' ? (o.link || '') : d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
+  path(o) { const d = o.domain || 'moneywise2026.com'; return d === 'direct' ? (o.link || '') : d + offerPrefix(d) + o.id; },
   link(o, v) { if ((o.domain || '') === 'direct') return o.link || ''; return 'https://' + this.path(o) + (v === 'pre' ? '?prelander=1' : v === 'direct' ? '?prelander=0' : ''); },
 
   async api(body) {
@@ -2747,6 +2747,11 @@ const API = {
     return j;
   },
 };
+// Path before the offer id on a domain (Domains page → Offer link format).
+function offerPrefix(d) {
+  const r = ((typeof APP !== 'undefined' && APP.domains) || []).find(x => x.domain === d), p = (r && r.linkPath) || (d === 'moneywise2026.com' ? 'root' : 'offerid');
+  return p === 'root' ? '/' : '/' + p + '=';
+}
 const APP = {
   settings: {}, domains: [],
   async init() {
@@ -2759,6 +2764,7 @@ const APP = {
     this.domains = list || [];
     const act = this.domains.filter(d => d.status !== 'retired').map(d => d.domain);
     if (act.length) OF.DOMAINS = [...act, 'direct'];
+    try { OF.draw(); } catch (e) {}
     const sel = $('ofm-domain');
     if (sel && act.length) { const v = sel.value; sel.innerHTML = act.map(d => `<option>${esc(d)}</option>`).join('') + '<option value="direct">Direct (no domain)</option>'; if (v) APP.ensureOpt(sel, v); }
   },
@@ -2870,7 +2876,7 @@ const DM = {
     try { this.list = await API.get('domains'); APP.setDomains(this.list); } catch (e) { $('dm-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
     this.draw();
   },
-  format(d) { return d === 'moneywise2026.com' ? '/{offer id}' : '/offerid={offer id}'; },
+  format(d) { return offerPrefix(d) + '{offer id}'; },
   draw() {
     const l = this.list, act = l.filter(d => d.status !== 'retired');
     $('dm-k').innerHTML = [['Domains', l.length], ['Active', act.length], ['Offers on them', l.reduce((a, d) => a + d.usage.offers.filter(o => o.enabled).length, 0)], ['Clicks 7 days', DB.num(l.reduce((a, d) => a + d.usage.clicks7d, 0))]]
@@ -2896,6 +2902,7 @@ const DM = {
     FM.open({ title: d ? 'Edit ' + d.domain : 'Add domain', values: d || { type: 'parked', ssl: 'active', status: 'active' }, fields: [
       { k: 'domain', label: 'Domain', req: true, ph: 'e.g. risingmax.net' },
       { k: 'type', label: 'Type', type: 'select', options: this.TYPES },
+      { k: 'linkPath', label: 'Offer link format', type: 'select', options: [['', 'Default (' + (v => v === 'moneywise2026.com' ? '/{id}' : '/offerid={id}')(d && d.domain) + ')'], ['offerid', '/offerid={id}'], ['o_id', '/o_id={id}'], ['root', '/{id}']], hint: 'How offer links on this domain look.' },
       { k: 'identity', label: 'Owner (identity)', opt: true, dl: this.ids },
       { k: 'ssl', label: 'SSL', type: 'select', options: this.SSL },
       { k: 'registrar', label: 'Registrar', opt: true, ph: 'e.g. Hostinger' },
@@ -3329,7 +3336,7 @@ const LB = {
     this.out();
   },
   used(rows) { return (rows || this.rows).filter(r => r.key.trim()); },
-  base(o) { const d = this.dom(o); return d === 'direct' ? (o.link || '') : 'https://' + d + (d === 'moneywise2026.com' ? '/' : '/offerid=') + o.id; },
+  base(o) { const d = this.dom(o); return d === 'direct' ? (o.link || '') : 'https://' + d + offerPrefix(d) + o.id; },
   build(o, variant, rows) {
     const base = this.base(o);
     const parts = this.used(rows).map(r => this.enc(r.key.trim()) + '=' + r.val);

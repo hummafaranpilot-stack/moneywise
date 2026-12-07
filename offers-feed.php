@@ -16,6 +16,7 @@
  * The key is created on first use and stored in data/api-key.txt (gitignored, web-denied).
  */
 require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/store.php';
 no_cache_headers();
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -65,7 +66,7 @@ foreach (db_read('offers.json', []) as $o) {
     $id = $o['id'];
     if ($domain === 'direct') { $traffic = $o['link'] ?? ''; $pre = $direct = null; }
     else {
-        $traffic = 'https://' . $domain . ($domain === 'moneywise2026.com' ? '/' : '/offerid=') . $id;
+        $traffic = 'https://' . $domain . offer_path_prefix($domain) . $id;
         $pre = !empty($o['prelander']) ? $traffic . '?prelander=1' : null;
         $direct = !empty($o['prelander']) ? $traffic . '?prelander=0' : null;
     }

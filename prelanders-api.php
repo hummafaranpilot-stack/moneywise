@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/store.php';
 require_login_api();
 no_cache_headers();
 header('Content-Type: application/json');
@@ -34,7 +35,7 @@ foreach (db_read('offers.json', []) as $o) {
     }
     $n = $netOf($o);
     $domain = $o['domain'] ?? 'moneywise2026.com';
-    $base = $domain === 'direct' ? '' : 'https://' . $domain . ($domain === 'moneywise2026.com' ? '/' : '/offerid=') . $id;
+    $base = $domain === 'direct' ? '' : 'https://' . $domain . offer_path_prefix($domain) . $id;
     $out[] = [
         'id' => $id, 'name' => $o['name'] ?? '', 'network' => $o['network'] ?? '', 'identity' => $o['account'] ?? '',
         'color' => $n['color'] ?? '#94a3b8', 'networkState' => $n ? (($n['enabled'] ?? true) === false ? 'paused' : (!empty($n['pendingSince']) ? 'pending' : 'active')) : '',

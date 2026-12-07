@@ -22,8 +22,8 @@ RewriteRule ^(about|contact)/?$ about.html [L]
 # Admin CRM (login required) — must come before the offer rule below.
 RewriteRule ^crm/?$ crm.php [L,QSA]
 
-# mindframemedia.in links use /offerid=<id> instead of /<id> (same offer either way).
-RewriteRule ^offerid=([a-zA-Z0-9_-]+)$ index.php?offer=$1 [L,QSA]
+# Parked / tracker domains use /offerid=<id> or /o_id=<id> instead of /<id> (same offer either way).
+RewriteRule ^(?:offerid|o_id)=([a-zA-Z0-9_-]+)$ index.php?offer=$1 [L,QSA]
 
 # Existing files/folders (offers.php, stats.php, login.php, assets, etc.) serve as-is.
 RewriteCond %{REQUEST_FILENAME} !-f
