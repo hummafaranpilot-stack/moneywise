@@ -2695,12 +2695,12 @@ const DB = {
     if (rest && wk.length) $('db-top').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.offAll=!DB.offAll;DB.top()">${this.offAll ? 'Show less <span>only This Week</span>' : `Load more <span>${rest} more offer${rest === 1 ? '' : 's'} in Next weeks and Active</span>`}</button>`);
   },
   conv() {
-    const all = this.data.latestConversions || [], shown = this.convShown || 5, l = all.slice(0, shown);   // 5 at first, Load more adds 5
+    const all = this.data.latestConversions || [], shown = this.convShown || 8, l = all.slice(0, shown);   // 8 at first, Load more adds 8
     $('db-conv').onclick = e => { const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); } };
     $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}${c.counted === false ? ' · not counted yet' : ''}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
-    if (all.length > shown) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=(DB.convShown||5)+5;DB.conv()">Load more <span>${all.length - shown} more</span></button>`);
-    else if (shown > 5) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=5;DB.conv()">Show less</button>`);
+    if (all.length > shown) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=(DB.convShown||8)+8;DB.conv()">Load more <span>${all.length - shown} more</span></button>`);
+    else if (shown > 8) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=8;DB.conv()">Show less</button>`);
   },
   // Recent clicks: 10 at first, "Show more" adds 10 (next pages load as needed); scrolls inside its box.
   async recentClicks(my, more) {
