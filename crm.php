@@ -2642,8 +2642,9 @@ const DB = {
       bars: v('<line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/>'),
       grid: v('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
     }; },
-    live(o) { return o.live ? '<span class="conv-live" title="Clicks in the last hour"></span>' : ''; },
-    terms(t) { return t ? `<div class="conv-terms" title="Payment terms: ${esc(t)}">${this.I.calendar}<div><span>Payment Terms</span><b>${esc(t)}</b></div></div>` : ''; },
+    // Removed on request: live dot, payment terms box and the weekly threshold bar.
+    live() { return ''; },
+    terms() { return ''; },
     tiles(list) {
       return `<div class="conv-tiles">${list.map(t => `<div class="conv-tile ${t.cls}" title="${esc(t.full || t.label)}">
         <div class="conv-tile-k">${t.icon}<span>${esc(t.label)}</span></div>
@@ -2657,22 +2658,6 @@ const DB = {
         bars.push(`<div class="conv-cap-bar${reached ? ' reached' : ''}">
           <div class="conv-cap-bar-head"><span class="ccb-k">${I.layers}Daily Cap</span><span>${have} / ${esc(o.dailyCap)}</span></div>
           <div class="conv-cap-bar-track"><div class="conv-cap-bar-fill" style="width:${pct}%"></div></div>
-        </div>`);
-      }
-      if (o.threshold != null) {
-        const isBal = o.thresholdType === 'balance', have = isBal ? revenue : total;
-        const pct = Math.min(100, Math.round(have / o.threshold * 100)), reached = have >= o.threshold;
-        let note = '';
-        if (!reached) {
-          const remaining = Math.max(0, o.threshold - have);
-          if (isBal) { const p = this.num(o.payout), more = p > 0 ? Math.ceil(remaining / p) : 0;
-            note = `<div class="conv-cap-bar-note">${I.bars}<span>≈ <b>${more}</b> more sale${more === 1 ? '' : 's'} · <b>${esc(this.money(cur, remaining))}</b> to go</span></div>`; }
-          else note = `<div class="conv-cap-bar-note">${I.bars}<span><b>${remaining}</b> more sale${remaining === 1 ? '' : 's'} to go</span></div>`;
-        }
-        bars.push(`<div class="conv-cap-bar thr${reached ? ' reached' : ''}">
-          <div class="conv-cap-bar-head"><span class="ccb-k">${I.flag}Weekly Threshold</span><span>${esc(isBal ? this.money(cur, have) : have)} / ${esc(isBal ? this.money(cur, o.threshold) : o.threshold)}</span></div>
-          <div class="conv-cap-bar-track"><div class="conv-cap-bar-fill" style="width:${pct}%"></div></div>
-          ${note}
         </div>`);
       }
       return bars.length ? `<div class="conv-cap-bars">${bars.join('')}</div>` : '';
