@@ -1159,6 +1159,11 @@ no_cache_headers();
 @keyframes nyClockPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 .conv-grid { align-items: stretch; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
 .db-fr.solo .conv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.cc-img { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: #fff; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(15,23,42,.18); }
+.cc-img img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.cc-img b { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
+.cc-img.sm { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #eef2f7; box-shadow: none; }
+.conv-card .conv-card-head { align-items: center; flex-wrap: nowrap; }
 @media (max-width: 1150px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .db-fr.solo .conv-grid { grid-template-columns: 1fr; } }
@@ -2645,6 +2650,8 @@ const DB = {
     }; },
     // Removed on request: live dot, payment terms box and the weekly threshold bar.
     live() { return ''; },
+    // Offer picture: bottle on a white tile (initials when there is none).
+    img(o, cls) { return `<span class="${cls}">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : `<b style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</b>`}</span>`; },
     terms() { return ''; },
     tiles(list) {
       return `<div class="conv-tiles">${list.map(t => `<div class="conv-tile ${t.cls}" title="${esc(t.full || t.label)}">
@@ -2672,6 +2679,7 @@ const DB = {
       const I = this.I, cur = this.cur(o.payout), net = [o.network ? `<span class="cnet-i">${I.building}${esc(o.network)}</span>` : '', o.account ? `<span class="cnet-i">${I.user}${esc(o.account)}</span>` : ''].filter(Boolean).join('<span class="net-dot"></span>');
       return `<div class="conv-offer-block" data-offer-id="${esc(o.id)}">
         <div class="conv-card-head">
+          ${this.img(o, 'cc-img')}
           <div class="conv-offer-meta"><div class="conv-offer-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div>${net ? `<div class="conv-offer-net">${net}</div>` : ''}</div>
           ${this.terms(o.paymentTerms)}
         </div>
@@ -2696,6 +2704,7 @@ const DB = {
       const cur = this.cur(o.payout), total = o.weekAppr || 0;
       return `<div class="cob" data-offer-id="${esc(o.id)}">
         <div class="cob-row">
+          ${this.img(o, 'cc-img sm')}
           <div class="cob-info"><div class="cob-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div><div class="cob-metrics"><b>${total}</b> conv · payout <b>${esc(this.money(cur, this.num(o.payout)))}</b>${o.cap != null ? ` · cap <b class="${total >= o.cap ? 'cap-reached' : ''}">${total}/${esc(o.cap)}</b>` : ''}</div></div>
           <div class="cob-rev"><div class="cob-rev-label">Revenue</div><div class="cob-rev-val">${esc(this.money(cur, o.weekUsd || 0))}</div></div>
         </div>
