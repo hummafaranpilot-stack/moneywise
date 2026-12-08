@@ -2588,8 +2588,9 @@ const DB = {
         </div><div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
     };
     $('db-chsub').textContent = d.byDay ? 'Per day' : 'Per hour';
-    $('db-chart').innerHTML = one([{ key: 'valid', label: 'Valid', color: '#3b82f6' }, { key: 'invalid', label: 'Invalid', color: '#f87171' }], 'Clicks', v => this.num(v))
-      + one([{ key: 'approved', label: 'Approved', color: '#16a34a' }, { key: 'pending', label: 'Pending', color: '#f59e0b' }, { key: 'declined', label: 'Declined', color: '#94a3b8' }], 'Conversions', v => this.num(v));
+    // Green = good (valid / approved), red = the rest (invalid / pending). Declined never shows up, so it is left out.
+    $('db-chart').innerHTML = one([{ key: 'valid', label: 'Valid', color: '#22c55e' }, { key: 'invalid', label: 'Invalid', color: '#ef4444' }], 'Clicks', v => this.num(v))
+      + one([{ key: 'approved', label: 'Approved', color: '#22c55e' }, { key: 'pending', label: 'Pending', color: '#ef4444' }], 'Conversions', v => this.num(v));
     const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('db-chart').appendChild(tipEl);
     $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };
