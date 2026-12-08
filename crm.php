@@ -2606,24 +2606,31 @@ const DB = {
     ];
     // Balance card (in place of Declined): this week's approved revenue, then one bar per offer.
     const wb = d.weekBalance || [], wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
-    // Small line under the total: one dot per offer of this week, its height by the offer's balance; hover a dot for it.
-    const line = [...wb].sort((a, b) => a.name.localeCompare(b.name));   // fixed order, so the line goes up and down with each balance
-    const n = line.length, W = 300, H = 50, X = i => n > 1 ? 8 + i * (W - 16) / (n - 1) : W / 2, Y = v => H - 6 - v / wbMax * (H - 14);
-    const pts = line.map((o, i) => X(i) + ',' + Y(o.amount)).join(' ');
-    const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>
-      ${n ? `<div class="db-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    // Small line under a card: one dot per offer of this week, its height by that offer's value; hover a dot for it.
+    // Same offers, same order (by name) on every card, so the dots line up card to card.
+    const weekOffers = (d.favourites || []).map(f => {
+      const tr = (d.topOffers || []).find(x => x.id === f.id) || {}, b = wb.find(x => x.id === f.id) || {};
+      return { name: f.name, sub: [f.network, f.account].filter(Boolean).join(' · '), valid: tr.valid || 0, approved: tr.approved || 0, amount: b.amount || 0 };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    const spark = (key, fmt) => {
+      const line = weekOffers, n = line.length; if (!n) return '';
+      const vmax = Math.max(1, ...line.map(o => o[key])), W = 300, H = 50, X = i => n > 1 ? 8 + i * (W - 16) / (n - 1) : W / 2, Y = v => H - 6 - v / vmax * (H - 14);
+      const pts = line.map((o, i) => X(i) + ',' + Y(o[key])).join(' ');
+      return `<div class="db-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         ${n > 1 ? `<polygon points="${X(0)},${H - 2} ${pts} ${X(n - 1)},${H - 2}" fill="rgba(22,163,74,.10)"/><polyline points="${pts}" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}
-      </svg>
-      ${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o.amount) / H * 100}%" data-tip="${esc(o.name)}|${esc(this.money(o.amount))}|${esc([o.network, o.account].filter(Boolean).join(' · '))}"></span>`).join('')}
-      <div class="db-sparkt" hidden></div></div>` : '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
-    setTimeout(() => {
-      const box = document.querySelector('.db-bal .db-spark'); if (!box) return; const tip = box.querySelector('.db-sparkt');
+        </svg>${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o[key]) / H * 100}%" data-tip="${esc(o.name)}|${esc(fmt(o[key]))}|${esc(o.sub)}"></span>`).join('')}
+        <div class="db-sparkt" hidden></div></div>`;
+    };
+    const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>${spark('amount', v => this.money(v)) || '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
+    const sparkFor = [spark('valid', v => this.num(v) + ' clicks'), spark('approved', v => this.num(v) + ' approved')];
+    setTimeout(() => document.querySelectorAll('#db-kpis .db-spark').forEach(box => {
+      const tip = box.querySelector('.db-sparkt');
       box.querySelectorAll('.db-sdot').forEach(dt => {
         dt.onmouseenter = () => { const [nm, am, nw] = dt.dataset.tip.split('|'); tip.innerHTML = `<b>${esc(am)}</b> ${esc(nm)}${nw ? `<small>${esc(nw)}</small>` : ''}`; tip.hidden = false; tip.style.left = dt.style.left; tip.style.top = dt.style.top; };
         dt.onmouseleave = () => { tip.hidden = true; };
       });
-    });
-    $('db-kpis').innerHTML = tiles.slice(0, 2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('') + bal
+    }));
+    $('db-kpis').innerHTML = tiles.slice(0, 2).map(([l, v, dl, s], i) => `<div class="db-kpi db-bal"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div>${sparkFor[i]}</div>`).join('') + bal
       + tiles.slice(2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
     this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
