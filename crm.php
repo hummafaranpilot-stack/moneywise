@@ -1158,7 +1158,8 @@ no_cache_headers();
 @keyframes connBlinkBad { 0% { opacity: 1; } 100% { opacity: .15; } }
 @keyframes nyClockPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 .conv-grid { align-items: stretch; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-.db-fr.solo .conv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.db-fr.solo .conv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1150px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .db-fr.solo .conv-grid { grid-template-columns: 1fr; } }
 </style>
