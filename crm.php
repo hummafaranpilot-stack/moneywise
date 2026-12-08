@@ -2688,11 +2688,11 @@ const DB = {
       bars: v('<line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/>'),
       grid: v('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
     }; },
-    // Removed on request: live dot, payment terms box and the weekly threshold bar.
+    // Removed on request: live dot and the weekly threshold bar.
     live() { return ''; },
     // Offer picture: bottle on a white tile (initials when there is none).
     img(o, cls) { return `<span class="${cls}">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : `<b style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</b>`}</span>`; },
-    terms() { return ''; },
+    terms(t) { return t ? `<div class="conv-terms" title="Payment terms: ${esc(t)}">${this.I.calendar}<div><span>Payment Terms</span><b>${esc(t)}</b></div></div>` : ''; },
     tiles(list) {
       return `<div class="conv-tiles">${list.map(t => `<div class="conv-tile ${t.cls}" title="${esc(t.full || t.label)}">
         <div class="conv-tile-k">${t.icon}<span>${esc(t.label)}</span></div>
