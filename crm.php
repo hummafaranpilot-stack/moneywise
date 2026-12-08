@@ -681,12 +681,12 @@ no_cache_headers();
   .ck-manf { display: grid; grid-template-columns: 110px 100px 1fr auto; gap: 6px; } .ck-manf select, .ck-manf input { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; min-width: 0; }
   @media (max-width: 560px) { .ck-manf { grid-template-columns: 1fr 1fr; } }
   .db-fvn > div { min-width: 0; }
-  .db-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-  .db-wk > div { border: 1px solid var(--line); border-radius: 9px; text-align: center; padding: 5px 0 4px; background: var(--card); }
-  .db-wk small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
-  .db-wk b { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .db-wk .later { opacity: .45; } .db-wk .now { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; } .db-wk .now small { color: var(--blue); }
-  .db-wk .has { background: #ecfdf3; border-color: #86efac; } .db-wk .has b { color: #15803d; } body.dark .db-wk .has { background: rgba(34,197,94,.12); } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .db-wkd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .db-wkd > div { border: 1px solid var(--line); border-radius: 10px; text-align: center; padding: 7px 0 6px; background: var(--card); }
+  .db-wkd small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .db-wkd b { display: block; margin-top: 2px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .db-wkd .later { opacity: .45; } .db-wkd .now { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; } .db-wkd .now small { color: var(--blue); }
+  .db-wkd .has { background: #ecfdf3; border-color: #86efac; } .db-wkd .has b { color: #15803d; } body.dark .db-wkd .has { background: rgba(34,197,94,.12); } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .db-cap > div { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; } .db-cap span { color: var(--muted); }
   .db-cap i { display: block; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
   .db-cap em { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
@@ -2391,7 +2391,7 @@ const DB = {
   // Mon to Sun of this NY week: approved conversions each day, today outlined, days still to come faded.
   weekStrip(days) {
     const d = days || [0, 0, 0, 0, 0, 0, 0], today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(this.ny(new Date().toISOString(), { weekday: 'short' }));
-    return `<div class="db-wk">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => `<div class="${i === today ? 'now' : i > today ? 'later' : ''}${d[i] ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${d[i]} approved"><small>${l}</small><b>${d[i]}</b></div>`).join('')}</div>`;
+    return `<div class="db-wkd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => `<div class="${i === today ? 'now' : i > today ? 'later' : ''}${d[i] ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${d[i]} approved"><small>${l}</small><b>${d[i]}</b></div>`).join('')}</div>`;
   },
   favs() {
     const l = this.data.favourites || [];
