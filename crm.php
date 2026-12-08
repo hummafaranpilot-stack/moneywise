@@ -672,6 +672,8 @@ no_cache_headers();
   .db-fvn > div { background: var(--bg); border-radius: 10px; padding: 7px 9px; }
   .db-fvn small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   .db-fvn b { font-size: 17px; font-variant-numeric: tabular-nums; } .db-fvn span { font-size: 11px; color: var(--muted); margin-left: 3px; }
+  .ck-manf { display: grid; grid-template-columns: 110px 100px 1fr auto; gap: 6px; } .ck-manf select, .ck-manf input { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; min-width: 0; }
+  @media (max-width: 560px) { .ck-manf { grid-template-columns: 1fr 1fr; } }
   .db-fvn > div { min-width: 0; } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .db-cap > div { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; } .db-cap span { color: var(--muted); }
   .db-cap i { display: block; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
@@ -2375,7 +2377,7 @@ const DB = {
     const bar = (v, max, label) => { if (!max) return ''; const pc = Math.min(100, v / max * 100); return `<div class="db-cap"><div><span>${label}</span><b>${label.startsWith('Threshold $') ? this.money(v) + ' / ' + this.money(max) : this.num(v) + ' / ' + this.num(max)}</b></div><i><em class="${pc >= 100 ? 'full' : pc >= 80 ? 'near' : ''}" style="width:${pc}%"></em></i></div>`; };
     $('db-fav').innerHTML = l.map(o => `<div class="db-fv">
         <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div>
-        <div class="db-fvn"><div><small>Today</small><b>${this.num(o.todayValid)}</b><span>clicks</span></div><div title="${this.num(o.todayConv)} conversions today, ${this.num(o.todayConv - (o.todayAppr || 0))} still pending"><small>Today</small><b>${this.num(o.todayAppr || 0)}</b><span>approved</span>${o.todayConv > (o.todayAppr || 0) ? `<em>+${this.num(o.todayConv - (o.todayAppr || 0))} pending</em>` : ''}</div><div title="${this.num(o.weekConv)} conversions this week, ${this.num(o.weekConv - (o.weekAppr || 0))} still pending"><small>This week</small><b>${this.num(o.weekAppr || 0)}</b><span>approved</span>${o.weekConv > (o.weekAppr || 0) ? `<em>+${this.num(o.weekConv - (o.weekAppr || 0))} pending</em>` : ''}</div></div>
+        <div class="db-fvn"><div><small>Today</small><b>${this.num(o.todayValid)}</b><span>clicks</span></div><div><small>Today</small><b>${this.num(o.todayAppr || 0)}</b><span>approved</span></div><div><small>This week</small><b>${this.num(o.weekAppr || 0)}</b><span>approved</span></div></div>
         ${bar(o.todayAppr || 0, o.dailyCap, 'Daily cap')}${bar(o.weekAppr || 0, o.cap, 'Weekly cap')}${o.threshold ? bar(o.thresholdType === 'balance' ? o.weekUsd : (o.weekAppr || 0), o.threshold, o.thresholdType === 'balance' ? 'Threshold $' : 'Threshold') : ''}
         <div class="db-fvf">Last click ${o.lastClick ? esc(this.time(o.lastClick)) : '—'} · last conversion ${o.lastConv ? esc(this.time(o.lastConv)) : '—'}</div>
       </div>`).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
@@ -2550,6 +2552,18 @@ const CK = {
     </tr>`).join('') || `<tr><td colspan="10"><div class="db-empty">No clicks${this.q || this.offer || this.status ? ' match these filters' : ' in this range'}.</div></td></tr>`;
   },
   open(i) { this.show(this.rows[i]); },
+  // Manual conversion for this click (postback missing): saved like a postback, then the page reloads its numbers.
+  async addConv(c, btn) {
+    const status = $('ckm-st').value, payout = $('ckm-pay').value.trim(), note = $('ckm-note').value.trim();
+    if (status === 'approved' && payout === '' && !confirm('No payout entered. Save the approved conversion with $0?')) return;
+    btn.disabled = true; $('ckm-msg').textContent = 'Saving…';
+    try {
+      const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clickid: c.s2, status, payout, note, txid: c.conversion && c.conversion.txid || '' }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      $('ckm-msg').innerHTML = '<b style="color:#15803d">Saved ✓</b> Numbers are updating.';
+      setTimeout(() => { this.close(); show(location.hash.slice(1)); }, 700);
+    } catch (e) { $('ckm-msg').textContent = 'Failed: ' + e.message; btn.disabled = false; }
+  },
   // Click details in a side panel; on other pages (Dashboard) the panel is added for the moment and removed on close.
   show(c) {
     if (!c) return;
@@ -2568,7 +2582,14 @@ const CK = {
       <div class="dsec"><h4>Tracking</h4>${kv('Click ID', c.s2 ? `<span class="mono ck-wrap">${esc(c.s2)}</span> <button class="mini" data-copy="${esc(c.s2)}">${I.copy}</button>` : null)}${kv('Placement', esc(c.placement))}${kv('Campaign', esc(c.campaign))}${kv('Domain', esc(c.host))}${kv('Came from', c.ref ? `<span class="ck-wrap">${esc(c.ref)}</span>` : null)}</div>
       ${params.length ? `<div class="dsec"><h4>Link parameters</h4>${params.map(([k, v]) => kv(`<span class="mono">${esc(k)}</span>`, `<span class="mono ck-wrap">${esc(v)}</span>`)).join('')}</div>` : ''}
       ${c.conversion ? `<div class="dsec"><h4>Conversion</h4>${kv('Status', esc(c.conversion.status))}${kv('Payout', DB.money(c.conversion.payout))}${kv('Postback', esc(DB.ny(c.conversion.ts, { dateStyle: 'medium', timeStyle: 'short' })) + ' NY')}</div>` : ''}
+      <div class="dsec ck-man"><h4>Manual conversion</h4>${c.s2
+        ? `<div class="muted" style="font-size:12px;margin-bottom:8px">Postback missing? Add it here. It counts on the Dashboard, Conversions, caps and threshold like a real postback.${c.conversion ? ' This click already has a conversion: saving changes its status.' : ''}</div>
+          <div class="ck-manf"><select id="ckm-st"><option value="approved">Approved</option><option value="pending">Pending</option><option value="declined">Declined</option></select>
+          <input id="ckm-pay" type="number" step="any" min="0" placeholder="Payout $" value="${c.conversion && c.conversion.payout ? esc(c.conversion.payout) : ''}">
+          <input id="ckm-note" placeholder="Note (optional)"><button type="button" class="pbtn" id="ckm-save">${c.conversion ? 'Update conversion' : '+ Add conversion'}</button></div><div id="ckm-msg" class="muted" style="font-size:12px;margin-top:6px"></div>`
+        : '<div class="muted" style="font-size:12px">This click has no click id, so a conversion can\'t be tied to it.</div>'}</div>
       ${c.ua ? `<div class="dsec"><h4>User agent</h4><div class="ck-ua">${esc(c.ua)}</div></div>` : ''}`;
+    const ms = $('ckm-save'); if (ms) ms.onclick = () => this.addConv(c, ms);
     $('ck-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
     $('ck-drawer').classList.add('open');
   },
