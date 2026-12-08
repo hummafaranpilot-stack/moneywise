@@ -602,7 +602,10 @@ no_cache_headers();
   .db-coll { transition: padding .3s ease; }
   .db-coll > header { transition: margin .3s ease; }
   .db-coll #db-chart { max-height: 1200px; overflow: hidden; opacity: 1; transition: max-height .4s ease, opacity .3s ease; }
-  .db-coll.shut { padding-top: 10px; padding-bottom: 10px; }
+  .db-coll.shut { padding-top: 7px; padding-bottom: 7px; border-radius: 12px; }
+  .db-coll.shut > header { align-items: center; } .db-coll.shut > header b { font-size: 13px; } .db-coll.shut > header small { font-size: 11px; }
+  .db-coll .db-tg { width: 22px; height: 22px; border: none; background: transparent; font-size: 12px; border-radius: 6px; }
+  .db-coll .db-tg:hover, .db-coll > header:hover .db-tg { background: var(--bg); color: var(--text); }
   .db-coll.shut #db-chart { max-height: 0; opacity: 0; }
   .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut > header { margin-bottom: 0; }
   .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
