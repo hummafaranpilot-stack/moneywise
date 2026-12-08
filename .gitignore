@@ -19,3 +19,4 @@ data/activity-log.json
 data/*.lock
 data/*.tmp*
 data/clicks-unsaved.jsonl
+data/*.broken-*

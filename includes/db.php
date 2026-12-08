@@ -28,6 +28,21 @@ function db_read($file, $default = []) {
  * $fn gets the current data and returns the new data. If the file exists but can't be read as JSON,
  * nothing is written, so a bad read can never replace the whole file with one entry.
  */
+/** From a JSON list that was cut off, the entries before the cut (null if nothing can be rescued). */
+function db_salvage_list($raw) {
+    $raw = rtrim($raw);
+    if ($raw === '' || $raw[0] !== '[') return null;
+    $end = strlen($raw);
+    for ($i = 0; $i < 2000; $i++) {
+        $p = strrpos(substr($raw, 0, $end), '}');
+        if ($p === false) return [];
+        $try = json_decode(substr($raw, 0, $p + 1) . ']', true);
+        if (is_array($try)) return $try;
+        $end = $p;
+    }
+    return null;
+}
+
 function db_update($file, callable $fn) {
     $path = DATA_DIR . '/' . $file;
     $lock = @fopen($path . '.lock', 'c');
@@ -35,7 +50,12 @@ function db_update($file, callable $fn) {
     try {
         $raw = file_exists($path) ? @file_get_contents($path) : '';
         $data = ($raw === '' || $raw === false) ? [] : json_decode($raw, true);
-        if (!is_array($data)) return false;
+        if (!is_array($data)) {
+            // A list cut off in the middle of a save: keep a copy of it, then rescue every complete entry.
+            @copy($path, $path . '.broken-' . gmdate('Ymd-His'));
+            $data = db_salvage_list((string) $raw);
+            if (!is_array($data)) return false;
+        }
         db_write($file, $fn($data));
         return true;
     } finally {

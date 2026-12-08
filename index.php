@@ -88,7 +88,16 @@ function append_click($record) {
     if (!empty($chainFrom)) $record['chainFrom'] = $chainFrom;
     $record += click_meta();
     // One request at a time; if the log can't be read it is left alone and the click goes to a side file.
-    $ok = db_update('clicks-log.json', function ($clicks) use ($record) { $clicks[] = $record; return $clicks; });
+    $side = DATA_DIR . '/clicks-unsaved.jsonl';
+    $ok = db_update('clicks-log.json', function ($clicks) use ($record, $side) {
+        // Clicks parked in the side file while the log couldn't be read go back in first, in order.
+        if (is_file($side)) {
+            foreach (file($side, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) { $c = json_decode($line, true); if (is_array($c)) $clicks[] = $c; }
+            @unlink($side);
+        }
+        $clicks[] = $record;
+        return $clicks;
+    });
     if (!$ok) @file_put_contents(DATA_DIR . '/clicks-unsaved.jsonl', json_encode($record, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
 }
 
