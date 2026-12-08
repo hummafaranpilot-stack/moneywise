@@ -120,6 +120,7 @@ $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs =
 $threeDaysTs = $nowTs - 3 * 86400;
 // An offer's payout as a number ("$150" → 150): the revenue of an approved sale whose postback had no payout.
 $offerPayout = function ($id) use (&$offersById) { return preg_match('/\d+(?:\.\d+)?/', (string) ($offersById[$id]['payout'] ?? ''), $m) ? (float) $m[0] : 0.0; };
+$weekBalDays = []; // per NY weekday (0 = Monday): approved revenue, total and per offer
 $weekBal = []; // per offer: approved revenue this NY week (Balance card)
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
 $favRow = function ($id) use (&$fav) {
@@ -171,7 +172,13 @@ foreach ($conversions as $c) {
     if ($t >= $mondayTs) {
         $fav[$id]['weekConv']++;
         // Approved conversions per NY day of this week, Monday first.
-        if ($appr) { $weekBal[$id] = ($weekBal[$id] ?? 0) + ($c['payout'] > 0 ? $c['payout'] : $offerPayout($id)); }
+        if ($appr) {
+            $amt = $c['payout'] > 0 ? $c['payout'] : $offerPayout($id);
+            $di = (int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1;
+            $weekBal[$id] = ($weekBal[$id] ?? 0) + $amt;
+            $weekBalDays[$di]['total'] = ($weekBalDays[$di]['total'] ?? 0) + $amt;
+            $weekBalDays[$di]['offers'][$id] = ($weekBalDays[$di]['offers'][$id] ?? 0) + $amt;
+        }
         if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout'] > 0 ? $c['payout'] : $offerPayout($id); $fav[$id]['weekDays'][(int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1]++; }
     }
     if ($t >= $threeDaysTs) $fav[$id]['conv3d']++;
@@ -292,6 +299,8 @@ echo json_encode([
     'series' => $out,
     'topOffers' => $top,
     'favourites' => $favs,
+    'weekBalanceDays' => array_map(fn($i) => ['total' => round($weekBalDays[$i]['total'] ?? 0, 2),
+        'offers' => array_map(fn($id, $v) => ['name' => $offerInfo($id)['name'], 'amount' => round($v, 2)], array_keys($weekBalDays[$i]['offers'] ?? []), array_values($weekBalDays[$i]['offers'] ?? []))], range(0, 6)),
     // Balance card: this week's approved revenue per offer (running offers listed even at $0), largest first.
     'weekBalance' => (function () use ($weekBal, $favs, $offerInfo) {
         $ids = array_unique(array_merge(array_keys($weekBal), array_column($favs, 'id')));
