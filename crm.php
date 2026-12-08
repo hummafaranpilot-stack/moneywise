@@ -599,7 +599,7 @@ no_cache_headers();
   .db-coll > header { cursor: pointer; user-select: none; }
   .db-tg { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: transform .15s; align-self: center; }
   .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut #db-chart { display: none; } .db-coll.shut > header { margin-bottom: 0; }
-  .db-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: start; }
+  .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
   .db-bal .db-balr { display: grid; gap: 5px; margin-top: 8px; }
   .db-bal .db-balr > div { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; align-items: center; gap: 6px; font-size: 11px; }
   .db-bal .db-balr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
@@ -699,7 +699,7 @@ no_cache_headers();
   .db-cap em { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
   .db-cap em.near { background: var(--amber); } .db-cap em.full { background: var(--red); }
   .db-fvf { font-size: 11px; color: var(--muted); }
-  @media (max-width: 1200px) { .db-kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1200px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 960px) { .db-row.r21, .db-row.r32 { grid-template-columns: 1fr; } }
   @media (max-width: 600px) { .db-kpis { grid-template-columns: repeat(2, 1fr); } .db-kpi b { font-size: 20px; } .db-filter { width: 100%; } .db-filter button { flex: 1; padding: 0 8px; } }
 
@@ -2588,17 +2588,16 @@ const DB = {
     const blocked = Object.entries(d.blockedReasons || {}).map(([k, v]) => k + ' ' + v).join(', ');
     const tiles = [
       ['Clicks (valid US)', this.num(t.valid), delta(t.valid, p.valid), `<span title="${esc(blocked)}">${this.num(t.blocked)} blocked</span> · <span title="Facebook crawler, bots and data-center visits: redirected, not counted">${this.num(t.bots || 0)} bots</span>`],
-      ['Conversions', this.num(t.conv), delta(t.conv, p.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
-      ['Approved', this.num(t.approved), delta(t.approved, p.approved), 'conversions approved'],
-      ['Pending', this.num(t.pending), delta(t.pending, p.pending), 'waiting for approval'],
+      // Big number = approved conversions; approved and pending counts below.
+      ['Conversions', this.num(t.approved), delta(t.approved, p.approved), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
       ['Conversion rate', t.cr + '%', delta(t.cr, p.cr), 'conversions ÷ valid clicks'],
     ];
     // Balance card (in place of Declined): this week's approved revenue, then one bar per offer.
     const wb = d.weekBalance || [], wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
     const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>
       <div class="db-balr">${wb.map(o => `<div title="${esc(o.name)}: ${esc(this.money(o.amount))} approved this week"><span>${esc(o.name)}</span><i><u style="width:${o.amount / wbMax * 100}%"></u></i><em>${esc(this.money(o.amount))}</em></div>`).join('') || '<span class="muted">No approved sales yet this week.</span>'}</div></div>`;
-    $('db-kpis').innerHTML = tiles.slice(0, 4).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('') + bal
-      + tiles.slice(4).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
+    $('db-kpis').innerHTML = tiles.slice(0, 2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('') + bal
+      + tiles.slice(2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
     this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
   },
