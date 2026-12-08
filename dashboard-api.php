@@ -178,7 +178,7 @@ $offerInfo = function ($id) use ($offersById) {
 // ---------- top offers ----------
 $top = [];
 foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t);
-usort($top, fn($a, $b) => [$b['conv'], $b['approved'], $b['valid']] <=> [$a['conv'], $a['approved'], $a['valid']]);
+usort($top, fn($a, $b) => [$b['valid'], $b['conv'], $b['approved']] <=> [$a['valid'], $a['conv'], $a['approved']]);
 // All offers with a click or conversion in the range: valid clicks add up to the Clicks tile.
 
 // ---------- favourites ----------

@@ -2211,7 +2211,7 @@ const DB = {
       <div class="db-kpis" id="db-kpis"></div>
       <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
       <div class="db-row r32">
-        <section class="db-card"><header><b>Offers</b><small>Every offer with a click in the range · by conversions, then clicks</small></header><div id="db-top" class="db-tblwrap"></div></section>
+        <section class="db-card"><header><b>Offers</b><small>Every offer with a click in the range · most valid clicks first</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <div class="db-fr" id="db-fr">
