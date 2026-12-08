@@ -2530,7 +2530,7 @@ const DB = {
       <div class="db-kpis" id="db-kpis"></div>
       <section class="db-card db-coll${localStorage.getItem('mw-db-chart') === '0' ? ' shut' : ''}" id="db-chcard"><header onclick="DB.toggleChart()" title="Show or hide the graphs"><b>Activity</b><small id="db-chsub"></small><button type="button" class="db-tg" aria-label="Show or hide graphs">▾</button></header><div id="db-chart"></div></section>
       <div class="db-row r32">
-        <section class="db-card"><header><b>Offers · This Week</b><small>Offers running this week · most valid clicks first</small></header><div id="db-top" class="db-tblwrap"></div></section>
+        <section class="db-card"><header><b>Offers</b><small>This Week first · most valid clicks first</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <div class="db-fr" id="db-fr">
@@ -2631,8 +2631,9 @@ const DB = {
   dot(o) { return o.image ? `<img class="db-img" src="${esc(o.image)}" alt="" loading="lazy">` : `<span class="db-img ph" style="background:${esc(o.color || '#94a3b8')}">${esc((o.name || '?').slice(0, 2).toUpperCase())}</span>`; },
   // Every offer with a click or conversion; the valid clicks add up to the Clicks tile.
   top() {
-    // Only the offers running this week (starred); shares and totals are of these offers.
-    const l = (this.data.topOffers || []).filter(o => o.kind === 'week'), max = Math.max(1, ...l.map(o => o.valid)), t = { valid: l.reduce((a, o) => a + o.valid, 0) };
+    // This Week first; "Load more" reveals the other sections (Ready, Active). Shares and totals are of the offers shown.
+    const all = this.data.topOffers || [], wk = all.filter(o => o.kind === 'week'), rest = all.length - wk.length;
+    const l = this.offAll || !wk.length ? all : wk, max = Math.max(1, ...l.map(o => o.valid)), t = { valid: l.reduce((a, o) => a + o.valid, 0) };
     const dup = {}; l.forEach(o => { dup[o.name] = (dup[o.name] || 0) + 1; });
     const sum = k => l.reduce((a, o) => a + (o[k] || 0), 0);
     const V = sum('valid'), BL = sum('blocked'), BT = sum('bots'), C = sum('conv');
@@ -2650,6 +2651,7 @@ const DB = {
       <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL || BT ? `<small>${BL ? '+ ' + this.num(BL) + ' blocked ' : ''}${BT ? '+ ' + this.num(BT) + ' bots ' : ''}= ${this.num(V + BL + BT)} all</small>` : ''}</div></td>
         <td class="n"><b>${this.num(C)}</b></td><td class="n ok"><b>${this.num(sum('approved'))}</b></td><td class="n"><b>${this.num(sum('pending'))}</b></td><td class="n"><b>${V ? Math.round(C / V * 10000) / 100 : 0}%</b></td></tr></tfoot></table>`
       : '<div class="db-empty">No clicks or conversions for this week\'s offers in this range.</div>';
+    if (rest && wk.length) $('db-top').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.offAll=!DB.offAll;DB.top()">${this.offAll ? 'Show less <span>only This Week</span>' : `Load more <span>${rest} more offer${rest === 1 ? '' : 's'} in Ready and Active</span>`}</button>`);
   },
   conv() {
     const l = this.data.latestConversions || [];
