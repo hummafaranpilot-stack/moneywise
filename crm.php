@@ -517,6 +517,12 @@ no_cache_headers();
   .oe-link code { font: 500 11.5px ui-monospace, Menlo, monospace; word-break: break-all; }
   .oe-foot { display: flex; align-items: center; gap: 8px; padding: 12px 22px; border-top: 1px solid var(--line); }
   .oe-foot .grow { flex: 1; }
+  .oe-diff:not(:empty) { padding: 10px 22px; border-top: 1px solid var(--line); background: #fffbeb; font-size: 12.5px; display: grid; gap: 4px; max-height: 150px; overflow: auto; }
+  .oe-diff b { color: #b45309; } .oe-diff div { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; } .oe-diff div span { font-weight: 600; min-width: 120px; }
+  .oe-diff s { color: #b91c1c; opacity: .8; font-family: ui-monospace, monospace; font-size: 11.5px; } .oe-diff em { color: #15803d; font-style: normal; font-family: ui-monospace, monospace; font-size: 11.5px; }
+  body.dark .oe-diff:not(:empty) { background: rgba(245,158,11,.08); }
+  #ofm-save:disabled { opacity: .45; cursor: not-allowed; }
+  .ofc2-flash { box-shadow: 0 0 0 3px #22c55e !important; position: relative; } .ofc2-upd { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; z-index: 3; }
   .oe-foot .pbtn, .oe-foot .tool-btn { height: 36px; padding: 0 16px; font-size: 13px; border-radius: 10px; }
   /* ---- Offer detail panel ---- */
   .of-drawer { width: 480px; padding: 0 0 24px; }
@@ -1040,7 +1046,7 @@ no_cache_headers();
   </div>
 </div>
 
-<div class="mback" id="of-modal" onclick="if(event.target===this) OF.close()">
+<div class="mback" id="of-modal" onclick="if(event.target===this) OF.close()" oninput="OF.dirty()" onchange="OF.dirty()">
   <div class="oe">
     <div class="oe-head">
       <div><div class="idm-kicker" id="ofm-title">Add Offer</div><div class="oe-sub">Everything about this offer in one place. Fields marked * are required.</div></div>
@@ -1108,7 +1114,8 @@ no_cache_headers();
         </section>
       </div>
     </div>
-    <div class="oe-foot"><span class="oe-sub" id="ofm-meta"></span><span class="grow"></span><button class="tool-btn solid" onclick="OF.close()">Cancel</button><button class="pbtn" onclick="OF.save()">Save Offer</button></div>
+    <div class="oe-diff" id="ofm-diff"></div>
+    <div class="oe-foot"><span class="oe-sub" id="ofm-meta"></span><span class="grow"></span><button class="tool-btn solid" id="ofm-discard" onclick="OF.discard()" style="display:none">Discard changes</button><button class="tool-btn solid" onclick="OF.close()">Cancel</button><button class="pbtn" id="ofm-save" onclick="OF.save()">Save Offer</button></div>
   </div>
 </div>
 
@@ -1828,9 +1835,29 @@ const OF = {
     $('ofm-meta').textContent = o && !clone ? 'Created ' + (o.createdAt ? new Date(o.createdAt).toLocaleDateString() : '—') + ' · last change ' + (o.updatedAt ? new Date(o.updatedAt).toLocaleDateString() : '—') : '';
     $('ofm-cands').innerHTML = ''; $('ofm-imgurl').value = '';
     $('ofm-imgmsg').textContent = this.editingId ? '' : 'Save the offer first, then add its picture.';
+    this.editObj = o && !clone ? o : null;
+    this.saved = this.editingId ? this.snap() : null; this.dirty();
     $('of-modal').classList.add('open');
     (clone ? $('ofm-id') : $('ofm-name')).focus();
   },
+  // Edit mode: what the form shows now, by field, to compare with the saved offer.
+  snap() {
+    const v = id => ($(id).value || '').trim(), t = id => { const e = $(id); return e.selectedIndex >= 0 ? e.options[e.selectedIndex].text : ''; };
+    return { 'Name': v('ofm-name'), 'Domain': v('ofm-domain'), 'Destination link': this.chainOpen ? this.saved && this.saved['Destination link'] || v('ofm-link') : v('ofm-link'), 'Network': t('ofm-net'),
+      'Payout': v('ofm-payout'), 'Conversion rate': v('ofm-cr'), 'Daily cap': v('ofm-daily'), 'Weekly cap': v('ofm-weekly'), 'Weekly threshold': v('ofm-th'), 'Threshold in': t('ofm-thtype'),
+      'Pre-lander': t('ofm-pl'), 'Status': t('ofm-stage'), 'Redirect entire offer': this.chainOpen ? (this.chainTo ? 'to ' + ((this.find(this.chainTo) || {}).name || this.chainTo) : 'on (no offer picked)') : 'off' };
+  },
+  // Edit mode: "Update Offer" works only when something changed, and the changes are listed above it.
+  dirty() {
+    const btn = $('ofm-save'), box = $('ofm-diff'); if (!btn || !box) return;
+    if (!this.saved) { btn.textContent = 'Save Offer'; btn.disabled = false; box.innerHTML = ''; $('ofm-discard').style.display = 'none'; return; }
+    const now = this.snap(), short = x => x.length > 60 ? x.slice(0, 57) + '…' : x;
+    const ch = Object.keys(now).filter(k => now[k] !== this.saved[k]);
+    btn.textContent = 'Update Offer'; btn.disabled = !ch.length; $('ofm-discard').style.display = ch.length ? '' : 'none';
+    box.innerHTML = ch.length ? `<b>${ch.length} change${ch.length > 1 ? 's' : ''} to update</b>` + ch.map(k => `<div><span>${esc(k)}</span><s title="${esc(this.saved[k])}">${esc(short(this.saved[k] || '—'))}</s> → <em title="${esc(now[k])}">${esc(short(now[k] || '—'))}</em></div>`).join('')
+      : '<span class="muted">No changes yet. Edit any field, for example the Destination link, then Update Offer.</span>';
+  },
+  discard() { if (this.editObj) this.open(this.editObj, false); },
   close() { $('of-modal').classList.remove('open'); },
 
   // ---- live preview inside the edit form ----
@@ -1947,6 +1974,11 @@ const OF = {
     if (!this.editingId) return;
     try { await this.imgApi({ _action: 'clear', id: this.editingId }); this.imageSaved(''); $('ofm-imgmsg').textContent = 'Picture removed'; } catch (e) { alert('Failed: ' + e.message); }
   },
+  flash(id, text) {
+    const c = document.querySelector(`[data-card="${CSS.escape(id)}"]`); if (!c) return;
+    c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); c.classList.add('ofc2-flash'); c.insertAdjacentHTML('beforeend', `<span class="ofc2-upd">${esc(text)}</span>`);
+    setTimeout(() => { c.classList.remove('ofc2-flash'); const t = c.querySelector('.ofc2-upd'); if (t) t.remove(); }, 2200);
+  },
   // "Redirect entire offer": toggle on, pick the next offer; the redirect then serves that offer for this offer's links.
   drawChain() {
     const box = $('ofm-chain'); if (!box) return;
@@ -1954,7 +1986,7 @@ const OF = {
     // While the whole offer is redirected its own destination link isn't used: shown disabled.
     const lk = $('ofm-link'); lk.disabled = !!this.chainOpen; lk.closest('label').classList.toggle('oe-off', !!this.chainOpen);
     lk.title = this.chainOpen ? 'Not used while Redirect entire offer is on' : '';
-    if (!this.chainOpen) { box.innerHTML = ''; return; }
+    if (!this.chainOpen) { box.innerHTML = ''; this.dirty(); return; }
     const self = this.editingId, byName = (a, b) => (a.name || '').localeCompare(b.name || '');
     // Grouped like the Offers page: This week, Ready by launch week, Active, then paused networks and disabled offers.
     const groups = new Map(), add = (g, x) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); };
@@ -1969,6 +2001,7 @@ const OF = {
     const path = id => { const out = []; let cur = id; const seen = new Set([self]); while (cur && !seen.has(cur)) { seen.add(cur); const x = this.find(cur); if (!x) break; out.push(x.name || x.id); cur = x.forwardTo; } return out; };
     box.innerHTML = `<label class="oe-chain-sel">Next offer<select id="ofm-fwd" onchange="OF.chainTo=this.value;OF.drawChain()"><option value="">— choose offer —</option>${opts}</select>
       <small>${this.chainTo ? 'All traffic: ' + esc([($('ofm-name').value || self || 'this offer'), ...path(this.chainTo)].join(' → ')) + '. Same parameters, no extra hop.' : 'Pick the offer that should get all of this offer\'s traffic.'}</small></label>`;
+    this.dirty();
   },
   unusedId(base) { const t = new Set(this.list.map(o => o.id)); let i = 2; while (t.has(base + '_' + i)) i++; return base + '_' + i; },
   async save() {
@@ -1992,7 +2025,8 @@ const OF = {
     if (body.forwardTo && body.forwardTo === id) { alert('An offer can\'t send traffic to itself.'); return; }
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try {
-      await this.api(body); this.close(); await this.load();
+      const was = this.saved; await this.api(body); this.close(); await this.load();
+      if (was) this.flash(id, 'Updated ✓');
       // Say why a just-saved offer isn't on screen instead of letting it look lost.
       const o = this.find(id); if (!o) return;
       const why = [];
