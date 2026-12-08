@@ -607,11 +607,11 @@ no_cache_headers();
   .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut > header { margin-bottom: 0; }
   .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
   .db-bal { position: relative; }
-  .db-spark { margin-top: 6px; } .db-spark svg { width: 100%; height: 46px; display: block; overflow: visible; }
-  .db-sparkx { display: grid; grid-template-columns: repeat(7, 1fr); margin: -50px -2px 0; height: 68px; position: relative; }
-  .db-sparkx span { display: flex; align-items: flex-end; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted); padding: 3px 0; border-radius: 6px; cursor: default; }
-  .db-sparkx span:hover { background: var(--bg); color: var(--text); } .db-sparkx span.later { opacity: .4; }
-  .db-sparkt { position: absolute; left: 12px; right: 12px; bottom: calc(100% - 8px); background: #0f172a; color: #f1f5f9; font-size: 11.5px; line-height: 1.5; padding: 7px 10px; border-radius: 8px; white-space: pre-line; z-index: 5; box-shadow: 0 6px 18px rgba(15,23,42,.25); }
+  .db-spark { position: relative; margin-top: 8px; height: 50px; } .db-spark svg { width: 100%; height: 50px; display: block; overflow: visible; }
+  .db-sdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #16a34a; border: 2px solid var(--card); box-shadow: 0 0 0 1px #16a34a; cursor: pointer; transition: transform .12s; }
+  .db-sdot:hover { transform: scale(1.5); }
+  .db-sparkt { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: #0f172a; color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; border-radius: 7px; white-space: nowrap; z-index: 5; pointer-events: none; box-shadow: 0 6px 18px rgba(15,23,42,.25); }
+  .db-sparkt b { color: #4ade80; margin-right: 4px; }
   .db-bal .db-balr { display: grid; gap: 5px; margin-top: 8px; }
   .db-bal .db-balr > div { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; align-items: center; gap: 6px; font-size: 11px; }
   .db-bal .db-balr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
@@ -2606,22 +2606,22 @@ const DB = {
     ];
     // Balance card (in place of Declined): this week's approved revenue, then one bar per offer.
     const wb = d.weekBalance || [], wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
-    // Small line of the balance building up Mon to today; hovering a day shows that day's sales by offer.
-    const days = d.weekBalanceDays || [], todayI = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(this.ny(new Date().toISOString(), { weekday: 'short' }));
-    let run = 0; const cum = days.slice(0, todayI + 1).map(x => (run += x.total));
-    const W = 240, H = 46, cmax = Math.max(1, ...cum), X = i => 6 + i * (W - 12) / 6, Y = v => H - 4 - v / cmax * (H - 10);
-    const pts = cum.map((v, i) => X(i) + ',' + Y(v)).join(' ');
-    const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const tipOf = i => DN[i] + ': +' + this.money(days[i] ? days[i].total : 0) + ' · week ' + this.money(cum[i] || 0) + ((days[i] && days[i].offers.length) ? '\n' + days[i].offers.map(o => o.name + ' ' + this.money(o.amount)).join('\n') : '');
+    // Small line under the total: one dot per offer of this week, its height by the offer's balance; hover a dot for it.
+    const line = [...wb].sort((a, b) => a.name.localeCompare(b.name));   // fixed order, so the line goes up and down with each balance
+    const n = line.length, W = 300, H = 50, X = i => n > 1 ? 8 + i * (W - 16) / (n - 1) : W / 2, Y = v => H - 6 - v / wbMax * (H - 14);
+    const pts = line.map((o, i) => X(i) + ',' + Y(o.amount)).join(' ');
     const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>
-      <div class="db-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-        ${cum.length > 1 ? `<polygon points="${X(0)},${H - 4} ${pts} ${X(cum.length - 1)},${H - 4}" fill="rgba(22,163,74,.10)"/><polyline points="${pts}" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : ''}
-        ${cum.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="#16a34a"/>`).join('')}
-      </svg><div class="db-sparkx">${DN.map((n, i) => `<span class="${i > todayI ? 'later' : ''}" data-tip="${esc(i > todayI ? n + ': still to come' : tipOf(i))}">${n[0]}</span>`).join('')}</div></div>
-      <div class="db-sparkt" hidden></div></div>`;
+      ${n ? `<div class="db-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        ${n > 1 ? `<polygon points="${X(0)},${H - 2} ${pts} ${X(n - 1)},${H - 2}" fill="rgba(22,163,74,.10)"/><polyline points="${pts}" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}
+      </svg>
+      ${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o.amount) / H * 100}%" data-tip="${esc(o.name)}|${esc(this.money(o.amount))}"></span>`).join('')}
+      <div class="db-sparkt" hidden></div></div>` : '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
     setTimeout(() => {
-      const box = document.querySelector('.db-bal'); if (!box) return; const tip = box.querySelector('.db-sparkt');
-      box.querySelectorAll('.db-sparkx span').forEach(sp => { sp.onmouseenter = () => { tip.textContent = sp.dataset.tip; tip.hidden = false; }; sp.onmouseleave = () => { tip.hidden = true; }; });
+      const box = document.querySelector('.db-bal .db-spark'); if (!box) return; const tip = box.querySelector('.db-sparkt');
+      box.querySelectorAll('.db-sdot').forEach(dt => {
+        dt.onmouseenter = () => { const [nm, am] = dt.dataset.tip.split('|'); tip.innerHTML = `<b>${esc(am)}</b> ${esc(nm)}`; tip.hidden = false; tip.style.left = dt.style.left; tip.style.top = dt.style.top; };
+        dt.onmouseleave = () => { tip.hidden = true; };
+      });
     });
     $('db-kpis').innerHTML = tiles.slice(0, 2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('') + bal
       + tiles.slice(2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
