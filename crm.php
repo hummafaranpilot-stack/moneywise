@@ -2642,7 +2642,7 @@ const DB = {
         // Sections like the Offers page, split by a dotted line: This Week, Ready (one per launch week), Active. Empty ones are skipped.
         const wk = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
         const groups = [['week', '★ This Week', l.filter(o => o.kind === 'week')]];
-        [...new Set(l.filter(o => o.kind === 'ready').map(o => o.readyWeek || ''))].sort().forEach(w => groups.push(['ready', 'Ready' + (w ? ' · ' + wk(w) : ''), l.filter(o => o.kind === 'ready' && (o.readyWeek || '') === w)]));
+        [...new Set(l.filter(o => o.kind === 'ready').map(o => o.readyWeek || ''))].sort().forEach(w => groups.push(['ready', (!w || w === this.data.nextMonday ? 'Next week' : 'Week of') + ' · ' + wk(w || this.data.nextMonday), l.filter(o => o.kind === 'ready' && (o.readyWeek || '') === w)]));
         groups.push(['active', 'Active', l.filter(o => o.kind !== 'week' && o.kind !== 'ready')]);
         return groups.filter(g => g[2].length).map(([k, label, rows]) => `<tr class="db-sec ${k}"><td colspan="6"><span>${esc(label)}</span><em>${rows.length}</em></td></tr>` + rows.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${o.exists ? esc(o.network || '—') + (dup[o.name] > 1 ? ' · ' + esc(o.id) : '') : 'not an offer (wrong link)'}</small></div></div></td>
         <td class="db-clk"><div><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em>${o.blocked || o.bots ? `<small>${[o.blocked ? '+' + this.num(o.blocked) + ' blocked' : '', o.bots ? '+' + this.num(o.bots) + ' bots' : ''].filter(Boolean).join(' · ')}</small>` : ''}</div><i><u style="width:${o.valid / max * 100}%"></u></i></td>
@@ -2651,7 +2651,7 @@ const DB = {
       <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL || BT ? `<small>${BL ? '+ ' + this.num(BL) + ' blocked ' : ''}${BT ? '+ ' + this.num(BT) + ' bots ' : ''}= ${this.num(V + BL + BT)} all</small>` : ''}</div></td>
         <td class="n"><b>${this.num(C)}</b></td><td class="n ok"><b>${this.num(sum('approved'))}</b></td><td class="n"><b>${this.num(sum('pending'))}</b></td><td class="n"><b>${V ? Math.round(C / V * 10000) / 100 : 0}%</b></td></tr></tfoot></table>`
       : '<div class="db-empty">No clicks or conversions for this week\'s offers in this range.</div>';
-    if (rest && wk.length) $('db-top').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.offAll=!DB.offAll;DB.top()">${this.offAll ? 'Show less <span>only This Week</span>' : `Load more <span>${rest} more offer${rest === 1 ? '' : 's'} in Ready and Active</span>`}</button>`);
+    if (rest && wk.length) $('db-top').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.offAll=!DB.offAll;DB.top()">${this.offAll ? 'Show less <span>only This Week</span>' : `Load more <span>${rest} more offer${rest === 1 ? '' : 's'} in Next weeks and Active</span>`}</button>`);
   },
   conv() {
     const l = this.data.latestConversions || [];
