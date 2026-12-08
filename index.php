@@ -87,9 +87,9 @@ function append_click($record) {
     global $chainFrom;
     if (!empty($chainFrom)) $record['chainFrom'] = $chainFrom;
     $record += click_meta();
-    $clicks = db_read('clicks-log.json', []);
-    $clicks[] = $record;
-    db_write('clicks-log.json', $clicks);
+    // One request at a time; if the log can't be read it is left alone and the click goes to a side file.
+    $ok = db_update('clicks-log.json', function ($clicks) use ($record) { $clicks[] = $record; return $clicks; });
+    if (!$ok) @file_put_contents(DATA_DIR . '/clicks-unsaved.jsonl', json_encode($record, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 function esc($s) { return htmlspecialchars((string) $s, ENT_QUOTES); }

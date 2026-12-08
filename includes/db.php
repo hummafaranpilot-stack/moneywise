@@ -12,9 +12,35 @@ function no_cache_headers() {
 function db_read($file, $default = []) {
     $path = DATA_DIR . '/' . $file;
     if (!file_exists($path)) return $default;
-    $json = file_get_contents($path);
-    $data = json_decode($json, true);
-    return $data === null ? $default : $data;
+    // A file being written by another request can read as half done: try again a moment later.
+    for ($try = 0; $try < 5; $try++) {
+        $json = @file_get_contents($path);
+        if ($json === false || trim($json) === '') { if ($try < 4) { usleep(40000); continue; } return $default; }
+        $data = json_decode($json, true);
+        if ($data !== null) return $data;
+        usleep(40000);
+    }
+    return $default;
+}
+
+/**
+ * Read, change and save a file while no other request can do the same (clicks arrive many at once).
+ * $fn gets the current data and returns the new data. If the file exists but can't be read as JSON,
+ * nothing is written, so a bad read can never replace the whole file with one entry.
+ */
+function db_update($file, callable $fn) {
+    $path = DATA_DIR . '/' . $file;
+    $lock = @fopen($path . '.lock', 'c');
+    if ($lock) flock($lock, LOCK_EX);
+    try {
+        $raw = file_exists($path) ? @file_get_contents($path) : '';
+        $data = ($raw === '' || $raw === false) ? [] : json_decode($raw, true);
+        if (!is_array($data)) return false;
+        db_write($file, $fn($data));
+        return true;
+    } finally {
+        if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
+    }
 }
 
 function db_write($file, $data) {
@@ -24,7 +50,12 @@ function db_write($file, $data) {
     if (in_array($file, ['offers.json', 'networks-live.json', 'identities.json', 'plans.json', 'domains.json', 'fb-pages.json', 'ad-accounts.json', 'postback-urls.json', 'settings.json'], true)) {
         try { require_once __DIR__ . '/activity.php'; activity_record($file, db_read($file, null), $data); } catch (Throwable $e) {}
     }
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    // Write a temp file, then swap it in: anyone reading sees the whole old file or the whole new one.
+    $tmp = $path . '.tmp' . getmypid() . bin2hex(random_bytes(3));
+    if (file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $path)) {
+        @unlink($tmp);
+        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    }
 }
 
 /** Rebuilds offers-map.json (id -> link) from offers.json — called after every offer save/delete. */
