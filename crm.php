@@ -606,7 +606,7 @@ no_cache_headers();
   .db-coll.shut #db-chart { max-height: 0; opacity: 0; }
   .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut > header { margin-bottom: 0; }
   .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
-  .db-kpis .db-bal { display: flex; flex-direction: column; } .db-kpis .db-bal .db-spark { margin-top: auto; padding-top: 10px; box-sizing: content-box; }
+  .db-kpis .db-bal { display: flex; flex-direction: column; } .db-kpis .db-bal .db-spark { margin-top: auto; } .db-kpis .db-bal > b { margin-bottom: 4px; } .db-kpis .db-bal > div:not(.db-spark) { margin-bottom: 12px; }
   .db-bal { position: relative; }
   .db-spark { position: relative; margin-top: 8px; height: 50px; } .db-spark svg { width: 100%; height: 50px; display: block; overflow: visible; }
   .db-sdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #16a34a; border: 2px solid var(--card); box-shadow: 0 0 0 1px #16a34a; cursor: pointer; transition: transform .12s; }
