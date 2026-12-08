@@ -269,7 +269,7 @@ usort($latestConv, fn($a, $b) => strcmp($b['ts'], $a['ts']));
 $latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted'], 'clickid' => $c['clickid'] ?? '', 'txid' => $c['txid'] ?? ''] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 10));
 
 $out = [];
-foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'valid' => $v['valid'], 'conv' => $v['conv'], 'approvedUsd' => round($v['approvedUsd'], 2)];
+foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'approvedUsd' => round($v['approvedUsd'], 2)] + $v;
 arsort($blockedReasons);
 
 echo json_encode([
