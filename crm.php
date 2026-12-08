@@ -2220,7 +2220,7 @@ const DB = {
       </div>
       <div class="db-fr" id="db-fr">
         <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
-        <section class="db-card"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
+        <section class="db-card" id="db-rdcard"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
       </div>
       <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a><button type="button" class="tg-rf db-rf" title="Refresh: load the latest clicks" onclick="DB.refreshClicks(this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
     </div>`;
@@ -2357,7 +2357,9 @@ const DB = {
     const d = this.data, l = d.ready || [], f = (d.favourites || []).length;
     const wk = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
     $('db-rdsub').textContent = 'Next week starts ' + wk(d.nextMonday) + (l.length ? ' · ' + l.length + ' offer' + (l.length === 1 ? '' : 's') : '');
-    $('db-fr').style.gridTemplateColumns = `${Math.max(1, f)}fr ${Math.max(1, l.length)}fr`;
+    // No offer set Ready: the box is hidden and Favourites take the whole row.
+    $('db-rdcard').style.display = l.length ? '' : 'none';
+    $('db-fr').style.gridTemplateColumns = l.length ? `${Math.max(1, f)}fr ${l.length}fr` : '1fr';
     // Launch checklist: one row per item, the label on the left and ✓ / ! / ✕ in one column on the right.
     const items = o => [
       ['Link & postback', o.linkSet ? 'ok' : 'no', o.linkSet ? 'Set in Link Builder' : 'Not set up in Link Builder'],
