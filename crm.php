@@ -613,6 +613,9 @@ no_cache_headers();
   .db-sdot:hover { transform: scale(1.5); }
   .db-sparkt { position: absolute; transform: translate(-50%, calc(-100% - 8px)); background: #0f172a; color: #e2e8f0; font-size: 10.5px; line-height: 1.35; padding: 4px 7px; border-radius: 6px; white-space: nowrap; z-index: 5; pointer-events: none; box-shadow: 0 4px 10px rgba(15,23,42,.2); }
   .db-sparkt b { color: #4ade80; margin-right: 3px; } .db-sparkt small { display: block; color: #94a3b8; font-size: 9.5px; }
+  .db-kpi .db-sparkt b { display: inline; font-size: 11px; font-weight: 700; line-height: 1.3; letter-spacing: 0; margin: 0 3px 0 0; color: #4ade80; }
+  .db-kpi .db-sparkt small { display: block; font-size: 9.5px; font-weight: 500; line-height: 1.3; margin: 0; color: #94a3b8; text-transform: none; letter-spacing: 0; }
+  .db-kpi .db-sparkt { font-size: 10.5px; font-weight: 500; padding: 4px 7px; }
   .db-bal .db-balr { display: grid; gap: 5px; margin-top: 8px; }
   .db-bal .db-balr > div { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; align-items: center; gap: 6px; font-size: 11px; }
   .db-bal .db-balr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
