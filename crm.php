@@ -605,7 +605,8 @@ no_cache_headers();
   .db-coll.shut { padding-top: 10px; padding-bottom: 10px; }
   .db-coll.shut #db-chart { max-height: 0; opacity: 0; }
   .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut > header { margin-bottom: 0; }
-  .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+  .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+  .db-kpis .db-bal { display: flex; flex-direction: column; } .db-kpis .db-bal .db-spark { margin-top: auto; padding-top: 10px; box-sizing: content-box; }
   .db-bal { position: relative; }
   .db-spark { position: relative; margin-top: 8px; height: 50px; } .db-spark svg { width: 100%; height: 50px; display: block; overflow: visible; }
   .db-sdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #16a34a; border: 2px solid var(--card); box-shadow: 0 0 0 1px #16a34a; cursor: pointer; transition: transform .12s; }
@@ -2610,7 +2611,7 @@ const DB = {
     // Same offers, same order (by name) on every card, so the dots line up card to card.
     const weekOffers = (d.favourites || []).map(f => {
       const tr = (d.topOffers || []).find(x => x.id === f.id) || {}, b = wb.find(x => x.id === f.id) || {};
-      return { name: f.name, sub: [f.network, f.account].filter(Boolean).join(' · '), valid: tr.valid || 0, approved: tr.approved || 0, amount: b.amount || 0 };
+      return { name: f.name, sub: [f.network, f.account].filter(Boolean).join(' · '), valid: tr.valid || 0, approved: tr.approved || 0, amount: b.amount || 0, cr: +tr.cr || 0 };
     }).sort((a, b) => a.name.localeCompare(b.name));
     const spark = (key, fmt) => {
       const line = weekOffers, n = line.length; if (!n) return '';
@@ -2622,7 +2623,7 @@ const DB = {
         <div class="db-sparkt" hidden></div></div>`;
     };
     const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>${spark('amount', v => this.money(v)) || '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
-    const sparkFor = [spark('valid', v => this.num(v) + ' clicks'), spark('approved', v => this.num(v) + ' approved')];
+    const sparkFor = [spark('valid', v => this.num(v) + ' clicks'), spark('approved', v => this.num(v) + ' approved')], crSpark = spark('cr', v => v + '%');
     setTimeout(() => document.querySelectorAll('#db-kpis .db-spark').forEach(box => {
       const tip = box.querySelector('.db-sparkt');
       box.querySelectorAll('.db-sdot').forEach(dt => {
@@ -2631,7 +2632,7 @@ const DB = {
       });
     }));
     $('db-kpis').innerHTML = tiles.slice(0, 2).map(([l, v, dl, s], i) => `<div class="db-kpi db-bal"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div>${sparkFor[i]}</div>`).join('') + bal
-      + tiles.slice(2).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
+      + tiles.slice(2).map(([l, v, dl, s]) => `<div class="db-kpi db-bal"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div>${crSpark}</div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
     this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
   },
