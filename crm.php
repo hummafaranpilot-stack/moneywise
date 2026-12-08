@@ -598,7 +598,13 @@ no_cache_headers();
   .db-filter button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.28); }
   .db-coll > header { cursor: pointer; user-select: none; }
   .db-tg { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: transform .15s; align-self: center; }
-  .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut #db-chart { display: none; } .db-coll.shut > header { margin-bottom: 0; }
+  /* Folds open and shut with an animation; shut, the card is a slim bar. Shut by default. */
+  .db-coll { transition: padding .3s ease; }
+  .db-coll > header { transition: margin .3s ease; }
+  .db-coll #db-chart { max-height: 1200px; overflow: hidden; opacity: 1; transition: max-height .4s ease, opacity .3s ease; }
+  .db-coll.shut { padding-top: 10px; padding-bottom: 10px; }
+  .db-coll.shut #db-chart { max-height: 0; opacity: 0; }
+  .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut > header { margin-bottom: 0; }
   .db-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
   .db-bal { position: relative; }
   .db-spark { margin-top: 6px; } .db-spark svg { width: 100%; height: 46px; display: block; overflow: visible; }
@@ -2534,7 +2540,7 @@ const DB = {
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
-      <section class="db-card db-coll${localStorage.getItem('mw-db-chart') === '0' ? ' shut' : ''}" id="db-chcard"><header onclick="DB.toggleChart()" title="Show or hide the graphs"><b>Activity</b><small id="db-chsub"></small><button type="button" class="db-tg" aria-label="Show or hide graphs">▾</button></header><div id="db-chart"></div></section>
+      <section class="db-card db-coll${localStorage.getItem('mw-db-chart') === '1' ? '' : ' shut'}" id="db-chcard"><header onclick="DB.toggleChart()" title="Show or hide the graphs"><b>Activity</b><small id="db-chsub"></small><button type="button" class="db-tg" aria-label="Show or hide graphs">▾</button></header><div id="db-chart"></div></section>
       <div class="db-row r32">
         <section class="db-card"><header><b>Offers</b><small>This Week first · most valid clicks first</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
