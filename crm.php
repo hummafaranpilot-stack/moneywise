@@ -645,12 +645,6 @@ no_cache_headers();
   .db-li .g small { font-size: 11px; color: var(--muted); }
   .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
   .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-  /* Favourites alone on the row: 4 roomy cards a row (fewer on smaller screens). */
-  .db-fr.solo #db-fav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .db-fr.solo .db-fv { padding: 16px 18px; gap: 12px; }
-  .db-fr.solo .db-fvn small { white-space: nowrap; }
-  @media (max-width: 1000px) { .db-fr.solo #db-fav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .db-fr.solo #db-fav { grid-template-columns: 1fr; } }
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .db-fr > .db-card { min-width: 340px; }
   /* Narrow boxes: title and link on one line, the subtitle below them. */
@@ -681,12 +675,6 @@ no_cache_headers();
   .ck-manf { display: grid; grid-template-columns: 110px 100px 1fr auto; gap: 6px; } .ck-manf select, .ck-manf input { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; min-width: 0; }
   @media (max-width: 560px) { .ck-manf { grid-template-columns: 1fr 1fr; } }
   .db-fvn > div { min-width: 0; }
-  .db-wkd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; }
-  .db-wkd > div { border: 1px solid var(--line); border-radius: 10px; text-align: center; padding: 7px 0 6px; background: var(--card); }
-  .db-wkd small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
-  .db-wkd b { display: block; margin-top: 2px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .db-wkd .later { opacity: .45; } .db-wkd .now { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; } .db-wkd .now small { color: var(--blue); }
-  .db-wkd .has { background: #ecfdf3; border-color: #86efac; } .db-wkd .has b { color: #15803d; } body.dark .db-wkd .has { background: rgba(34,197,94,.12); } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .db-cap > div { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; } .db-cap span { color: var(--muted); }
   .db-cap i { display: block; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
   .db-cap em { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
@@ -927,6 +915,252 @@ no_cache_headers();
   .plm-head .grow { flex: 1; }
   .plm-frame { flex: 1; overflow: auto; background: var(--bg); display: flex; justify-content: center; padding: 14px; }
   .plm-frame iframe { border: 1px solid var(--line); background: #fff; border-radius: 10px; height: 100%; min-height: 600px; max-width: 100%; }
+  /* ===== Favourites conversion cards: copied as-is from the reference tool (conversion-cards.html) ===== */
+  .db-cc { --border: #e2e8f0; --text: #1e293b; --muted: #64748b; --accent: #2563eb; --panel: #fff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+  .db-cc * { box-sizing: border-box; }
+  .conv-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-left: 8px; flex-shrink: 0; animation: convLiveBlink 1.4s ease-in-out infinite; }
+.net-dot { width: 4px; height: 4px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; margin: 0 5px; display: inline-block; vertical-align: middle; }
+.conv-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px;
+  }
+.conv-card {
+    position: relative; overflow: hidden; background: #fff;
+    border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05); transition: all 0.18s ease;
+    
+    display: flex; flex-direction: column; height: 100%;
+  }
+.conv-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg,#16a34a,#22c55e,#4ade80); }
+.conv-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.12); border-color: #cbd5e1; }
+.conv-card-head {
+    display: flex; align-items: center; gap: 11px; padding: 15px 16px 13px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+.conv-offer-meta { flex: 1; min-width: 0; }
+.conv-offer-name { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-offer-net { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.conv-rm {
+    position: absolute; top: 10px; right: 10px; z-index: 3; width: 26px; height: 26px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #cbd5e1;
+    opacity: 0; transition: all .12s;
+  }
+.conv-card:hover .conv-rm { opacity: 1; }
+.conv-rm:hover { background: #dc2626; border-color: #ef4444; color: #fff; }
+.conv-rm svg { width: 14px; height: 14px; }
+.conv-card-body { padding: 14px 16px 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.conv-net-totals {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; margin: 0; background: linear-gradient(180deg,#f8fafc,#fff);
+    border-bottom: 1px solid #f1f5f9;
+  }
+.conv-metric-value.cap-reached, .cob-metrics .cap-reached { color: #dc2626; }
+.conv-cap-bars {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 16px 14px; border-top: 1px solid #f1f5f9;
+  }
+.conv-cap-bar-head {
+    display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px;
+  }
+.conv-cap-bar-track { height: 6px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+.conv-cap-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #d97706); transition: width 0.2s ease; }
+.conv-cap-bar.thr .conv-cap-bar-fill { background: linear-gradient(90deg, #3b82f6, #1d4ed8); }
+.conv-cap-bar.reached .conv-cap-bar-fill { background: linear-gradient(90deg, #f87171, #dc2626); }
+.conv-cap-bar.reached .conv-cap-bar-head span:last-child { color: #dc2626; }
+.conv-cap-bar-note { margin-top: 5px; font-size: 11px; color: #475569; font-weight: 500; }
+.conv-cap-bar-note b { font-weight: 800; color: #b45309; }
+.cob .conv-cap-bars { padding: 8px 0 0; border-top: none; gap: 6px; }
+.cob .conv-cap-bar-head { font-size: 9.5px; }
+.cob .conv-cap-bar-track { height: 4px; }
+.cob .conv-cap-bar-note { font-size: 10px; }
+.conv-card-head { gap: 8px 12px; padding: 15px 16px 13px; align-items: center; flex-wrap: wrap; }
+.conv-card-head .conv-offer-meta { flex: 1 1 170px; }
+.conv-card-head .conv-offer-name { white-space: normal; overflow-wrap: anywhere; }
+.conv-net-head { flex-wrap: wrap; row-gap: 8px; }
+.conv-net-head .conv-net-meta { flex: 1 1 170px; min-width: 0; }
+.conv-offer-name { font-size: 16px; }
+.conv-offer-net, .conv-net-sub { display: flex; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.cnet-i { display: inline-flex; align-items: center; gap: 4px; }
+.cnet-i svg { width: 13px; height: 13px; color: #94a3b8; flex-shrink: 0; }
+.conv-terms {
+    flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 11px;
+    border-radius: 10px; background: #f0fdf4; border: 1.5px solid #86efac; color: #16a34a;
+  }
+.conv-terms svg { width: 20px; height: 20px; flex-shrink: 0; }
+.conv-terms span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #166534; }
+.conv-terms b { display: block; font-size: 13px; font-weight: 800; color: #14532d; line-height: 1.2; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.conv-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
+.conv-tile { border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.conv-tile-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; min-width: 0; }
+.conv-tile-k span { overflow: hidden; text-overflow: ellipsis; }
+.conv-tile-k svg { width: 17px; height: 17px; flex-shrink: 0; }
+.conv-tile-v { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-tile.conv { background: #eff6ff; }
+.conv-tile.conv .conv-tile-k { color: #1e40af; }
+.conv-tile.conv svg { color: #2563eb; }
+.conv-tile.payout { background: #fffbeb; }
+.conv-tile.payout .conv-tile-k { color: #92400e; }
+.conv-tile.payout svg { color: #d97706; }
+.conv-tile.cap { background: #f8fafc; }
+.conv-tile.cap .conv-tile-k { color: #475569; }
+.conv-tile.rev { background: #f0fdf4; }
+.conv-tile.rev .conv-tile-k, .conv-tile.rev .conv-tile-v { color: #15803d; }
+.conv-tile.rev svg { color: #16a34a; }
+.conv-tile-v.cap-reached { color: #dc2626; }
+.conv-offer-block .conv-cap-bar-head { font-size: 12px; color: var(--text); }
+.conv-cap-bar-head .ccb-k { display: inline-flex; align-items: center; gap: 6px; }
+.conv-cap-bar-head .ccb-k svg { width: 15px; height: 15px; color: #64748b; }
+.conv-cap-bar-note {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px;
+    border-radius: 9px; background: #f0fdf4; color: #334155; font-size: 12px;
+  }
+.conv-cap-bar-note svg { width: 16px; height: 16px; color: #16a34a; flex-shrink: 0; }
+.conv-cap-bar-note b { color: #15803d; }
+.cob .conv-cap-bar-note { padding: 5px 8px; font-size: 10.5px; margin-top: 5px; }
+.cob .conv-cap-bar-note svg { width: 13px; height: 13px; }
+.cob .conv-cap-bar-head .ccb-k svg { width: 12px; height: 12px; }
+.conv-card::before, .conv-card.multi::before { display: none; }
+.conv-card .conv-card-head, .conv-card .conv-net-head { background: linear-gradient(180deg, #1e293b, #0f172a); border-bottom-color: #0f172a; }
+.conv-card .conv-card-head .conv-offer-name, .conv-card .conv-net-head .conv-net-name { color: #f1f5f9; }
+.conv-card .conv-card-head .conv-offer-net, .conv-card .conv-net-head .conv-net-sub { color: #94a3b8; }
+.conv-card .conv-card-head .cnet-i svg, .conv-card .conv-net-head .cnet-i svg { color: #64748b; }
+.conv-card .conv-card-head .conv-terms, .conv-card .conv-net-head .conv-terms { background: rgba(34,197,94,0.10); border-color: rgba(74,222,128,0.45); color: #4ade80; }
+.conv-card .conv-card-head .conv-terms span, .conv-card .conv-net-head .conv-terms span { color: #86efac; }
+.conv-card .conv-card-head .conv-terms b, .conv-card .conv-net-head .conv-terms b { color: #dcfce7; }
+.conv-card .conv-card-head .conv-fb, .conv-card .conv-card-head .conv-add, .conv-card .conv-card-head .conv-del {
+    background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #cbd5e1;
+  }
+.conv-card .conv-card-head .conv-fb.on { background: rgba(59,130,246,0.18); border-color: rgba(147,197,253,0.5); color: #93c5fd; }
+.conv-net-head { position: relative; }
+.conv-offer-name:has(.conv-live-dot), .cob-name:has(.conv-live-dot) { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.conv-offer-name .cname-t, .cob-name .cname-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes convCtxIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes convLiveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes convLivePing { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.6); opacity: 0; } }
+.conv-card.conv-dragging { opacity: .35; }
+.conv-card.conv-drop-target { box-shadow: 0 0 0 3px #3b82f6; }
+.conv-grid > .conv-card[draggable="true"] { cursor: grab; }
+@media (max-width: 1700px) {
+  .conv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1200px) {
+  .conv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .conv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .conv-grid { grid-template-columns: 1fr; }
+}
+.conv-card-head { padding: 12px 12px 10px; gap: 8px 10px; }
+.conv-offer-name { font-size: 14.5px; }
+.conv-card-head .conv-offer-meta, .conv-net-head .conv-net-meta { flex: 1 1 0; }
+.conv-card-head .conv-terms, .conv-net-head .conv-terms { order: 3; flex: 1 1 100%; padding: 5px 9px; gap: 7px; }
+.conv-terms svg { width: 17px; height: 17px; }
+.conv-terms b { max-width: none; font-size: 12.5px; }
+.conv-tiles { gap: 6px; padding: 10px 12px; }
+.conv-tile { padding: 7px 8px; border-radius: 10px; }
+.conv-tile-k { font-size: 10.5px; gap: 4px; }
+.conv-tile-k svg { width: 13px; height: 13px; }
+.conv-tile-v { font-size: 17px; margin-top: 2px; }
+.conv-week { padding: 10px 12px; }
+.conv-cap-bars { padding: 10px 12px 12px; }
+.conv-cap-bar-note { padding: 6px 8px; font-size: 11px; }
+.conv-week { padding: 12px 16px 14px; border-top: 1px solid #f1f5f9; }
+.conv-week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cw-day {
+    position: relative; text-align: center; padding: 6px 2px 5px; border-radius: 8px;
+    background: #f8fafc; border: 1px solid #eef2f7; cursor: pointer;
+    transition: all 0.12s;
+  }
+.cw-day:hover { background: #eff6ff; border-color: #93c5fd; transform: translateY(-1px); }
+.cw-day.has { background: #f0fdf4; border-color: #bbf7d0; }
+.cw-day.has:hover { background: #dcfce7; }
+.cw-day.today { border-color: #93c5fd; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+.cw-dow { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.03em; }
+.cw-day.today .cw-dow { color: var(--accent); }
+.cw-num { font-size: 15px; font-weight: 800; color: #cbd5e1; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.cw-day.has .cw-num { color: #15803d; }
+.cw-plus {
+    position: absolute; top: 2px; right: 4px; font-size: 12px; font-weight: 800;
+    color: var(--accent); opacity: 0; transition: opacity 0.12s; line-height: 1;
+  }
+.cw-day:hover .cw-plus { opacity: 1; }
+.cw-day.cw-extra { background: #fffbeb; border-color: #fde68a; }
+.cw-day.cw-extra:hover { background: #fef3c7; border-color: #fcd34d; }
+.cw-day.cw-extra .cw-dow { color: #b45309; }
+.cw-day.cw-extra .cw-num { color: #d97706; }
+.cw-day.cw-extra.has { background: #fef3c7; border-color: #fcd34d; }
+.cw-day.cw-extra.has .cw-num { color: #b45309; }
+.conv-offer-divider { height: 1px; background: linear-gradient(90deg, transparent, #e2e8f0, transparent); margin: 2px 0; }
+.conv-card.multi::before { background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); }
+.conv-net-head {
+    display: flex; align-items: center; gap: 11px; padding: 12px 16px;
+    background: linear-gradient(135deg, #eff6ff, #faf5ff);
+    border-bottom: 1px solid #e2e8f0;
+  }
+.conv-net-logo {
+    width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgba(79,70,229,0.28);
+  }
+.conv-net-meta { flex: 1; min-width: 0; }
+.conv-net-name { font-size: 15px; font-weight: 800; color: #1e293b; letter-spacing: -0.01em; }
+.conv-net-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.conv-card .conv-card-head, .conv-card .conv-net-head { padding: 12px 12px 12px; gap: 8px 10px; align-items: flex-start; }
+.conv-card .conv-offer-name, .conv-card .conv-net-name { font-size: 15px; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-card .conv-offer-net, .conv-card .conv-net-sub { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; margin-top: 4px; font-size: 11.5px; line-height: 1.35; }
+.conv-card .conv-offer-net .cnet-i, .conv-card .conv-net-sub .cnet-i { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.conv-net-count {
+    flex-shrink: 0; background: var(--accent); color: #fff;
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  }
+.cob { padding: 11px 16px 12px; }
+.conv-card.multi .cob + .cob { border-top: 1px dashed #e5e9f0; }
+.cob-sibling { border-left: 3px solid var(--accent-sib); padding-left: 13px; background: color-mix(in srgb, var(--accent-sib) 5%, transparent); }
+.cob-sibling .cob-name { color: var(--accent-sib); }
+.cob-adj { border-left: 3px dashed #d97706; padding-left: 13px; background: color-mix(in srgb, #d97706 5%, transparent); }
+.cob-adj .cob-name { color: #b45309; }
+.conv-offer-sibling { border-left: 3px solid var(--accent-sib); }
+.conv-offer-sibling .conv-offer-name { color: var(--accent-sib); }
+.cob-row { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
+.cob-logo {
+    width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px;
+    background-image: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(0,0,0,0.14));
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; box-shadow: 0 3px 7px rgba(15,23,42,0.16);
+  }
+.cob-info { flex: 1; min-width: 0; }
+.cob-name { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cob-metrics { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.cob-metrics b { color: #334155; font-weight: 800; }
+.cob-rev { text-align: right; flex-shrink: 0; }
+.cob-rev-label { font-size: 9px; font-weight: 800; color: #16a34a; text-transform: uppercase; letter-spacing: 0.05em; }
+.cob-rev-val { font-size: 16px; font-weight: 800; color: #15803d; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cob-del {
+    flex-shrink: 0; width: 28px; height: 28px; padding: 6px; border-radius: 7px;
+    background: #fff; border: 1px solid var(--border); color: #cbd5e1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s;
+  }
+.cob-del:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.cob-del svg { width: 13px; height: 13px; }
+.cob-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cw-day.sm { padding: 4px 1px 3px; }
+.cw-day.sm .cw-dow { font-size: 9px; }
+.cw-day.sm .cw-num { font-size: 13px; margin-top: 1px; }
+.cw-day.sm .cw-plus { font-size: 10px; top: 1px; right: 3px; }
+.conv-week-foot { margin-top: 9px; font-size: 12px; font-weight: 600; color: #b45309; }
+.conv-week-foot b { font-weight: 800; }
+.conv-week-foot.reached { color: #15803d; }
+@keyframes connBlinkOk  { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes connBlinkBad { 0% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes nyClockPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.conv-grid { align-items: stretch; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.db-fr.solo .conv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .db-fr.solo .conv-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -2231,7 +2465,7 @@ const DB = {
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <div class="db-fr" id="db-fr">
-        <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="db-favs"></div></section>
+        <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="conv-grid db-cc"></div></section>
         <section class="db-card" id="db-rdcard"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
       </div>
       <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a><button type="button" class="tg-rf db-rf" title="Refresh: load the latest clicks" onclick="DB.refreshClicks(this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
@@ -2388,21 +2622,118 @@ const DB = {
         <div class="db-fvf">${[o.payout ? 'Payout ' + esc(o.payout) : '', o.dailyCap != null ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null ? 'Cap ' + esc(o.cap) + '/week' : '', esc(o.domain)].filter(Boolean).join(' · ')}</div>
       </div>`; }).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
   },
-  // Mon to Sun of this NY week: approved conversions each day, today outlined, days still to come faded.
-  weekStrip(days) {
-    const d = days || [0, 0, 0, 0, 0, 0, 0], today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(this.ny(new Date().toISOString(), { weekday: 'short' }));
-    return `<div class="db-wkd">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => `<div class="${i === today ? 'now' : i > today ? 'later' : ''}${d[i] ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${d[i]} approved"><small>${l}</small><b>${d[i]}</b></div>`).join('')}</div>`;
+  // Favourites: the conversion cards of the reference tool (conversion-cards.html), same markup and classes.
+  // One card per network + identity; 1 offer = full layout, 2+ = header, totals and one block per offer.
+  // Counts are approved conversions this NY week (Mon to Sun); no "E" cell.
+  cc: {
+    num(p) { const m = String(p || '').match(/[\d]+(?:\.[\d]+)?/); return m ? parseFloat(m[0]) : 0; },
+    cur(p) { const s = String(p || ''); return s.includes('€') ? '€' : s.includes('£') ? '£' : '$'; },
+    money(c, a) { return c + (+a || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); },
+    svg(b) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>'; },
+    get I() { const v = this.svg.bind(this); return {
+      calendar: v('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+      building: v('<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>'),
+      user: v('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+      target: v('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+      coins: v('<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.66 2.69 3 6 3s6-1.34 6-3V7"/><path d="M9 14v3c0 1.66 2.69 3 6 3s6-1.34 6-3v-4c0-1.66-2.69-3-6-3"/>'),
+      chart: v('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>'),
+      layers: v('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+      flag: v('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'),
+      bars: v('<line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/>'),
+      grid: v('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+    }; },
+    live(o) { return o.live ? '<span class="conv-live" title="Clicks in the last hour"></span>' : ''; },
+    terms(t) { return t ? `<div class="conv-terms" title="Payment terms: ${esc(t)}">${this.I.calendar}<div><span>Payment Terms</span><b>${esc(t)}</b></div></div>` : ''; },
+    tiles(list) {
+      return `<div class="conv-tiles">${list.map(t => `<div class="conv-tile ${t.cls}" title="${esc(t.full || t.label)}">
+        <div class="conv-tile-k">${t.icon}<span>${esc(t.label)}</span></div>
+        <div class="conv-tile-v${t.reached ? ' cap-reached' : ''}">${esc(t.value)}</div>
+      </div>`).join('')}</div>`;
+    },
+    capBars(o) {
+      const I = this.I, cur = this.cur(o.payout), bars = [], total = o.weekAppr || 0, revenue = o.weekUsd || 0;
+      if (o.dailyCap != null) {
+        const have = o.todayAppr || 0, pct = Math.min(100, Math.round(have / o.dailyCap * 100)), reached = have >= o.dailyCap;
+        bars.push(`<div class="conv-cap-bar${reached ? ' reached' : ''}">
+          <div class="conv-cap-bar-head"><span class="ccb-k">${I.layers}Daily Cap</span><span>${have} / ${esc(o.dailyCap)}</span></div>
+          <div class="conv-cap-bar-track"><div class="conv-cap-bar-fill" style="width:${pct}%"></div></div>
+        </div>`);
+      }
+      if (o.threshold != null) {
+        const isBal = o.thresholdType === 'balance', have = isBal ? revenue : total;
+        const pct = Math.min(100, Math.round(have / o.threshold * 100)), reached = have >= o.threshold;
+        let note = '';
+        if (!reached) {
+          const remaining = Math.max(0, o.threshold - have);
+          if (isBal) { const p = this.num(o.payout), more = p > 0 ? Math.ceil(remaining / p) : 0;
+            note = `<div class="conv-cap-bar-note">${I.bars}<span>≈ <b>${more}</b> more sale${more === 1 ? '' : 's'} · <b>${esc(this.money(cur, remaining))}</b> to go</span></div>`; }
+          else note = `<div class="conv-cap-bar-note">${I.bars}<span><b>${remaining}</b> more sale${remaining === 1 ? '' : 's'} to go</span></div>`;
+        }
+        bars.push(`<div class="conv-cap-bar thr${reached ? ' reached' : ''}">
+          <div class="conv-cap-bar-head"><span class="ccb-k">${I.flag}Weekly Threshold</span><span>${esc(isBal ? this.money(cur, have) : have)} / ${esc(isBal ? this.money(cur, o.threshold) : o.threshold)}</span></div>
+          <div class="conv-cap-bar-track"><div class="conv-cap-bar-fill" style="width:${pct}%"></div></div>
+          ${note}
+        </div>`);
+      }
+      return bars.length ? `<div class="conv-cap-bars">${bars.join('')}</div>` : '';
+    },
+    week(o, sm) {
+      const today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(DB.ny(new Date().toISOString(), { weekday: 'short' })), d = o.weekDays || [];
+      return ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const n = d[i] || 0;
+        return `<div class="cw-day${sm ? ' sm' : ''}${i === today ? ' today' : ''}${n ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${n} approved"><div class="cw-dow">${l}</div><div class="cw-num">${n}</div></div>`; }).join('');
+    },
+    section(o) {
+      const I = this.I, cur = this.cur(o.payout), net = [o.network ? `<span class="cnet-i">${I.building}${esc(o.network)}</span>` : '', o.account ? `<span class="cnet-i">${I.user}${esc(o.account)}</span>` : ''].filter(Boolean).join('<span class="net-dot"></span>');
+      return `<div class="conv-offer-block" data-offer-id="${esc(o.id)}">
+        <div class="conv-card-head">
+          <div class="conv-offer-meta"><div class="conv-offer-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div>${net ? `<div class="conv-offer-net">${net}</div>` : ''}</div>
+          ${this.terms(o.paymentTerms)}
+        </div>
+        ${this.tiles([
+          { cls: 'conv', icon: I.target, label: 'Conv.', full: 'Approved conversions this week', value: String(o.weekAppr || 0) },
+          { cls: 'payout', icon: I.coins, label: 'Payout', value: this.money(cur, this.num(o.payout)) },
+          ...(o.cap != null ? [{ cls: 'cap', icon: I.layers, label: 'Cap', full: 'Weekly Cap', value: (o.weekAppr || 0) + '/' + o.cap, reached: (o.weekAppr || 0) >= o.cap }] : []),
+          { cls: 'rev', icon: I.chart, label: 'Revenue', value: this.money(cur, o.weekUsd || 0) },
+        ])}
+        <div class="conv-week"><div class="conv-week-grid">${this.week(o)}</div></div>
+        ${this.capBars(o)}
+      </div>`;
+    },
+    head(first, n) {
+      const I = this.I;
+      return `<div class="conv-net-head">
+        <div class="conv-net-meta"><div class="conv-net-name">${esc(first.network)}</div>${first.account ? `<div class="conv-net-sub"><span class="cnet-i">${I.user}${esc(first.account)}</span><span class="net-dot"></span><span class="cnet-i">${n} offers</span></div>` : `<div class="conv-net-sub"><span class="cnet-i">${n} offers</span></div>`}</div>
+        ${this.terms(first.paymentTerms)}
+      </div>`;
+    },
+    compact(o) {
+      const cur = this.cur(o.payout), total = o.weekAppr || 0;
+      return `<div class="cob" data-offer-id="${esc(o.id)}">
+        <div class="cob-row">
+          <div class="cob-info"><div class="cob-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div><div class="cob-metrics"><b>${total}</b> conv · payout <b>${esc(this.money(cur, this.num(o.payout)))}</b>${o.cap != null ? ` · cap <b class="${total >= o.cap ? 'cap-reached' : ''}">${total}/${esc(o.cap)}</b>` : ''}</div></div>
+          <div class="cob-rev"><div class="cob-rev-label">Revenue</div><div class="cob-rev-val">${esc(this.money(cur, o.weekUsd || 0))}</div></div>
+        </div>
+        <div class="cob-week">${this.week(o, true)}</div>
+        ${this.capBars(o)}
+      </div>`;
+    },
   },
   favs() {
-    const l = this.data.favourites || [];
-    const bar = (v, max, label) => { if (!max) return ''; const pc = Math.min(100, v / max * 100); return `<div class="db-cap"><div><span>${label}</span><b>${label.startsWith('Threshold $') ? this.money(v) + ' / ' + this.money(max) : this.num(v) + ' / ' + this.num(max)}</b></div><i><em class="${pc >= 100 ? 'full' : pc >= 80 ? 'near' : ''}" style="width:${pc}%"></em></i></div>`; };
-    $('db-fav').innerHTML = l.map(o => `<div class="db-fv">
-        <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div>
-        <div class="db-fvn"><div><small>Today</small><b>${this.num(o.todayValid)}</b><span>clicks</span></div><div><small>Today</small><b>${this.num(o.todayAppr || 0)}</b><span>approved</span></div><div><small>This week</small><b>${this.num(o.weekAppr || 0)}</b><span>approved</span></div></div>
-        ${this.weekStrip(o.weekDays)}
-        ${bar(o.todayAppr || 0, o.dailyCap, 'Daily cap')}${bar(o.weekAppr || 0, o.cap, 'Weekly cap')}${o.threshold ? bar(o.thresholdType === 'balance' ? o.weekUsd : (o.weekAppr || 0), o.threshold, o.thresholdType === 'balance' ? 'Threshold $' : 'Threshold') : ''}
-        <div class="db-fvf">Last click ${o.lastClick ? esc(this.time(o.lastClick)) : '—'} · last conversion ${o.lastConv ? esc(this.time(o.lastConv)) : '—'}</div>
-      </div>`).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
+    const l = this.data.favourites || [], C = this.cc, groups = new Map();
+    l.forEach(o => { const k = (o.network || '').toLowerCase() + '::' + (o.account || '').toLowerCase(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    // Busiest network first (clicks today), the order the list already has inside a network.
+    const list = [...groups.values()].sort((a, b) => b.reduce((s, o) => s + o.todayValid, 0) - a.reduce((s, o) => s + o.todayValid, 0));
+    $('db-fav').innerHTML = list.map(ids => {
+      const first = ids[0];
+      const body = ids.length > 1
+        ? C.head(first, ids.length) + C.tiles([
+            { cls: 'conv', icon: C.I.target, label: 'Conv.', full: 'Approved conversions this week', value: String(ids.reduce((s, o) => s + (o.weekAppr || 0), 0)) },
+            { cls: 'payout', icon: C.I.grid, label: 'Offers', value: String(ids.length) },
+            { cls: 'rev', icon: C.I.chart, label: 'Revenue', full: 'Total Revenue', value: C.money(C.cur(first.payout), ids.reduce((s, o) => s + (o.weekUsd || 0), 0)) },
+          ]) + ids.map(o => C.compact(o)).join('')
+        : C.section(first);
+      return `<div class="conv-card${ids.length > 1 ? ' multi' : ''}">${body}</div>`;
+    }).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
   },
 
 };

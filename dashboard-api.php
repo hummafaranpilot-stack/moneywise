@@ -118,6 +118,8 @@ $offerStats = [];
 $blockedReasons = [];
 $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs = $now->getTimestamp();
 $threeDaysTs = $nowTs - 3 * 86400;
+// An offer's payout as a number ("$150" → 150): the revenue of an approved sale whose postback had no payout.
+$offerPayout = function ($id) use (&$offersById) { return preg_match('/\d+(?:\.\d+)?/', (string) ($offersById[$id]['payout'] ?? ''), $m) ? (float) $m[0] : 0.0; };
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
 $favRow = function ($id) use (&$fav) {
     if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'weekDays' => [0, 0, 0, 0, 0, 0, 0], 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
@@ -162,7 +164,7 @@ foreach ($conversions as $c) {
     if ($t >= $mondayTs) {
         $fav[$id]['weekConv']++;
         // Approved conversions per NY day of this week, Monday first.
-        if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout']; $fav[$id]['weekDays'][(int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1]++; }
+        if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout'] > 0 ? $c['payout'] : $offerPayout($id); $fav[$id]['weekDays'][(int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1]++; }
     }
     if ($t >= $threeDaysTs) $fav[$id]['conv3d']++;
     if (!$fav[$id]['lastConv'] || $c['ts'] > $fav[$id]['lastConv']) $fav[$id]['lastConv'] = $c['ts'];
@@ -196,6 +198,9 @@ foreach ($offers as $o) {
     $favs[] = $offerInfo($o['id']) + [
         'todayValid' => $f['todayValid'], 'todayConv' => $f['todayConv'], 'weekConv' => $f['weekConv'], 'weekUsd' => round($f['weekUsd'], 2),
         'todayAppr' => $f['todayAppr'], 'weekAppr' => $f['weekAppr'], 'weekDays' => $f['weekDays'],
+        'account' => $o['account'] ?? '', 'payout' => (string) ($o['payout'] ?? ''),
+        'paymentTerms' => ($n = offer_network($o, $networks)) ? (string) ($n['paymentTerms'] ?? '') : '',
+        'live' => $f['lastClick'] && strtotime($f['lastClick']) >= time() - 3600,
         'dailyCap' => $num($o['dailyCap'] ?? null), 'cap' => $num($o['cap'] ?? null),
         'threshold' => $num($o['weeklyThreshold'] ?? null), 'thresholdType' => ($o['weeklyThresholdType'] ?? '') === 'balance' ? 'balance' : 'conversions',
         'lastClick' => $f['lastClick'], 'lastConv' => $f['lastConv'],
