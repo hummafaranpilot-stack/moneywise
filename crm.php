@@ -2792,7 +2792,7 @@ const DB = {
     const dn = new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
     document.body.insertAdjacentHTML('beforeend', `<div class="mback open" id="mc-modal" onclick="if(event.target===this) this.remove()"><div class="mc">
       <div class="mc-h"><div><b>Mark a conversion</b><small>${esc(o.name)} · ${esc(o.network || '')} · ${esc(dn)} (NY)</small></div><button class="icon-btn" onclick="document.getElementById('mc-modal').remove()">✕</button></div>
-      <label class="mc-l">Click <span class="muted">(optional)</span></label>
+      <label class="mc-l">Click <span class="muted">(optional · this day and the 30 days before, newest first)</span></label>
       <input id="mc-q" class="mc-in" placeholder="Search IP, ISP, state, city, zip or click id…">
       <div id="mc-list" class="mc-list"><div class="muted mc-pad">Loading clicks…</div></div>
       <div class="mc-row"><label class="mc-l">Amount ($)<input id="mc-amt" class="mc-in" type="number" step="any" min="0" value="${esc(this.cc.num(o.payout) || '')}"></label>
@@ -2804,7 +2804,7 @@ const DB = {
     const load = async () => {
       const q = $('mc-q').value.trim();
       try {
-        const r = await fetch('clicks-api.php?' + new URLSearchParams({ date: day, offer: o.id, q })); const d = await r.json();
+        const r = await fetch('clicks-api.php?' + new URLSearchParams({ until: day, offer: o.id, q })); const d = await r.json();
         if (!$('mc-list')) return;
         this.mc.rows = (d.rows || []).filter(c => c.s2);
         this.mcList();
@@ -2819,9 +2819,9 @@ const DB = {
     const m = this.mc, l = m.rows;
     $('mc-list').innerHTML = (l.length ? l.map(c => `<div class="mc-c${c.s2 === m.pick ? ' on' : ''}" data-pick="${esc(c.s2)}">
         <span class="mc-r"></span>
-        <div><b>${esc(this.time(c.ts))}</b> <span class="muted">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ' ' + esc(c.zip) : ''}</span>
+        <div><b>${esc(this.ny(c.ts, { month: 'short', day: 'numeric' }) + ', ' + this.ny(c.ts, { hour: 'numeric', minute: '2-digit' }))}</b> <span class="muted">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ' ' + esc(c.zip) : ''}</span>
         <small><span class="mono">${esc(c.ip)}</span> · ${esc(c.isp || '—')} · ${esc(c.model || c.device || '—')}${c.conversion ? ' · <b style="color:#15803d">has conv.</b>' : ''}${c.valid ? '' : ' · <span style="color:#dc2626">' + esc(c.bot || 'blocked') + '</span>'}</small></div></div>`).join('')
-      : '<div class="muted mc-pad">No clicks found for this day. You can still mark the conversion without a click.</div>')
+      : '<div class="muted mc-pad">No clicks found on this day or the 30 days before it. You can still mark the conversion without a click.</div>')
       + `<div class="mc-pad muted" style="font-size:11.5px">${m.pick ? 'Click selected. Tap it again to unselect.' : 'No click selected: the conversion is saved for the offer and day only.'}</div>`;
   },
   async mcSave() {

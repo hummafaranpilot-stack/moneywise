@@ -35,6 +35,9 @@ switch ($range) {
 // One NY day (?date=YYYY-MM-DD), e.g. the manual conversion picker on the Dashboard.
 $day = (string) ($_GET['date'] ?? '');
 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) { $range = 'day'; $start = new DateTimeImmutable($day . ' 00:00', $tz); $end = $start->modify('+1 day'); }
+// That NY day and the 30 days before it (?until=YYYY-MM-DD): a conversion can belong to an earlier click.
+$until = (string) ($_GET['until'] ?? '');
+if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) { $range = 'day'; $end = (new DateTimeImmutable($until . ' 00:00', $tz))->modify('+1 day'); $start = $end->modify('-31 days'); }
 $s0 = $start->getTimestamp(); $e0 = $end->getTimestamp();
 $byDay = !in_array($range, ['today', 'yesterday', 'day'], true);
 
