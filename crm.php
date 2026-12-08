@@ -596,7 +596,15 @@ no_cache_headers();
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
   .db-filter button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.28); }
-  .db-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .db-coll > header { cursor: pointer; user-select: none; }
+  .db-tg { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: transform .15s; align-self: center; }
+  .db-coll.shut .db-tg { transform: rotate(-90deg); } .db-coll.shut #db-chart { display: none; } .db-coll.shut > header { margin-bottom: 0; }
+  .db-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: start; }
+  .db-bal .db-balr { display: grid; gap: 5px; margin-top: 8px; }
+  .db-bal .db-balr > div { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; align-items: center; gap: 6px; font-size: 11px; }
+  .db-bal .db-balr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .db-bal .db-balr i { height: 5px; border-radius: 99px; background: var(--bg); overflow: hidden; } .db-bal .db-balr u { display: block; height: 100%; background: #16a34a; border-radius: 99px; }
+  .db-bal .db-balr em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 44px; }
   .db-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
   .db-kpi small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
   .db-kpi b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 6px; font-variant-numeric: tabular-nums; }
@@ -2520,7 +2528,7 @@ const DB = {
       </div>
       <div class="db-filter" id="db-filter">${this.RANGES.map(([k, l]) => `<button type="button" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="db-kpis" id="db-kpis"></div>
-      <section class="db-card"><header><b>Activity</b><small id="db-chsub"></small></header><div id="db-chart"></div></section>
+      <section class="db-card db-coll${localStorage.getItem('mw-db-chart') === '0' ? ' shut' : ''}" id="db-chcard"><header onclick="DB.toggleChart()" title="Show or hide the graphs"><b>Activity</b><small id="db-chsub"></small><button type="button" class="db-tg" aria-label="Show or hide graphs">▾</button></header><div id="db-chart"></div></section>
       <div class="db-row r32">
         <section class="db-card"><header><b>Offers</b><small>Every offer with a click in the range · most valid clicks first</small></header><div id="db-top" class="db-tblwrap"></div></section>
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
@@ -2583,13 +2591,19 @@ const DB = {
       ['Conversions', this.num(t.conv), delta(t.conv, p.conv), `${t.approved} approved · ${t.pending} pending${t.declined ? ' · ' + t.declined + ' declined' : ''}`],
       ['Approved', this.num(t.approved), delta(t.approved, p.approved), 'conversions approved'],
       ['Pending', this.num(t.pending), delta(t.pending, p.pending), 'waiting for approval'],
-      ['Declined', this.num(t.declined), delta(t.declined, p.declined, true), 'rejected by the network'],
       ['Conversion rate', t.cr + '%', delta(t.cr, p.cr), 'conversions ÷ valid clicks'],
     ];
-    $('db-kpis').innerHTML = tiles.map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
+    // Balance card (in place of Declined): this week's approved revenue, then one bar per offer.
+    const wb = d.weekBalance || [], wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
+    const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>
+      <div class="db-balr">${wb.map(o => `<div title="${esc(o.name)}: ${esc(this.money(o.amount))} approved this week"><span>${esc(o.name)}</span><i><u style="width:${o.amount / wbMax * 100}%"></u></i><em>${esc(this.money(o.amount))}</em></div>`).join('') || '<span class="muted">No approved sales yet this week.</span>'}</div></div>`;
+    $('db-kpis').innerHTML = tiles.slice(0, 4).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('') + bal
+      + tiles.slice(4).map(([l, v, dl, s]) => `<div class="db-kpi"><small>${l}</small><b>${v}</b><div>${dl}<span>${s}</span></div></div>`).join('')
       + `<div class="db-vs">${d.convFrom && new Date(d.convFrom) > new Date(new Date(d.from).getTime() - 30 * 86400000) ? `Conversions count from ${esc(this.ny(d.convFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY${new Date(d.convFrom) > new Date(d.now) ? ' (not started yet)' : ''}. ` : ''}Change is against the ${esc(this.PREV[d.range])}.</div>`;
     this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
   },
+  // Activity graphs fold away; the choice is remembered in this browser.
+  toggleChart() { const c = $('db-chcard'), shut = !c.classList.contains('shut'); c.classList.toggle('shut', shut); localStorage.setItem('mw-db-chart', shut ? '0' : '1'); },
   // Two small charts on the same time axis (clicks, conversions): one scale each, never a dual axis.
   chart() {
     const d = this.data, s = d.series;

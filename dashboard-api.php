@@ -120,6 +120,7 @@ $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs =
 $threeDaysTs = $nowTs - 3 * 86400;
 // An offer's payout as a number ("$150" → 150): the revenue of an approved sale whose postback had no payout.
 $offerPayout = function ($id) use (&$offersById) { return preg_match('/\d+(?:\.\d+)?/', (string) ($offersById[$id]['payout'] ?? ''), $m) ? (float) $m[0] : 0.0; };
+$weekBal = []; // per offer: approved revenue this NY week (Balance card)
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
 $favRow = function ($id) use (&$fav) {
     if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'weekDays' => [0, 0, 0, 0, 0, 0, 0], 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
@@ -170,6 +171,7 @@ foreach ($conversions as $c) {
     if ($t >= $mondayTs) {
         $fav[$id]['weekConv']++;
         // Approved conversions per NY day of this week, Monday first.
+        if ($appr) { $weekBal[$id] = ($weekBal[$id] ?? 0) + ($c['payout'] > 0 ? $c['payout'] : $offerPayout($id)); }
         if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout'] > 0 ? $c['payout'] : $offerPayout($id); $fav[$id]['weekDays'][(int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1]++; }
     }
     if ($t >= $threeDaysTs) $fav[$id]['conv3d']++;
@@ -290,6 +292,13 @@ echo json_encode([
     'series' => $out,
     'topOffers' => $top,
     'favourites' => $favs,
+    // Balance card: this week's approved revenue per offer (running offers listed even at $0), largest first.
+    'weekBalance' => (function () use ($weekBal, $favs, $offerInfo) {
+        $ids = array_unique(array_merge(array_keys($weekBal), array_column($favs, 'id')));
+        $l = array_map(fn($id) => $offerInfo($id) + ['amount' => round($weekBal[$id] ?? 0, 2)], $ids);
+        usort($l, fn($a, $b) => $b['amount'] <=> $a['amount'] ?: strcasecmp($a['name'], $b['name']));
+        return $l;
+    })(),
     'ready' => $ready,
     'nextMonday' => $nextMonday,
     'alerts' => $alerts,
