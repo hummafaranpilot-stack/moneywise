@@ -1168,7 +1168,7 @@ no_cache_headers();
 .cc-img img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
 .cc-img b { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
 .cc-img.sm { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #eef2f7; box-shadow: none; }
-.conv-card .conv-card-head { align-items: center; flex-wrap: nowrap; }
+.conv-card .conv-card-head { flex-wrap: wrap; }
 /* Sleeker cards: bigger pictures, smaller and lighter text, less padding. */
 .db-cc .cc-img { width: 58px; height: 58px; border-radius: 12px; }
 .db-cc .cc-img.sm { width: 44px; height: 44px; border-radius: 10px; }
