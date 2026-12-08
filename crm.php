@@ -3217,7 +3217,11 @@ const CV = {
     const sent = Object.entries(c.params || {});
     $('cv-panel').innerHTML = `
       <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><button class="icon-btn" onclick="CV.close()">✕</button></div>
-      <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}</div>
+      <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}<button type="button" class="mini" id="cve-open" style="margin-left:auto">✎ Edit</button></div>
+      <div class="dsec cve" id="cve" hidden><h4>Edit conversion</h4>
+        <div class="ck-manf"><input id="cve-pay" type="number" step="any" min="0" value="${esc(c.payout)}" placeholder="Payout $"><select id="cve-st">${['approved', 'pending', 'declined'].map(x => `<option value="${x}"${x === c.status ? ' selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select>
+        <input id="cve-note" placeholder="Note (optional)"><button type="button" class="pbtn" id="cve-save">Update</button></div>
+        <div id="cve-msg" class="muted" style="font-size:12px;margin-top:6px">Saved as an update in the status history; the conversion keeps its date.</div></div>
       <div class="dsec"><h4>Status history</h4><div class="cv-tl">${c.history.map(h => `<div><i class="st-${this.tone(h.status)}"></i><span><b>${esc(h.status)}</b>${h.payout != null && h.payout !== '' ? ' · ' + esc(DB.money(+h.payout || 0)) : ''}<small>${ny(h.ts)} NY${h.raw && h.raw.toLowerCase() !== h.status ? ' · sent "' + esc(h.raw) + '"' : ''}</small></span></div>`).join('')}</div></div>
       <div class="dsec"><h4>Conversion</h4>${kv('First postback', ny(c.ts) + ' NY')}${kv('Transaction ID', cp(c.txid))}${kv('Click ID', cp(c.clickid))}${kv('Goal', esc(c.goal))}${kv('Placement', esc(c.placement))}${kv('Campaign', esc(c.campaign))}${kv('Click → sale', c.matched ? esc(this.dur(c.ttc)) : null)}</div>
       <div class="dsec"><h4>Sent by the network</h4>${sent.map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(typeof b === 'object' ? JSON.stringify(b) : b)}</span>`)).join('') || '<div class="muted">Nothing</div>'}</div>
@@ -3225,6 +3229,19 @@ const CV = {
         <div class="dsec"><h4>Device</h4>${k.ua ? kv('Type', esc(k.device)) + kv('Model', esc(k.model)) + kv('OS', esc(k.os)) + kv('Browser', esc(k.browser)) + kv('Opened in app', esc(k.app || 'No (regular browser)')) + kv('Language', esc(k.lang)) : '<div class="muted" style="font-size:12px">Not recorded for this click (device details are saved for clicks from Dec 4).</div>'}</div>
         ${k.params && Object.keys(k.params).length ? `<div class="dsec"><h4>Link parameters</h4>${Object.entries(k.params).map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(b)}</span>`)).join('')}</div>` : ''}`
         : `<div class="dsec"><h4>The click</h4><div class="oe-warn">No click with click id <span class="mono">${esc(c.clickid || '(none)')}</span>. The postback's click id macro may be wrong, or the click came before tracking.</div></div>`}`;
+    $('cve-open').onclick = () => { $('cve').hidden = !$('cve').hidden; if (!$('cve').hidden) $('cve-pay').focus(); };
+    $('cve-save').onclick = async () => {
+      const btn = $('cve-save'), pay = $('cve-pay').value.trim();
+      if (pay === '' || isNaN(+pay)) { $('cve-msg').textContent = 'Enter the payout as a number.'; return; }
+      btn.disabled = true; $('cve-msg').textContent = 'Saving…';
+      try {
+        const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ edit: true, txid: c.txid || '', clickid: c.clickid || '', offerId: c.offerId || '', status: $('cve-st').value, payout: pay, note: $('cve-note').value.trim() }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+        $('cve-msg').innerHTML = '<b style="color:#15803d">Updated ✓</b>';
+        setTimeout(() => { this.close(); show(location.hash.slice(1)); }, 600);
+      } catch (e) { $('cve-msg').textContent = 'Failed: ' + e.message; btn.disabled = false; }
+    };
     $('cv-panel').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
     $('cv-drawer').classList.add('open');
   },
