@@ -623,7 +623,7 @@ no_cache_headers();
   .db-col i { display: block; width: 100%; max-width: 26px; min-height: 0; border-radius: 4px 4px 0 0; transition: opacity .15s; }
   .db-offt tr.db-sec td { padding: 14px 6px 6px; border-bottom: none; }
   .db-offt tr.db-sec + tr td { border-top: none; }
-  .db-offt tr.db-sec:not(:first-child) td { border-top: 2px dotted var(--line); }
+  .db-offt tr.db-sec:not(:first-child) td { padding-top: 22px; background: linear-gradient(to right, #94a3b8 55%, transparent 0) 0 8px / 10px 2px repeat-x; }
   .db-offt tr.db-sec span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   .db-offt tr.db-sec em { font-style: normal; font-size: 10.5px; font-weight: 700; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); }
   .db-offt tr.db-sec.week span { color: #b45309; } .db-offt tr.db-sec.ready span { color: #1d4ed8; } .db-offt tr.db-sec.active span { color: #15803d; }
