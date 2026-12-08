@@ -645,6 +645,13 @@ no_cache_headers();
   .db-li .g small { font-size: 11px; color: var(--muted); }
   .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
   .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  /* Favourites alone on the row: 4 roomy cards a row (fewer on smaller screens). */
+  .db-fr.solo #db-fav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .db-fr.solo .db-fv { padding: 16px 18px; gap: 12px; }
+  .db-fr.solo .db-fvn small { white-space: nowrap; }
+  @media (max-width: 1400px) { .db-fr.solo #db-fav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .db-fr.solo #db-fav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .db-fr.solo #db-fav { grid-template-columns: 1fr; } }
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .db-fr > .db-card { min-width: 340px; }
   /* Narrow boxes: title and link on one line, the subtitle below them. */
@@ -2359,6 +2366,7 @@ const DB = {
     $('db-rdsub').textContent = 'Next week starts ' + wk(d.nextMonday) + (l.length ? ' · ' + l.length + ' offer' + (l.length === 1 ? '' : 's') : '');
     // No offer set Ready: the box is hidden and Favourites take the whole row.
     $('db-rdcard').style.display = l.length ? '' : 'none';
+    $('db-fr').classList.toggle('solo', !l.length);
     $('db-fr').style.gridTemplateColumns = l.length ? `${Math.max(1, f)}fr ${l.length}fr` : '1fr';
     // Launch checklist: one row per item, the label on the left and ✓ / ! / ✕ in one column on the right.
     const items = o => [
