@@ -649,8 +649,7 @@ no_cache_headers();
   .db-fr.solo #db-fav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .db-fr.solo .db-fv { padding: 16px 18px; gap: 12px; }
   .db-fr.solo .db-fvn small { white-space: nowrap; }
-  @media (max-width: 1400px) { .db-fr.solo #db-fav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 1100px) { .db-fr.solo #db-fav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) { .db-fr.solo #db-fav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .db-fr.solo #db-fav { grid-template-columns: 1fr; } }
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .db-fr > .db-card { min-width: 340px; }
