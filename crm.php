@@ -2520,7 +2520,7 @@ const DB = {
         <section class="db-card"><header><b>Latest conversions</b><a href="#conversions">All →</a></header><div id="db-conv"></div></section>
       </div>
       <div class="db-fr" id="db-fr">
-        <section class="db-card"><header><b>★ Favourites</b><small>Today and this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="conv-grid db-cc"></div></section>
+        <section class="db-card"><header><b>★ This Week</b><small>Running this week (Mon–Sun, NY) against caps</small><a href="#offers">Offers →</a></header><div id="db-fav" class="conv-grid db-cc"></div></section>
         <section class="db-card" id="db-rdcard"><header><b>🚀 Ready to launch</b><small id="db-rdsub">Next week</small></header><div id="db-ready" class="db-favs"></div></section>
       </div>
       <section class="db-card"><header><b>Recent clicks</b><small>Latest 10 in the range</small><a href="#clicks" onclick="CK.range=DB.range">All clicks →</a><button type="button" class="tg-rf db-rf" title="Refresh: load the latest clicks" onclick="DB.refreshClicks(this)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg></button></header><div id="db-clicks" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section>
