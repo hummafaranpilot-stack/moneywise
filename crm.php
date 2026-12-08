@@ -3187,7 +3187,7 @@ const CV = {
     $('cv-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
       <td>${DB.tcell(c.ts)}${c.counted === false ? '<small class="cv-nc" title="Before the count start date in Settings: listed, not counted">not counted</small>' : ''}</td>
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')}</small></div></div></td>
-      <td><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span>${c.history.length > 1 ? `<small class="ck-sm">${c.history.length} updates</small>` : ''}</td>
+      <td><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span>${c.params && c.params.manual ? ' <span class="status st-bot" title="Marked by hand in the CRM (missed postback)">✍ manual</span>' : ''}${c.history.length > 1 ? `<small class="ck-sm">${c.history.length} updates</small>` : ''}</td>
       <td class="n"><b>${DB.money(c.payout)}</b>${c.currency && c.currency !== 'USD' ? ` <span class="muted">${esc(c.currency)}</span>` : ''}</td>
       <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}</td>
       <td>${c.click && c.click.ua ? `<span class="ck-dev">${CK.DEV[c.click.device] || CK.DEV.Unknown}<span>${esc(c.click.model || c.click.device)}<small>${esc(c.click.os)}${c.click.app ? ' · ' + esc(c.click.app) : ''}</small></span></span>` : '<span class="muted">—</span>'}</td>
