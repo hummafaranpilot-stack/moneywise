@@ -680,7 +680,13 @@ no_cache_headers();
   .db-fvn b { font-size: 17px; font-variant-numeric: tabular-nums; } .db-fvn span { font-size: 11px; color: var(--muted); margin-left: 3px; }
   .ck-manf { display: grid; grid-template-columns: 110px 100px 1fr auto; gap: 6px; } .ck-manf select, .ck-manf input { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; min-width: 0; }
   @media (max-width: 560px) { .ck-manf { grid-template-columns: 1fr 1fr; } }
-  .db-fvn > div { min-width: 0; } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .db-fvn > div { min-width: 0; }
+  .db-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .db-wk > div { border: 1px solid var(--line); border-radius: 9px; text-align: center; padding: 5px 0 4px; background: var(--card); }
+  .db-wk small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .db-wk b { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .db-wk .later { opacity: .45; } .db-wk .now { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; } .db-wk .now small { color: var(--blue); }
+  .db-wk .has { background: #ecfdf3; border-color: #86efac; } .db-wk .has b { color: #15803d; } body.dark .db-wk .has { background: rgba(34,197,94,.12); } .db-fvn em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .db-cap > div { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; } .db-cap span { color: var(--muted); }
   .db-cap i { display: block; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
   .db-cap em { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
@@ -2382,12 +2388,18 @@ const DB = {
         <div class="db-fvf">${[o.payout ? 'Payout ' + esc(o.payout) : '', o.dailyCap != null ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null ? 'Cap ' + esc(o.cap) + '/week' : '', esc(o.domain)].filter(Boolean).join(' · ')}</div>
       </div>`; }).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
   },
+  // Mon to Sun of this NY week: approved conversions each day, today outlined, days still to come faded.
+  weekStrip(days) {
+    const d = days || [0, 0, 0, 0, 0, 0, 0], today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(this.ny(new Date().toISOString(), { weekday: 'short' }));
+    return `<div class="db-wk">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => `<div class="${i === today ? 'now' : i > today ? 'later' : ''}${d[i] ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${d[i]} approved"><small>${l}</small><b>${d[i]}</b></div>`).join('')}</div>`;
+  },
   favs() {
     const l = this.data.favourites || [];
     const bar = (v, max, label) => { if (!max) return ''; const pc = Math.min(100, v / max * 100); return `<div class="db-cap"><div><span>${label}</span><b>${label.startsWith('Threshold $') ? this.money(v) + ' / ' + this.money(max) : this.num(v) + ' / ' + this.num(max)}</b></div><i><em class="${pc >= 100 ? 'full' : pc >= 80 ? 'near' : ''}" style="width:${pc}%"></em></i></div>`; };
     $('db-fav').innerHTML = l.map(o => `<div class="db-fv">
         <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}</small></div></div>
         <div class="db-fvn"><div><small>Today</small><b>${this.num(o.todayValid)}</b><span>clicks</span></div><div><small>Today</small><b>${this.num(o.todayAppr || 0)}</b><span>approved</span></div><div><small>This week</small><b>${this.num(o.weekAppr || 0)}</b><span>approved</span></div></div>
+        ${this.weekStrip(o.weekDays)}
         ${bar(o.todayAppr || 0, o.dailyCap, 'Daily cap')}${bar(o.weekAppr || 0, o.cap, 'Weekly cap')}${o.threshold ? bar(o.thresholdType === 'balance' ? o.weekUsd : (o.weekAppr || 0), o.threshold, o.thresholdType === 'balance' ? 'Threshold $' : 'Threshold') : ''}
         <div class="db-fvf">Last click ${o.lastClick ? esc(this.time(o.lastClick)) : '—'} · last conversion ${o.lastConv ? esc(this.time(o.lastConv)) : '—'}</div>
       </div>`).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';

@@ -120,7 +120,7 @@ $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs =
 $threeDaysTs = $nowTs - 3 * 86400;
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
 $favRow = function ($id) use (&$fav) {
-    if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
+    if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'weekDays' => [0, 0, 0, 0, 0, 0, 0], 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
 };
 $offerRow = function ($id) use (&$offerStats) {
     if (!isset($offerStats[$id])) $offerStats[$id] = empty_totals();
@@ -159,7 +159,11 @@ foreach ($conversions as $c) {
     // Caps and the threshold count approved conversions only; pending ones are shown but not counted against them.
     $appr = $c['status'] === 'approved';
     if ($t >= $todayTs) { $fav[$id]['todayConv']++; if ($appr) $fav[$id]['todayAppr']++; }
-    if ($t >= $mondayTs) { $fav[$id]['weekConv']++; if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout']; } }
+    if ($t >= $mondayTs) {
+        $fav[$id]['weekConv']++;
+        // Approved conversions per NY day of this week, Monday first.
+        if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout']; $fav[$id]['weekDays'][(int) (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format('N') - 1]++; }
+    }
     if ($t >= $threeDaysTs) $fav[$id]['conv3d']++;
     if (!$fav[$id]['lastConv'] || $c['ts'] > $fav[$id]['lastConv']) $fav[$id]['lastConv'] = $c['ts'];
 }
@@ -187,11 +191,11 @@ usort($top, fn($a, $b) => [$b['valid'], $b['conv'], $b['approved']] <=> [$a['val
 $favs = [];
 foreach ($offers as $o) {
     if (empty($o['priority']) || ($o['enabled'] ?? true) === false) continue;
-    $f = $fav[$o['id']] ?? ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
+    $f = $fav[$o['id']] ?? ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'weekDays' => [0, 0, 0, 0, 0, 0, 0], 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
     $num = fn($v) => ($v === null || $v === '') ? null : (float) $v;
     $favs[] = $offerInfo($o['id']) + [
         'todayValid' => $f['todayValid'], 'todayConv' => $f['todayConv'], 'weekConv' => $f['weekConv'], 'weekUsd' => round($f['weekUsd'], 2),
-        'todayAppr' => $f['todayAppr'], 'weekAppr' => $f['weekAppr'],
+        'todayAppr' => $f['todayAppr'], 'weekAppr' => $f['weekAppr'], 'weekDays' => $f['weekDays'],
         'dailyCap' => $num($o['dailyCap'] ?? null), 'cap' => $num($o['cap'] ?? null),
         'threshold' => $num($o['weeklyThreshold'] ?? null), 'thresholdType' => ($o['weeklyThresholdType'] ?? '') === 'balance' ? 'balance' : 'conversions',
         'lastClick' => $f['lastClick'], 'lastConv' => $f['lastConv'],
