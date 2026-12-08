@@ -621,6 +621,12 @@ no_cache_headers();
   .db-ymax { position: absolute; top: -2px; left: 0; font-size: 10px; color: var(--muted); background: var(--card); padding-right: 4px; z-index: 1; }
   .db-col { position: absolute; bottom: 0; top: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; }
   .db-col i { display: block; width: 100%; max-width: 26px; min-height: 0; border-radius: 4px 4px 0 0; transition: opacity .15s; }
+  .db-offt tr.db-sec td { padding: 14px 6px 6px; border-bottom: none; }
+  .db-offt tr.db-sec + tr td { border-top: none; }
+  .db-offt tr.db-sec:not(:first-child) td { border-top: 2px dotted var(--line); }
+  .db-offt tr.db-sec span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .db-offt tr.db-sec em { font-style: normal; font-size: 10.5px; font-weight: 700; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); }
+  .db-offt tr.db-sec.week span { color: #b45309; } .db-offt tr.db-sec.ready span { color: #1d4ed8; } .db-offt tr.db-sec.active span { color: #15803d; }
   .db-stk { display: flex; flex-direction: column-reverse; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; overflow: hidden; }
   .db-stk i { display: block; width: 100%; max-width: none; min-height: 2px; border-radius: 0; }
   .db-stk i + i { box-shadow: 0 1px 0 var(--card); }
@@ -2616,9 +2622,16 @@ const DB = {
     const sum = k => l.reduce((a, o) => a + (o[k] || 0), 0);
     const V = sum('valid'), BL = sum('blocked'), BT = sum('bots'), C = sum('conv');
     $('db-top').innerHTML = l.length ? `<table class="db-tbl db-offt"><thead><tr><th>Offer</th><th>Valid clicks</th><th class="n">Conv</th><th class="n">Approved</th><th class="n">Pending</th><th class="n">CR</th></tr></thead><tbody>
-      ${l.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${o.exists ? esc(o.network || '—') + (dup[o.name] > 1 ? ' · ' + esc(o.id) : '') : 'not an offer (wrong link)'}</small></div></div></td>
+      ${(() => {
+        // Sections like the Offers page, split by a dotted line: This Week, Ready (one per launch week), Active. Empty ones are skipped.
+        const wk = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+        const groups = [['week', '★ This Week', l.filter(o => o.kind === 'week')]];
+        [...new Set(l.filter(o => o.kind === 'ready').map(o => o.readyWeek || ''))].sort().forEach(w => groups.push(['ready', 'Ready' + (w ? ' · ' + wk(w) : ''), l.filter(o => o.kind === 'ready' && (o.readyWeek || '') === w)]));
+        groups.push(['active', 'Active', l.filter(o => o.kind !== 'week' && o.kind !== 'ready')]);
+        return groups.filter(g => g[2].length).map(([k, label, rows]) => `<tr class="db-sec ${k}"><td colspan="6"><span>${esc(label)}</span><em>${rows.length}</em></td></tr>` + rows.map(o => `<tr><td><div class="db-of">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${o.exists ? esc(o.network || '—') + (dup[o.name] > 1 ? ' · ' + esc(o.id) : '') : 'not an offer (wrong link)'}</small></div></div></td>
         <td class="db-clk"><div><b>${this.num(o.valid)}</b><em>${t.valid ? Math.round(o.valid / t.valid * 100) : 0}%</em>${o.blocked || o.bots ? `<small>${[o.blocked ? '+' + this.num(o.blocked) + ' blocked' : '', o.bots ? '+' + this.num(o.bots) + ' bots' : ''].filter(Boolean).join(' · ')}</small>` : ''}</div><i><u style="width:${o.valid / max * 100}%"></u></i></td>
-        <td class="n">${this.num(o.conv)}</td><td class="n ok">${this.num(o.approved)}</td><td class="n">${this.num(o.pending)}</td><td class="n">${o.cr}%</td></tr>`).join('')}</tbody>
+        <td class="n">${this.num(o.conv)}</td><td class="n ok">${this.num(o.approved)}</td><td class="n">${this.num(o.pending)}</td><td class="n">${o.cr}%</td></tr>`).join('')).join('');
+      })()}</tbody>
       <tfoot><tr><td><b>Total</b><small class="ck-sm">${l.length} offer${l.length === 1 ? '' : 's'}</small></td><td class="db-clk"><div><b>${this.num(V)}</b>${BL || BT ? `<small>${BL ? '+ ' + this.num(BL) + ' blocked ' : ''}${BT ? '+ ' + this.num(BT) + ' bots ' : ''}= ${this.num(V + BL + BT)} all</small>` : ''}</div></td>
         <td class="n"><b>${this.num(C)}</b></td><td class="n ok"><b>${this.num(sum('approved'))}</b></td><td class="n"><b>${this.num(sum('pending'))}</b></td><td class="n"><b>${V ? Math.round(C / V * 10000) / 100 : 0}%</b></td></tr></tfoot></table>`
       : '<div class="db-empty">No clicks or conversions in this range.</div>';
