@@ -120,7 +120,7 @@ $todayTs = $today->getTimestamp(); $mondayTs = $monday->getTimestamp(); $nowTs =
 $threeDaysTs = $nowTs - 3 * 86400;
 $fav = []; // per offer: todayValid, todayConv, weekConv, weekUsd, valid3d, conv3d, lastClick, lastConv
 $favRow = function ($id) use (&$fav) {
-    if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
+    if (!isset($fav[$id])) $fav[$id] = ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
 };
 $offerRow = function ($id) use (&$offerStats) {
     if (!isset($offerStats[$id])) $offerStats[$id] = empty_totals();
@@ -156,8 +156,10 @@ foreach ($conversions as $c) {
         if (isset($series[$k])) { $series[$k]['conv']++; if ($c['status'] === 'approved') $series[$k]['approvedUsd'] += $c['payout']; }
     } elseif ($t >= $ps && $t < $pe) add_conv($prev, $c);
     $favRow($id);
-    if ($t >= $todayTs) $fav[$id]['todayConv']++;
-    if ($t >= $mondayTs) { $fav[$id]['weekConv']++; if ($c['status'] === 'approved' || $c['status'] === 'pending' || $c['status'] === 'hold') $fav[$id]['weekUsd'] += $c['payout']; }
+    // Caps and the threshold count approved conversions only; pending ones are shown but not counted against them.
+    $appr = $c['status'] === 'approved';
+    if ($t >= $todayTs) { $fav[$id]['todayConv']++; if ($appr) $fav[$id]['todayAppr']++; }
+    if ($t >= $mondayTs) { $fav[$id]['weekConv']++; if ($appr) { $fav[$id]['weekAppr']++; $fav[$id]['weekUsd'] += $c['payout']; } }
     if ($t >= $threeDaysTs) $fav[$id]['conv3d']++;
     if (!$fav[$id]['lastConv'] || $c['ts'] > $fav[$id]['lastConv']) $fav[$id]['lastConv'] = $c['ts'];
 }
@@ -185,10 +187,11 @@ usort($top, fn($a, $b) => [$b['valid'], $b['conv'], $b['approved']] <=> [$a['val
 $favs = [];
 foreach ($offers as $o) {
     if (empty($o['priority']) || ($o['enabled'] ?? true) === false) continue;
-    $f = $fav[$o['id']] ?? ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
+    $f = $fav[$o['id']] ?? ['todayValid' => 0, 'todayConv' => 0, 'weekConv' => 0, 'weekUsd' => 0.0, 'todayAppr' => 0, 'weekAppr' => 0, 'valid3d' => 0, 'conv3d' => 0, 'lastClick' => null, 'lastConv' => null];
     $num = fn($v) => ($v === null || $v === '') ? null : (float) $v;
     $favs[] = $offerInfo($o['id']) + [
         'todayValid' => $f['todayValid'], 'todayConv' => $f['todayConv'], 'weekConv' => $f['weekConv'], 'weekUsd' => round($f['weekUsd'], 2),
+        'todayAppr' => $f['todayAppr'], 'weekAppr' => $f['weekAppr'],
         'dailyCap' => $num($o['dailyCap'] ?? null), 'cap' => $num($o['cap'] ?? null),
         'threshold' => $num($o['weeklyThreshold'] ?? null), 'thresholdType' => ($o['weeklyThresholdType'] ?? '') === 'balance' ? 'balance' : 'conversions',
         'lastClick' => $f['lastClick'], 'lastConv' => $f['lastConv'],
@@ -230,8 +233,8 @@ foreach ($favs as $f) {
             $alerts[] = ['level' => 'bad', 'kind' => 'postback', 'text' => $f['name'] . ': ' . $fav[$f['id']]['valid3d'] . ' clicks in 3 days, no conversion. Check the postback.'];
     }
     if (empty($o['params']) || empty($o['postback']['clickid'] ?? '')) $alerts[] = ['level' => 'info', 'kind' => 'link', 'text' => $f['name'] . ': link and postback not set up in Link Builder', 'route' => 'link-builder'];
-    if ($f['dailyCap'] && $f['todayConv'] >= 0.8 * $f['dailyCap']) $alerts[] = ['level' => $f['todayConv'] >= $f['dailyCap'] ? 'bad' : 'warn', 'kind' => 'cap', 'text' => $f['name'] . ': daily cap ' . $f['todayConv'] . ' / ' . $f['dailyCap']];
-    if ($f['cap'] && $f['weekConv'] >= 0.8 * $f['cap']) $alerts[] = ['level' => $f['weekConv'] >= $f['cap'] ? 'bad' : 'warn', 'kind' => 'cap', 'text' => $f['name'] . ': weekly cap ' . $f['weekConv'] . ' / ' . $f['cap']];
+    if ($f['dailyCap'] && $f['todayAppr'] >= 0.8 * $f['dailyCap']) $alerts[] = ['level' => $f['todayAppr'] >= $f['dailyCap'] ? 'bad' : 'warn', 'kind' => 'cap', 'text' => $f['name'] . ': daily cap ' . $f['todayAppr'] . ' / ' . $f['dailyCap'] . ' approved'];
+    if ($f['cap'] && $f['weekAppr'] >= 0.8 * $f['cap']) $alerts[] = ['level' => $f['weekAppr'] >= $f['cap'] ? 'bad' : 'warn', 'kind' => 'cap', 'text' => $f['name'] . ': weekly cap ' . $f['weekAppr'] . ' / ' . $f['cap'] . ' approved'];
 }
 foreach ($offers as $o) {
     if (($o['prelander'] ?? '') === 'needed' && (!empty($o['priority']) || ($o['stage'] ?? '') === 'ready') && ($o['enabled'] ?? true) !== false)
