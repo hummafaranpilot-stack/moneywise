@@ -194,7 +194,7 @@ foreach ($offers as $o) {
         'lastClick' => $f['lastClick'], 'lastConv' => $f['lastConv'],
     ];
 }
-usort($favs, fn($a, $b) => [$b['weekConv'], $b['todayValid']] <=> [$a['weekConv'], $a['todayValid']]);
+usort($favs, fn($a, $b) => [$b['todayValid'], $b['weekConv']] <=> [$a['todayValid'], $a['weekConv']]);
 
 // ---------- ready to launch (stage "ready", by their launch week) ----------
 $nextMonday = $monday->modify('+7 days')->format('Y-m-d');
