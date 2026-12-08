@@ -621,6 +621,11 @@ no_cache_headers();
   .db-ymax { position: absolute; top: -2px; left: 0; font-size: 10px; color: var(--muted); background: var(--card); padding-right: 4px; z-index: 1; }
   .db-col { position: absolute; bottom: 0; top: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; }
   .db-col i { display: block; width: 100%; max-width: 26px; min-height: 0; border-radius: 4px 4px 0 0; transition: opacity .15s; }
+  .db-stk { display: flex; flex-direction: column-reverse; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; overflow: hidden; }
+  .db-stk i { display: block; width: 100%; max-width: none; min-height: 2px; border-radius: 0; }
+  .db-stk i + i { box-shadow: 0 1px 0 var(--card); }
+  .db-lg { display: inline-flex; gap: 12px; margin-left: 14px; margin-right: auto; } .db-lg em { font-style: normal; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11.5px; }
+  .db-lg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
   .db-col:hover i { opacity: .75; } .db-col:hover { background: color-mix(in srgb, var(--blue) 6%, transparent); }
   .db-xax { position: relative; height: 32px; }
   .db-xax small { display: block; font-size: 9.5px; opacity: .75; margin-top: 1px; }
@@ -2571,16 +2576,20 @@ const DB = {
     const d = this.data, s = d.series;
     const lab = k => this.axis(k, d);
     const tip = x => this.tipTime(x.key, d);
-    const one = (key, title, color, fmt) => {
-      const max = Math.max(1, ...s.map(x => x[key])), W = 100 / s.length, total = s.reduce((a, x) => a + x[key], 0);
+    // Stacked bars: each part of a bar has its own colour, named in the legend.
+    const one = (parts, title, fmt) => {
+      const tot = x => parts.reduce((a, p) => a + (x[p.key] || 0), 0);
+      const max = Math.max(1, ...s.map(tot)), W = 100 / s.length;
       const every = Math.ceil(s.length / (window.innerWidth < 700 ? 6 : 12));
-      return `<div class="db-ch"><div class="db-chh"><b>${title}</b><span>${fmt(total)} total · peak ${fmt(Math.max(...s.map(x => x[key])))}</span></div>
+      const legend = parts.map(p => `<em><i style="background:${p.color}"></i>${p.label} ${fmt(s.reduce((a, x) => a + (x[p.key] || 0), 0))}</em>`).join('');
+      return `<div class="db-ch"><div class="db-chh"><b>${title}</b><span class="db-lg">${legend}</span><span>peak ${fmt(Math.max(...s.map(tot)))}</span></div>
         <div class="db-plot"><span class="db-ymax">${fmt(max)}</span>
-        ${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x))}: ${this.num(x.valid)} clicks · ${this.num(x.conv)} conversions"><i style="height:${x[key] / max * 100}%;background:${color}"></i></div>`).join('')}
+        ${s.map((x, i) => `<div class="db-col" style="left:${i * W}%;width:${W}%" data-tip="${esc(tip(x) + ': ' + parts.map(p => (x[p.key] || 0) + ' ' + p.label.toLowerCase()).join(' · '))}"><span class="db-stk" style="height:${tot(x) / max * 100}%">${parts.map(p => x[p.key] ? `<i style="flex:${x[p.key]};background:${p.color}"></i>` : '').join('')}</span></div>`).join('')}
         </div><div class="db-xax">${s.map((x, i) => `<span style="left:${(i + .5) * W}%">${i % every === 0 ? lab(x.key) : ''}</span>`).join('')}</div></div>`;
     };
     $('db-chsub').textContent = d.byDay ? 'Per day' : 'Per hour';
-    $('db-chart').innerHTML = one('valid', 'Valid clicks', 'var(--blue)', v => this.num(v)) + one('conv', 'Conversions', 'var(--teal)', v => this.num(v));
+    $('db-chart').innerHTML = one([{ key: 'valid', label: 'Valid', color: '#3b82f6' }, { key: 'invalid', label: 'Invalid', color: '#f87171' }], 'Clicks', v => this.num(v))
+      + one([{ key: 'approved', label: 'Approved', color: '#16a34a' }, { key: 'pending', label: 'Pending', color: '#f59e0b' }, { key: 'declined', label: 'Declined', color: '#94a3b8' }], 'Conversions', v => this.num(v));
     const tipEl = document.createElement('div'); tipEl.className = 'db-tip'; $('db-chart').appendChild(tipEl);
     $('db-chart').onmousemove = e => { const c = e.target.closest('.db-col'); if (!c) { tipEl.style.display = 'none'; return; } tipEl.textContent = c.dataset.tip; tipEl.style.display = 'block'; const r = $('db-chart').getBoundingClientRect(); tipEl.style.left = Math.min(e.clientX - r.left + 12, r.width - tipEl.offsetWidth) + 'px'; tipEl.style.top = (e.clientY - r.top + 14) + 'px'; };
     $('db-chart').onmouseleave = () => { tipEl.style.display = 'none'; };

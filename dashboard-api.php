@@ -111,8 +111,8 @@ function add_conv(&$t, $c) {
 
 $cur = empty_totals(); $prev = empty_totals();
 $series = [];
-if ($byDay) { for ($d = $start; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['valid' => 0, 'conv' => 0, 'approvedUsd' => 0.0]; }
-else { for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['valid' => 0, 'conv' => 0, 'approvedUsd' => 0.0]; }
+if ($byDay) { for ($d = $start; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['valid' => 0, 'invalid' => 0, 'conv' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'approvedUsd' => 0.0]; }
+else { for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['valid' => 0, 'invalid' => 0, 'conv' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'approvedUsd' => 0.0]; }
 
 $offerStats = [];
 $blockedReasons = [];
@@ -135,8 +135,9 @@ foreach ($clicks as $c) {
     if ($t >= $s0 && $t < $e0) {
         add_click($cur, $c);
         $offerRow($id); add_click($offerStats[$id], $c);
-        if (!empty($c['valid'])) { $k = bucket_key($t, $byDay, $tz); if (isset($series[$k])) $series[$k]['valid']++; }
-        elseif (empty($c['_bot'])) { $r = $c['reason'] ?? 'other'; $blockedReasons[$r] = ($blockedReasons[$r] ?? 0) + 1; }
+        $k = bucket_key($t, $byDay, $tz);
+        if (isset($series[$k])) $series[$k][!empty($c['valid']) ? 'valid' : 'invalid']++;   // invalid = blocked + bots
+        if (empty($c['valid']) && empty($c['_bot'])) { $r = $c['reason'] ?? 'other'; $blockedReasons[$r] = ($blockedReasons[$r] ?? 0) + 1; }
     } elseif ($t >= $ps && $t < $pe) add_click($prev, $c);
     if (!empty($c['valid'])) {
         $favRow($id);
@@ -155,7 +156,12 @@ foreach ($conversions as $c) {
         add_conv($cur, $c);
         $offerRow($id); add_conv($offerStats[$id], $c);
         $k = bucket_key($t, $byDay, $tz);
-        if (isset($series[$k])) { $series[$k]['conv']++; if ($c['status'] === 'approved') $series[$k]['approvedUsd'] += $c['payout']; }
+        if (isset($series[$k])) {
+            $series[$k]['conv']++;
+            $st = $c['status'] === 'approved' ? 'approved' : ($c['status'] === 'declined' ? 'declined' : 'pending');
+            $series[$k][$st]++;
+            if ($c['status'] === 'approved') $series[$k]['approvedUsd'] += $c['payout'];
+        }
     } elseif ($t >= $ps && $t < $pe) add_conv($prev, $c);
     $favRow($id);
     // Caps and the threshold count approved conversions only; pending ones are shown but not counted against them.
