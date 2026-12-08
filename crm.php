@@ -610,8 +610,8 @@ no_cache_headers();
   .db-spark { position: relative; margin-top: 8px; height: 50px; } .db-spark svg { width: 100%; height: 50px; display: block; overflow: visible; }
   .db-sdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #16a34a; border: 2px solid var(--card); box-shadow: 0 0 0 1px #16a34a; cursor: pointer; transition: transform .12s; }
   .db-sdot:hover { transform: scale(1.5); }
-  .db-sparkt { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: #0f172a; color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; border-radius: 7px; white-space: nowrap; z-index: 5; pointer-events: none; box-shadow: 0 6px 18px rgba(15,23,42,.25); }
-  .db-sparkt b { color: #4ade80; margin-right: 4px; }
+  .db-sparkt { position: absolute; transform: translate(-50%, calc(-100% - 8px)); background: #0f172a; color: #e2e8f0; font-size: 10.5px; line-height: 1.35; padding: 4px 7px; border-radius: 6px; white-space: nowrap; z-index: 5; pointer-events: none; box-shadow: 0 4px 10px rgba(15,23,42,.2); }
+  .db-sparkt b { color: #4ade80; margin-right: 3px; } .db-sparkt small { display: block; color: #94a3b8; font-size: 9.5px; }
   .db-bal .db-balr { display: grid; gap: 5px; margin-top: 8px; }
   .db-bal .db-balr > div { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; align-items: center; gap: 6px; font-size: 11px; }
   .db-bal .db-balr span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
@@ -2614,12 +2614,12 @@ const DB = {
       ${n ? `<div class="db-spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         ${n > 1 ? `<polygon points="${X(0)},${H - 2} ${pts} ${X(n - 1)},${H - 2}" fill="rgba(22,163,74,.10)"/><polyline points="${pts}" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}
       </svg>
-      ${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o.amount) / H * 100}%" data-tip="${esc(o.name)}|${esc(this.money(o.amount))}"></span>`).join('')}
+      ${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o.amount) / H * 100}%" data-tip="${esc(o.name)}|${esc(this.money(o.amount))}|${esc([o.network, o.account].filter(Boolean).join(' · '))}"></span>`).join('')}
       <div class="db-sparkt" hidden></div></div>` : '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
     setTimeout(() => {
       const box = document.querySelector('.db-bal .db-spark'); if (!box) return; const tip = box.querySelector('.db-sparkt');
       box.querySelectorAll('.db-sdot').forEach(dt => {
-        dt.onmouseenter = () => { const [nm, am] = dt.dataset.tip.split('|'); tip.innerHTML = `<b>${esc(am)}</b> ${esc(nm)}`; tip.hidden = false; tip.style.left = dt.style.left; tip.style.top = dt.style.top; };
+        dt.onmouseenter = () => { const [nm, am, nw] = dt.dataset.tip.split('|'); tip.innerHTML = `<b>${esc(am)}</b> ${esc(nm)}${nw ? `<small>${esc(nw)}</small>` : ''}`; tip.hidden = false; tip.style.left = dt.style.left; tip.style.top = dt.style.top; };
         dt.onmouseleave = () => { tip.hidden = true; };
       });
     });

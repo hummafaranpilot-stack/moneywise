@@ -197,7 +197,7 @@ $offerInfo = function ($id) use ($offersById) {
     $o = $offersById[$id] ?? null;
     // Section on the Offers page: This Week (starred), Ready (with its launch week) or Active.
     $kind = !$o ? 'active' : (!empty($o['priority']) ? 'week' : (($o['stage'] ?? '') === 'ready' ? 'ready' : 'active'));
-    return ['id' => $id, 'exists' => (bool) $o, 'name' => $o['name'] ?? ($id ?: '(unknown)'), 'network' => $o['network'] ?? '', 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
+    return ['id' => $id, 'exists' => (bool) $o, 'name' => $o['name'] ?? ($id ?: '(unknown)'), 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '', 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
         'kind' => $kind, 'readyWeek' => $kind === 'ready' ? (string) ($o['readyWeek'] ?? '') : ''];
 };
 
