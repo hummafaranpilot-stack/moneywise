@@ -1164,6 +1164,37 @@ no_cache_headers();
 .cc-img b { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
 .cc-img.sm { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #eef2f7; box-shadow: none; }
 .conv-card .conv-card-head { align-items: center; flex-wrap: nowrap; }
+/* Sleeker cards: bigger pictures, smaller and lighter text, less padding. */
+.db-cc .cc-img { width: 58px; height: 58px; border-radius: 12px; }
+.db-cc .cc-img.sm { width: 44px; height: 44px; border-radius: 10px; }
+.db-cc .conv-card { border-radius: 12px; box-shadow: none; }
+.db-cc .conv-card:hover { transform: none; box-shadow: 0 4px 14px rgba(15,23,42,.08); }
+.db-cc .conv-card .conv-card-head, .db-cc .conv-card .conv-net-head { padding: 10px; gap: 10px; }
+.db-cc .conv-card .conv-offer-name, .db-cc .conv-card .conv-net-name { font-size: 13px; font-weight: 700; }
+.db-cc .conv-card .conv-offer-net, .db-cc .conv-card .conv-net-sub { font-size: 10.5px; margin-top: 3px; }
+.db-cc .cnet-i svg { width: 11px; height: 11px; }
+.db-cc .conv-tiles { padding: 8px 10px; gap: 5px; }
+.db-cc .conv-tile { padding: 6px 7px; border-radius: 8px; }
+.db-cc .conv-tile-k { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.db-cc .conv-tile-k svg { width: 11px; height: 11px; }
+.db-cc .conv-tile-v { font-size: 14px; font-weight: 700; margin-top: 1px; }
+.db-cc .conv-week { padding: 8px 10px; }
+.db-cc .conv-week-grid, .db-cc .cob-week { gap: 3px; }
+.db-cc .cw-day { padding: 4px 0 3px; border-radius: 6px; cursor: default; }
+.db-cc .cw-day:hover { transform: none; background: #f8fafc; border-color: #eef2f7; }
+.db-cc .cw-day.has:hover { background: #f0fdf4; border-color: #bbf7d0; }
+.db-cc .cw-dow { font-size: 8.5px; font-weight: 700; }
+.db-cc .cw-num { font-size: 12px; font-weight: 700; margin-top: 1px; }
+.db-cc .cw-day.sm .cw-num { font-size: 11px; }
+.db-cc .conv-cap-bars { padding: 8px 10px 10px; }
+.db-cc .conv-cap-bar-head, .db-cc .conv-offer-block .conv-cap-bar-head { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.db-cc .conv-cap-bar-head .ccb-k svg { width: 11px; height: 11px; }
+.db-cc .conv-cap-bar-track { height: 4px; }
+.db-cc .cob { padding: 9px 10px 10px; }
+.db-cc .cob-row { gap: 9px; margin-bottom: 7px; }
+.db-cc .cob-name { font-size: 12px; font-weight: 700; }
+.db-cc .cob-metrics { font-size: 10.5px; } .db-cc .cob-metrics b { font-weight: 700; }
+.db-cc .cob-rev-label { font-size: 8px; font-weight: 700; } .db-cc .cob-rev-val { font-size: 13px; font-weight: 700; }
 @media (max-width: 1150px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) { .db-fr.solo .conv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .db-fr.solo .conv-grid { grid-template-columns: 1fr; } }
