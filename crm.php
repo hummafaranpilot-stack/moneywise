@@ -2719,7 +2719,6 @@ const DB = {
       const I = this.I, cur = this.cur(o.payout), net = [o.network ? `<span class="cnet-i">${I.building}${esc(o.network)}</span>` : '', o.account ? `<span class="cnet-i">${I.user}${esc(o.account)}</span>` : ''].filter(Boolean).join('<span class="net-dot"></span>');
       return `<div class="conv-offer-block" data-offer-id="${esc(o.id)}">
         <div class="conv-card-head">
-          ${this.img(o, 'cc-img')}
           <div class="conv-offer-meta"><div class="conv-offer-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div>${net ? `<div class="conv-offer-net">${net}</div>` : ''}</div>
           ${this.terms(o.paymentTerms)}
         </div>
@@ -2744,7 +2743,6 @@ const DB = {
       const cur = this.cur(o.payout), total = o.weekAppr || 0;
       return `<div class="cob" data-offer-id="${esc(o.id)}">
         <div class="cob-row">
-          ${this.img(o, 'cc-img sm')}
           <div class="cob-info"><div class="cob-name"><span class="cname-t">${esc(o.name)}</span>${this.live(o)}</div><div class="cob-metrics"><b>${total}</b> conv · payout <b>${esc(this.money(cur, this.num(o.payout)))}</b>${o.cap != null ? ` · cap <b class="${total >= o.cap ? 'cap-reached' : ''}">${total}/${esc(o.cap)}</b>` : ''}</div></div>
           <div class="cob-rev"><div class="cob-rev-label">Revenue</div><div class="cob-rev-val">${esc(this.money(cur, o.weekUsd || 0))}</div></div>
         </div>
