@@ -68,6 +68,23 @@ if ($action === 'create') {
         'forwardTo' => trim((string) ($body['forwardTo'] ?? '')),
         'createdAt' => gmdate('c'),
     ];
+    // Same network, same rule: a new offer gets the Link Builder parameters and postback of the network's
+    // other offers (same identity first, then any identity), latest saved setup. Only the offer id differs.
+    $lc = fn($v) => strtolower(trim((string) $v));
+    if ($lc($new['network']) !== '' && empty($body['params'])) {
+        $best = null; $bestRank = null;
+        foreach ($offers as $o) {
+            if (!empty($o['deleted']) || $lc($o['network'] ?? '') !== $lc($new['network']) || empty($o['params']) || !is_array($o['params'])) continue;
+            $rank = [$lc($o['account'] ?? '') === $lc($new['account']) ? 1 : 0, !empty($o['postback']) ? 1 : 0, (string) ($o['lbSavedAt'] ?? $o['updatedAt'] ?? '')];
+            if ($bestRank === null || $rank > $bestRank) { $best = $o; $bestRank = $rank; }
+        }
+        if ($best) {
+            $new['params'] = $best['params'];
+            if (!empty($best['postback'])) $new['postback'] = $best['postback'];
+            $new['lbSavedAt'] = gmdate('c');
+            $new['lbCopiedFrom'] = $best['id'];
+        }
+    }
     $offers[] = $new;
     db_write('offers.json', $offers);
     sync_offers_map();

@@ -2028,7 +2028,8 @@ const OF = {
     if (body.forwardTo && body.forwardTo === id) { alert('An offer can\'t send traffic to itself.'); return; }
     if (body.priority && n && this.netState(n) !== 'active') { alert('A Favourite needs an Active network. Choose Ready to Launch for a pending network.'); return; }
     try {
-      const was = this.saved; await this.api(body); this.close(); await this.load();
+      const was = this.saved, res = await this.api(body); this.close(); await this.load();
+      if (!was && res && res.lbCopiedFrom) this.flash(id, 'Link Builder set from ' + ((this.find(res.lbCopiedFrom) || {}).name || res.lbCopiedFrom));
       if (was) this.flash(id, 'Updated ✓');
       // Say why a just-saved offer isn't on screen instead of letting it look lost.
       const o = this.find(id); if (!o) return;
