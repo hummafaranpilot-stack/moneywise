@@ -32,8 +32,11 @@ switch ($range) {
     case '30d':       $start = $today->modify('-29 days'); $end = $now; break;
     default:          $range = 'today'; $start = $today; $end = $now;
 }
+// One NY day (?date=YYYY-MM-DD), e.g. the manual conversion picker on the Dashboard.
+$day = (string) ($_GET['date'] ?? '');
+if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) { $range = 'day'; $start = new DateTimeImmutable($day . ' 00:00', $tz); $end = $start->modify('+1 day'); }
 $s0 = $start->getTimestamp(); $e0 = $end->getTimestamp();
-$byDay = $range !== 'today' && $range !== 'yesterday';
+$byDay = !in_array($range, ['today', 'yesterday', 'day'], true);
 
 $fOffer = (string) ($_GET['offer'] ?? '');
 $fStatus = (string) ($_GET['status'] ?? '');

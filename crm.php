@@ -1169,6 +1169,19 @@ no_cache_headers();
 .cc-img b { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
 .cc-img.sm { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #eef2f7; box-shadow: none; }
 .conv-card .conv-card-head { flex-wrap: wrap; }
+.db-cc .cw-day[data-mc] { cursor: pointer; } .db-cc .cw-day[data-mc]:hover { border-color: #93c5fd; background: #eff6ff; }
+.db-cc .cw-day.later { opacity: .55; }
+.mc { background: var(--card); color: var(--text); border-radius: 14px; width: min(560px, 100%); max-height: 90vh; overflow: auto; padding: 16px 18px; display: grid; gap: 8px; box-shadow: 0 20px 50px rgba(15,23,42,.3); }
+.mc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; } .mc-h b { font-size: 15px; } .mc-h small { display: block; color: var(--muted); margin-top: 2px; }
+.mc-l { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text); }
+.mc-in { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 400; }
+.mc-list { border: 1px solid var(--line); border-radius: 10px; max-height: 240px; overflow: auto; }
+.mc-c { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 12.5px; } .mc-c:hover { background: var(--bg); }
+.mc-c small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; } .mc-c.on { background: var(--blue-soft); }
+.mc-r { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #cbd5e1; flex: none; margin-top: 2px; } .mc-c.on .mc-r { border-color: var(--blue); background: radial-gradient(circle, var(--blue) 45%, transparent 50%); }
+.mc-pad { padding: 10px; font-size: 12.5px; }
+.mc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc-f { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .mc-f #mc-msg { flex: 1; font-size: 12px; }
 /* Sleeker cards: bigger pictures, smaller and lighter text, less padding. */
 .db-cc .cc-img { width: 58px; height: 58px; border-radius: 12px; }
 .db-cc .cc-img.sm { width: 44px; height: 44px; border-radius: 10px; }
@@ -2713,8 +2726,10 @@ const DB = {
     },
     week(o, sm) {
       const today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(DB.ny(new Date().toISOString(), { weekday: 'short' })), d = o.weekDays || [];
-      return ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const n = d[i] || 0;
-        return `<div class="cw-day${sm ? ' sm' : ''}${i === today ? ' today' : ''}${n ? ' has' : ''}" title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${n} approved"><div class="cw-dow">${l}</div><div class="cw-num">${n}</div></div>`; }).join('');
+      const mon = new Date((DB.data.nextMonday || '') + 'T12:00:00Z'); mon.setUTCDate(mon.getUTCDate() - 7);
+      const dateOf = i => { const x = new Date(mon); x.setUTCDate(mon.getUTCDate() + i); return x.toISOString().slice(0, 10); };
+      return ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const n = d[i] || 0, later = i > today;
+        return `<div class="cw-day${sm ? ' sm' : ''}${i === today ? ' today' : ''}${n ? ' has' : ''}${later ? ' later' : ''}"${later ? '' : ` data-mc="${esc(o.id)}|${dateOf(i)}"`} title="${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} (NY): ${n} approved${later ? '' : '. Click to mark a missed conversion'}"><div class="cw-dow">${l}</div><div class="cw-num">${n}</div>${later ? '' : '<div class="cw-plus">+</div>'}</div>`; }).join('');
     },
     section(o) {
       const I = this.I, cur = this.cur(o.payout), net = [o.network ? `<span class="cnet-i">${I.building}${esc(o.network)}</span>` : '', o.account ? `<span class="cnet-i">${I.user}${esc(o.account)}</span>` : ''].filter(Boolean).join('<span class="net-dot"></span>');
@@ -2768,6 +2783,57 @@ const DB = {
         : C.section(first);
       return `<div class="conv-card${ids.length > 1 ? ' multi' : ''}">${body}</div>`;
     }).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
+    $('db-fav').onclick = e => { const c = e.target.closest('[data-mc]'); if (!c) return; const [id, day] = c.dataset.mc.split('|'); this.mcOpen(l.find(o => o.id === id), day); };
+  },
+  // Missed postback: mark a conversion on a day. A click of that offer and day can be picked (optional, searchable).
+  mcOpen(o, day) {
+    if (!o) return;
+    document.querySelectorAll('#mc-modal').forEach(m => m.remove());
+    const dn = new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    document.body.insertAdjacentHTML('beforeend', `<div class="mback open" id="mc-modal" onclick="if(event.target===this) this.remove()"><div class="mc">
+      <div class="mc-h"><div><b>Mark a conversion</b><small>${esc(o.name)} · ${esc(o.network || '')} · ${esc(dn)} (NY)</small></div><button class="icon-btn" onclick="document.getElementById('mc-modal').remove()">✕</button></div>
+      <label class="mc-l">Click <span class="muted">(optional)</span></label>
+      <input id="mc-q" class="mc-in" placeholder="Search IP, ISP, state, city, zip or click id…">
+      <div id="mc-list" class="mc-list"><div class="muted mc-pad">Loading clicks…</div></div>
+      <div class="mc-row"><label class="mc-l">Amount ($)<input id="mc-amt" class="mc-in" type="number" step="any" min="0" value="${esc(this.cc.num(o.payout) || '')}"></label>
+        <label class="mc-l">Status<select id="mc-st" class="mc-in"><option value="approved">Approved</option><option value="pending">Pending</option></select></label></div>
+      <label class="mc-l">Note <span class="muted">(optional)</span><input id="mc-note" class="mc-in" placeholder="e.g. AM confirmed on Telegram"></label>
+      <div class="mc-f"><span id="mc-msg" class="muted"></span><button class="tool-btn solid" onclick="document.getElementById('mc-modal').remove()">Cancel</button><button class="pbtn" id="mc-save">Mark conversion</button></div>
+    </div></div>`);
+    this.mc = { o, day, pick: '', rows: [] };
+    const load = async () => {
+      const q = $('mc-q').value.trim();
+      try {
+        const r = await fetch('clicks-api.php?' + new URLSearchParams({ date: day, offer: o.id, q })); const d = await r.json();
+        if (!$('mc-list')) return;
+        this.mc.rows = (d.rows || []).filter(c => c.s2);
+        this.mcList();
+      } catch (e) { if ($('mc-list')) $('mc-list').innerHTML = '<div class="muted mc-pad">Could not load clicks.</div>'; }
+    };
+    let t; $('mc-q').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+    $('mc-list').onclick = e => { const r = e.target.closest('[data-pick]'); if (!r) return; this.mc.pick = this.mc.pick === r.dataset.pick ? '' : r.dataset.pick; this.mcList(); };
+    $('mc-save').onclick = () => this.mcSave();
+    load();
+  },
+  mcList() {
+    const m = this.mc, l = m.rows;
+    $('mc-list').innerHTML = (l.length ? l.map(c => `<div class="mc-c${c.s2 === m.pick ? ' on' : ''}" data-pick="${esc(c.s2)}">
+        <span class="mc-r"></span>
+        <div><b>${esc(this.time(c.ts))}</b> <span class="muted">${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}${c.zip ? ' ' + esc(c.zip) : ''}</span>
+        <small><span class="mono">${esc(c.ip)}</span> · ${esc(c.isp || '—')} · ${esc(c.model || c.device || '—')}${c.conversion ? ' · <b style="color:#15803d">has conv.</b>' : ''}${c.valid ? '' : ' · <span style="color:#dc2626">' + esc(c.bot || 'blocked') + '</span>'}</small></div></div>`).join('')
+      : '<div class="muted mc-pad">No clicks found for this day. You can still mark the conversion without a click.</div>')
+      + `<div class="mc-pad muted" style="font-size:11.5px">${m.pick ? 'Click selected. Tap it again to unselect.' : 'No click selected: the conversion is saved for the offer and day only.'}</div>`;
+  },
+  async mcSave() {
+    const m = this.mc, amt = $('mc-amt').value.trim(), btn = $('mc-save');
+    btn.disabled = true; $('mc-msg').textContent = 'Saving…';
+    try {
+      const body = m.pick ? { clickid: m.pick, date: m.day } : { offerId: m.o.id, date: m.day };
+      Object.assign(body, { status: $('mc-st').value, payout: amt, note: $('mc-note').value.trim() });
+      const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      $('mc-modal').remove(); this.load();
+    } catch (e) { $('mc-msg').textContent = 'Failed: ' + e.message; btn.disabled = false; }
   },
 
 };
