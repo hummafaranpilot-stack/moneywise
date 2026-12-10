@@ -3277,7 +3277,7 @@ const CV = {
     const sent = Object.entries(c.params || {});
     $('cv-panel').innerHTML = `
       <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><button class="icon-btn" onclick="CV.close()">✕</button></div>
-      <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}<button type="button" class="mini" id="cve-open" style="margin-left:auto">✎ Edit</button></div>
+      <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}<button type="button" class="mini" id="cve-open" style="margin-left:auto">✎ Edit</button><button type="button" class="mini del" id="cve-del" title="Delete this conversion (a postback fired by mistake, or a wrong manual one)">🗑 Delete</button></div>
       <div class="dsec cve" id="cve" hidden><h4>Edit conversion</h4>
         <div class="ck-manf"><input id="cve-pay" type="number" step="any" min="0" value="${esc(c.payout)}" placeholder="Payout $"><select id="cve-st">${['approved', 'pending', 'declined'].map(x => `<option value="${x}"${x === c.status ? ' selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select>
         <input id="cve-note" placeholder="Note (optional)"><button type="button" class="pbtn" id="cve-save">Update</button></div>
@@ -3289,6 +3289,15 @@ const CV = {
         <div class="dsec"><h4>Device</h4>${k.ua ? kv('Type', esc(k.device)) + kv('Model', esc(k.model)) + kv('OS', esc(k.os)) + kv('Browser', esc(k.browser)) + kv('Opened in app', esc(k.app || 'No (regular browser)')) + kv('Language', esc(k.lang)) : '<div class="muted" style="font-size:12px">Not recorded for this click (device details are saved for clicks from Dec 4).</div>'}</div>
         ${k.params && Object.keys(k.params).length ? `<div class="dsec"><h4>Link parameters</h4>${Object.entries(k.params).map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(b)}</span>`)).join('')}</div>` : ''}`
         : `<div class="dsec"><h4>The click</h4><div class="oe-warn">No click with click id <span class="mono">${esc(c.clickid || '(none)')}</span>. The postback's click id macro may be wrong, or the click came before tracking.</div></div>`}`;
+    $('cve-del').onclick = async () => {
+      if (!c.txid && !c.clickid) { alert('This conversion has no transaction id or click id, so it cannot be deleted here.'); return; }
+      if (!confirm(`Delete this ${c.status} conversion of ${c.offerName} (${DB.money(c.payout)})? It stops counting everywhere. A copy is kept in the deleted list.`)) return;
+      try {
+        const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '' }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+        this.close(); show(location.hash.slice(1));
+      } catch (e) { alert('Delete failed: ' + e.message); }
+    };
     $('cve-open').onclick = () => { $('cve').hidden = !$('cve').hidden; if (!$('cve').hidden) $('cve-pay').focus(); };
     $('cve-save').onclick = async () => {
       const btn = $('cve-save'), pay = $('cve-pay').value.trim();

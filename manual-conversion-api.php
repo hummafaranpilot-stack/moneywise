@@ -6,12 +6,15 @@
  * POST { offerId, date: YYYY-MM-DD, status, payout, note? }
  * POST { edit: true, txid, clickid, offerId, status, payout } → changes an existing conversion (an update on the
  *       same transaction id, or on the same click when it has none); its date stays the first postback's.   → a conversion without a click, dated that NY day
+ * POST { delete: true, txid, clickid } → removes a conversion (every postback of it); the removed postbacks are
+ *       kept in data/postbacks-deleted.json so nothing is lost.
  * Saved in data/postbacks.json like a postback from the network, marked manual, so the Dashboard,
  * Conversions page, caps and thresholds count it the same way. A later real postback with the same
  * transaction id replaces its status as usual.
  */
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/postbacks.php';
 require_login_api();
 no_cache_headers();
 header('Content-Type: application/json');
@@ -20,6 +23,30 @@ function fail($code, $msg) { http_response_code($code); echo json_encode(['error
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST only');
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
+
+// Delete a conversion: its postbacks (same transaction id, or same click when it has none) leave postbacks.json.
+if (!empty($in['delete'])) {
+    $dTx = trim((string) ($in['txid'] ?? '')); $dClick = trim((string) ($in['clickid'] ?? ''));
+    if ($dTx === '' && $dClick === '') fail(400, 'This conversion has no transaction id or click id');
+    $fh = @fopen(DATA_DIR . '/postbacks.json', 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) fail(500, 'Could not open the postbacks file');
+    $raw = stream_get_contents($fh);
+    $all = trim($raw) === '' ? [] : json_decode($raw, true);
+    if (!is_array($all)) { flock($fh, LOCK_UN); fclose($fh); fail(500, 'Postbacks file could not be read; nothing was changed'); }
+    $keep = []; $gone = [];
+    foreach ($all as $pb) {
+        $p = $pb['params'] ?? []; $tx = (string) ($p['txid'] ?? '');
+        $hit = $dTx !== '' ? $tx === $dTx : ($tx === '' && postback_click_id($p) === $dClick);
+        if ($hit) $gone[] = $pb + ['deletedAt' => gmdate('c')]; else $keep[] = $pb;
+    }
+    if (!$gone) { flock($fh, LOCK_UN); fclose($fh); fail(404, 'Conversion not found'); }
+    ftruncate($fh, 0); rewind($fh);
+    fwrite($fh, json_encode($keep, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    fflush($fh); flock($fh, LOCK_UN); fclose($fh);
+    db_update('postbacks-deleted.json', fn($d) => array_merge($d, $gone));
+    echo json_encode(['ok' => true, 'removed' => count($gone)]);
+    exit;
+}
 $clickId = trim((string) ($in['clickid'] ?? ''));
 $status = strtolower(trim((string) ($in['status'] ?? '')));
 $payout = trim((string) ($in['payout'] ?? ''));

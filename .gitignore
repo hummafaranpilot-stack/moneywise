@@ -20,3 +20,4 @@ data/*.lock
 data/*.tmp*
 data/clicks-unsaved.jsonl
 data/*.broken-*
+data/postbacks-deleted.json
