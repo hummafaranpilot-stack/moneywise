@@ -1205,6 +1205,8 @@ no_cache_headers();
 .conv-card .conv-card-head { flex-wrap: wrap; }
 .db-cc .cw-day[data-mc] { cursor: pointer; } .db-cc .cw-day[data-mc]:hover { border-color: #93c5fd; background: #eff6ff; }
 .db-cc .cw-day.later { opacity: .55; }
+.db-cc .conv-cap-bars.cc-net { margin-top: auto; border-top: 1px solid #f1f5f9; padding: 10px; }
+.db-cc .cc-net .conv-cap-bar-note { margin-top: 6px; padding: 5px 8px; font-size: 10.5px; } .db-cc .cc-net .conv-cap-bar-note svg { width: 12px; height: 12px; }
 .mc { background: var(--card); color: var(--text); border-radius: 14px; width: min(560px, 100%); max-height: 90vh; overflow: auto; padding: 16px 18px; display: grid; gap: 8px; box-shadow: 0 20px 50px rgba(15,23,42,.3); }
 .mc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; } .mc-h b { font-size: 15px; } .mc-h small { display: block; color: var(--muted); margin-top: 2px; }
 .mc-l { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text); }
@@ -2797,6 +2799,20 @@ const DB = {
       }
       return bars.length ? `<div class="conv-cap-bars">${bars.join('')}</div>` : '';
     },
+    // Network threshold at the end of each card: this week's revenue (or approved sales) of all its offers against the threshold.
+    netBar(ids) {
+      const I = this.I, o = ids.find(x => x.threshold != null); if (!o) return '';
+      const isBal = o.thresholdType === 'balance', cur = this.cur(o.payout);
+      const have = ids.reduce((a, x) => a + (isBal ? (x.weekUsd || 0) : (x.weekAppr || 0)), 0), thr = o.threshold;
+      const pct = Math.min(100, Math.round(have / thr * 100)), reached = have >= thr, remaining = Math.max(0, thr - have);
+      const pays = ids.map(x => this.num(x.payout)).filter(Boolean), avg = pays.length ? pays.reduce((a, b) => a + b, 0) / pays.length : 0;
+      const more = isBal ? (avg > 0 ? Math.ceil(remaining / avg) : 0) : remaining;
+      const note = reached ? `<div class="conv-cap-bar-note">${I.bars}<span><b>Threshold reached</b> · ${esc(isBal ? this.money(cur, have) : have)} this week</span></div>`
+        : `<div class="conv-cap-bar-note">${I.bars}<span>≈ <b>${more}</b> more sale${more === 1 ? '' : 's'}${isBal ? ` · <b>${esc(this.money(cur, remaining))}</b> to go` : ' to go'}</span></div>`;
+      return `<div class="conv-cap-bars cc-net"><div class="conv-cap-bar thr${reached ? ' reached' : ''}">
+        <div class="conv-cap-bar-head"><span class="ccb-k">${I.flag}Weekly Threshold</span><span>${esc(isBal ? this.money(cur, have) : have)} / ${esc(isBal ? this.money(cur, thr) : thr)}</span></div>
+        <div class="conv-cap-bar-track"><div class="conv-cap-bar-fill" style="width:${pct}%"></div></div>${note}</div></div>`;
+    },
     week(o, sm) {
       const today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(DB.ny(new Date().toISOString(), { weekday: 'short' })), d = o.weekDays || [];
       const mon = new Date((DB.data.nextMonday || '') + 'T12:00:00Z'); mon.setUTCDate(mon.getUTCDate() - 7);
@@ -2854,7 +2870,7 @@ const DB = {
             { cls: 'rev', icon: C.I.chart, label: 'Revenue', full: 'Total Revenue', value: C.money(C.cur(first.payout), ids.reduce((s, o) => s + (o.weekUsd || 0), 0)) },
           ]) + ids.map(o => C.compact(o)).join('')
         : C.section(first);
-      return `<div class="conv-card${ids.length > 1 ? ' multi' : ''}">${body}</div>`;
+      return `<div class="conv-card${ids.length > 1 ? ' multi' : ''}">${body}${C.netBar(ids)}</div>`;
     }).join('') || '<div class="db-empty">No favourite offers. Star offers on the Offers page.</div>';
     $('db-fav').onclick = e => { const c = e.target.closest('[data-mc]'); if (!c) return; const [id, day] = c.dataset.mc.split('|'); this.mcOpen(l.find(o => o.id === id), day); };
   },
