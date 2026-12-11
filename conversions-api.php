@@ -61,6 +61,7 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     $status = status_name($p['status'] ?? '');
     $txid = (string) ($p['txid'] ?? '');
     if ($status === null && $txid === '') continue; // manual test hits
+    if (postback_event($p) !== null) continue;      // partial events (lead, bundle) are not conversions
     $cid = postback_click_id($p);
     $key = $txid !== '' ? 'tx:' . $txid : ($cid !== '' ? 'click:' . $cid : 'row:' . $i);
     if (!isset($conv[$key])) $conv[$key] = ['firstTs' => $pb['ts'], 'history' => [], 'params' => []];

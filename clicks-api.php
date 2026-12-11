@@ -58,6 +58,7 @@ $real = fn($v) => ($v === null || $v === '' || $v[0] === '{') ? null : $v;
 $pbAll = db_read('postbacks.json', []);
 $convByClick = conversions_by_click($pbAll);          // counted (Settings date onward): totals and the Converted filter
 $convShown = conversions_by_click($pbAll, true);      // every conversion postback: shown on the click
+$evByClick = events_by_click($pbAll);                 // partial events (lead, bundle) per click
 
 $totals = ['total' => 0, 'valid' => 0, 'blocked' => 0, 'bots' => 0, 'prelander' => 0, 'converted' => 0, 'uniqueIps' => 0, 'withDevice' => 0];
 $ips = [];
@@ -139,7 +140,7 @@ $out = array_map(function ($c) use ($offers) {
         'ua' => $c['ua'] ?? '', 'ref' => $c['ref'] ?? '', 'lang' => $c['lang'] ?? '', 'host' => $c['host'] ?? '', 'params' => $c['params'] ?? null,
         'isp' => $c['isp'] ?? null, 'org' => $c['org'] ?? null, 'mobile' => $c['mobile'] ?? null, 'proxy' => $c['proxy'] ?? null, 'hosting' => $c['hosting'] ?? null,
         'tz' => $c['tz'] ?? null, 'lat' => $c['lat'] ?? null, 'lon' => $c['lon'] ?? null,
-        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'], 'chainFrom' => $c['chainFrom'] ?? null,
+        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'], 'chainFrom' => $c['chainFrom'] ?? null, 'events' => ($c['s2'] ?? '') !== '' ? ($GLOBALS['evByClick'][$c['s2']] ?? null) : null,
     ];
 }, $rows);
 

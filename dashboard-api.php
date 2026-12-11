@@ -70,6 +70,7 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     $status = status_name($p['status'] ?? '');
     $txid = (string) ($p['txid'] ?? '');
     if ($status === null && $txid === '') continue;
+    if (postback_event($p) !== null) continue;   // partial events (lead, bundle) are not conversions
     $cid = postback_click_id($p);
     $key = $txid !== '' ? 'tx:' . $txid : ($cid !== '' ? 'click:' . $cid : 'row:' . $i);
     $click = $clickById[$cid] ?? null;
@@ -203,7 +204,16 @@ $offerInfo = function ($id) use ($offersById) {
 
 // ---------- top offers ----------
 $top = [];
-foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t);
+// Partial events (lead, bundle) in the range per offer, once per click and event.
+$offerEvents = []; $seenEv = [];
+foreach (db_read('postbacks.json', []) as $pb) {
+    $p = $pb['params'] ?? []; $e = postback_event($p); if ($e === null) continue;
+    $t = strtotime($pb['ts'] ?? ''); if (!$t || $t < $s0 || $t >= $e0) continue;
+    $cid = postback_click_id($p); if ($cid !== '' && isset($seenEv[$cid . '|' . $e])) continue; $seenEv[$cid . '|' . $e] = 1;
+    $oid = (string) ($clickById[$cid]['offerId'] ?? '') ?: (string) ($p['offer'] ?? '');
+    $offerEvents[$oid][$e] = ($offerEvents[$oid][$e] ?? 0) + 1;
+}
+foreach ($offerStats as $id => $t) $top[] = $offerInfo($id) + rates($t) + ['events' => $offerEvents[$id] ?? new stdClass()];
 usort($top, fn($a, $b) => [$b['valid'], $b['conv'], $b['approved']] <=> [$a['valid'], $a['conv'], $a['approved']]);
 // All offers with a click or conversion in the range: valid clicks add up to the Clicks tile.
 

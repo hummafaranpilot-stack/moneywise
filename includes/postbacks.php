@@ -41,6 +41,26 @@ function postback_click_id($p) {
 }
 
 /**
+ * A partial event postback (e.g. event=lead when the buyer fills the prospect page, event=bundle on bundle
+ * selection): its name, or null for a sale. Events are counted on their own and never as conversions.
+ */
+function postback_event($p) {
+    $e = strtolower(trim((string) ($p['event'] ?? '')));
+    return ($e === '' || $e[0] === '{' || $e[0] === '#' || in_array($e, ['sale', 'conversion', 'purchase', 'order'], true)) ? null : $e;
+}
+
+/** Partial events per click id: [clickId => ['lead' => ts, 'bundle' => ts, ...]] (first time each happened). */
+function events_by_click($postbacks) {
+    $out = [];
+    foreach ($postbacks as $pb) {
+        $p = $pb['params'] ?? []; $e = postback_event($p); $cid = postback_click_id($p);
+        if ($e === null || $cid === '') continue;
+        if (!isset($out[$cid][$e])) $out[$cid][$e] = $pb['ts'];
+    }
+    return $out;
+}
+
+/**
  * Latest conversion postback per click id: [clickId => ['status', 'payout', 'currency', 'txid', 'ts', 'firstTs', 'counted']].
  * Only postbacks with a known status are conversions (other hits are events or tests).
  * $all = false keeps only conversions counted from the Settings date; true keeps every one (for showing them).
@@ -51,7 +71,7 @@ function conversions_by_click($postbacks, $all = false) {
     foreach ($postbacks as $pb) {
         $p = $pb['params'] ?? [];
         $cid = postback_click_id($p);
-        if ($cid === '') continue;
+        if ($cid === '' || postback_event($p) !== null) continue;
         // A conversion is dated by its first postback; ones that started before the count start stay out.
         $st = status_name($p['status'] ?? '');
         if ($st === null) continue;
