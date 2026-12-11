@@ -82,7 +82,8 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
         'ts' => $conversions[$key]['ts'] ?? $pb['ts'],
         'lastTs' => $pb['ts'],
         'status' => $status ?? 'unknown',
-        'payout' => is_numeric($p['payout'] ?? null) ? (float) $p['payout'] : 0.0,
+        // No payout in the postback (some networks only send the click id): keep an earlier one, else the offer's payout.
+        'payout' => is_numeric($p['payout'] ?? null) ? (float) $p['payout'] : ($conversions[$key]['payout'] ?? offer_payout_number($offersById[$offerId] ?? [])),
         'offerId' => $offerId,
         'city' => $click['city'] ?? ($p['city'] ?? ''),
         'region' => $click['region'] ?? ($p['region'] ?? ''),

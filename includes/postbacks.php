@@ -40,6 +40,11 @@ function postback_click_id($p) {
     return (string) ($p['s2'] ?? '');
 }
 
+/** An offer's payout as a number ("$165" → 165). Used when a network sends no payout in its postback. */
+function offer_payout_number($offer) {
+    return preg_match('/\d+(?:\.\d+)?/', (string) ($offer['payout'] ?? ''), $m) ? (float) $m[0] : 0.0;
+}
+
 /**
  * A partial event postback (e.g. event=lead when the buyer fills the prospect page, event=bundle on bundle
  * selection): its name, or null for a sale. Events are counted on their own and never as conversions.

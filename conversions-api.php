@@ -110,6 +110,8 @@ foreach ($conv as $c) {
     $offerId = (string) ($click['offerId'] ?? '');
     if ($offerId === '' || !isset($offers[$offerId])) $offerId = (string) ($p['offer'] ?? '') ?: $offerId;
     $o = $offers[$offerId] ?? null;
+    // The network sent no payout (only the click id): the offer's payout is the revenue of the sale.
+    if (!$c['payout'] && $o && !array_filter($c['history'], fn($h) => is_numeric($h['payout'] ?? null))) $c['payout'] = offer_payout_number($o);
     $network = $o['network'] ?? '';
     if ($fOffer !== '' && $offerId !== $fOffer) continue;
     if ($fNet !== '' && strtolower($network) !== $fNet) continue;

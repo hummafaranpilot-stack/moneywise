@@ -122,7 +122,9 @@ foreach (db_read('clicks-log.json', []) as $c) {
         $hay = strtolower(implode(' ', [$c['ip'] ?? '', $c['city'] ?? '', $c['region'] ?? '', $c['zip'] ?? '', $c['s2'] ?? '', $c['isp'] ?? '', $id, $offers[$id]['name'] ?? '', $ua['os'], $ua['browser'], $ua['model'], $placement ?? '']));
         if (strpos($hay, $q) === false) continue;
     }
-    $rows[] = $c + ['_bot' => $bot, '_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => ($c['s2'] ?? '') !== '' ? ($convShown[$c['s2']] ?? null) : null];
+    $cv = ($c['s2'] ?? '') !== '' ? ($convShown[$c['s2']] ?? null) : null;
+    if ($cv && !$cv['payout'] && isset($offers[$id])) $cv['payout'] = offer_payout_number($offers[$id]);   // no payout sent: the offer's
+    $rows[] = $c + ['_bot' => $bot, '_ua' => $ua, '_placement' => $placement, '_campaign' => $campaign, '_conv' => $cv];
 }
 $totals['uniqueIps'] = count($ips);
 
