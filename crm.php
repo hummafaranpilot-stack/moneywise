@@ -2072,7 +2072,12 @@ const OF = {
     const sec = (key, title, sub, items) => `<div class="ofsec ${key}"><div class="ofsec-h"><b>${title}</b><span>${sub}</span><em>${items.length}</em></div>
       <div class="ofgrid">${items.map(o => this.card(o)).join('') || '<div class="muted ofnone">No offers here.</div>'}</div></div>`;
     $('of-sections').innerHTML = sec('fav', '★ Favourites', 'Running this week', fav)
-      + sec('ready', 'Ready to Launch', 'Next week (' + this.fmtWeek(next) + ') or the week after', ready)
+      // One Ready box per launch week: Next week, then the week after, and so on. A week with no offer is skipped
+      // (Next week always shows, so there is a place to drop offers).
+      + (() => { const weeks = [...new Set([next, ...ready.map(o => o.readyWeek || next)])].sort();
+          return weeks.map(w => { const items = ready.filter(o => (o.readyWeek || next) === w);
+            if (!items.length && w !== next) return '';
+            return sec('ready', w === next ? 'Next Week' : w === this.monday(2) ? 'Week After Next' : 'Ready · Week of ' + this.fmtWeek(w), 'Launches Monday ' + this.fmtWeek(w), items); }).join(''); })()
       + sec('active', 'Active', 'All other offers of Active and Pending networks', rest)
       + (held.length ? sec('held', 'Paused networks', 'These offers are hidden from the sections above because their network is Paused. Set the network to Active or Pending on the Networks page.', held) : '');
   },
