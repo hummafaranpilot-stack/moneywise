@@ -688,6 +688,10 @@ no_cache_headers();
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .db-fr > .db-card { min-width: 0; }
   #db-ready.db-favs { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .db-rdw { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; font-size: 12px; }
+  .db-rdw:not(:first-child) { margin-top: 10px; padding-top: 14px; border-top: 2px dashed var(--line); }
+  .db-rdw b { text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; color: #64748b; } .db-rdw.nx b { color: #1d4ed8; }
+  .db-rdw span { color: var(--muted); } .db-rdw em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); }
   /* Narrow boxes: title and link on one line, the subtitle below them. */
   .db-card > header { flex-wrap: wrap; row-gap: 2px; }
   .db-card > header b, .db-card > header a { white-space: nowrap; }
@@ -2756,13 +2760,19 @@ const DB = {
       ['Network', o.netState === 'active' ? 'ok' : o.netState === 'pending' ? 'warn' : 'no', o.netState ? o.netState[0].toUpperCase() + o.netState.slice(1) : 'Not found'],
     ];
     const mark = { ok: '✓', warn: '!', no: '✕' };
-    $('db-ready').innerHTML = l.map(o => { const it = items(o), left = it.filter(x => x[1] !== 'ok').length; return `<div class="db-fv">
+    const card = o => { const it = items(o), left = it.filter(x => x[1] !== 'ok').length; return `<div class="db-fv">
         <div class="db-fvh">${this.dot(o)}<div><b>${esc(o.name)}</b><small>${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}</small></div>
-          <span class="db-wk${o.nextWeek ? ' nx' : ''}">${o.readyWeek ? (o.nextWeek ? 'Next week' : 'Week of ' + esc(wk(o.readyWeek))) : 'No week'}</span></div>
+</div>
         <div class="db-cl">${it.map(([k, st, v]) => `<div class="${st}"><span>${esc(k)}<small>${esc(v)}</small></span><i>${mark[st]}</i></div>`).join('')}</div>
         <div class="db-rdy ${left ? 'no' : 'ok'}">${left ? `${left} thing${left === 1 ? '' : 's'} left before launch` : '✓ Ready to launch'}</div>
         <div class="db-fvf">${[o.payout ? 'Payout ' + esc(o.payout) : '', o.dailyCap != null ? 'Cap ' + esc(o.dailyCap) + '/day' : '', o.cap != null ? 'Cap ' + esc(o.cap) + '/week' : '', esc(o.domain)].filter(Boolean).join(' · ')}</div>
-      </div>`; }).join('') || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
+      </div>`; };
+    // One group per launch week, like the Offers page: Next week, Week after next, later weeks.
+    const weeks = [...new Set(l.map(o => o.readyWeek || d.nextMonday))].sort();
+    const after = (() => { const x = new Date(d.nextMonday + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 7); return x.toISOString().slice(0, 10); })();
+    $('db-ready').innerHTML = weeks.map(w => { const g = l.filter(o => (o.readyWeek || d.nextMonday) === w);
+      return `<div class="db-rdw${w === d.nextMonday ? ' nx' : ''}"><b>${w === d.nextMonday ? 'Next week' : w === after ? 'Week after next' : 'Week of'}</b><span>Mon, ${esc(wk(w).replace(/^\w+, /, ''))}</span><em>${g.length}</em></div>` + g.map(card).join(''); }).join('')
+      || '<div class="db-empty">No offer is set Ready. Pick a launch week on the Offers page.</div>';
   },
   // Favourites: the conversion cards of the reference tool (conversion-cards.html), same markup and classes.
   // One card per network + identity; 1 offer = full layout, 2+ = header, totals and one block per offer.
