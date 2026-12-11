@@ -686,7 +686,8 @@ no_cache_headers();
   .db-li .r { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .db-li .r b { font-size: 13px; }
   .db-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .db-fr { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
-  .db-fr > .db-card { min-width: 340px; }
+  .db-fr > .db-card { min-width: 0; }
+  #db-ready.db-favs { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   /* Narrow boxes: title and link on one line, the subtitle below them. */
   .db-card > header { flex-wrap: wrap; row-gap: 2px; }
   .db-card > header b, .db-card > header a { white-space: nowrap; }
@@ -2741,8 +2742,8 @@ const DB = {
     $('db-rdsub').textContent = 'Next week starts ' + wk(d.nextMonday) + (l.length ? ' · ' + l.length + ' offer' + (l.length === 1 ? '' : 's') : '');
     // No offer set Ready: the box is hidden and Favourites take the whole row.
     $('db-rdcard').style.display = l.length ? '' : 'none';
-    $('db-fr').classList.toggle('solo', !l.length);
-    $('db-fr').style.gridTemplateColumns = l.length ? `${Math.max(1, f)}fr ${l.length}fr` : '1fr';
+    $('db-fr').classList.add('solo');   // This Week full width, Ready to launch stacked below it
+    $('db-fr').style.gridTemplateColumns = '1fr';
     // Launch checklist: one row per item, the label on the left and ✓ / ! / ✕ in one column on the right.
     const items = o => [
       ['Link & postback', o.linkSet ? 'ok' : 'no', o.linkSet ? 'Set in Link Builder' : 'Not set up in Link Builder'],
