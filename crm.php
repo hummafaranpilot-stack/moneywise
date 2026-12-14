@@ -797,13 +797,10 @@ no_cache_headers();
   body[data-route="fb-pages"] #page-title, body[data-route="fb-pages"] #crumbs, body[data-route="postback-urls"] #page-title, body[data-route="postback-urls"] #crumbs { display: none; }
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
-  #db-fun:empty { display: none; } .db-fun header small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .db-funu { margin-left: auto; font-size: 11px; font-weight: 600; color: #b45309; background: #fef3c7; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
-  .db-funs { display: flex; align-items: stretch; gap: 6px; padding-top: 2px; overflow-x: auto; }
-  .db-fst { flex: 1; min-width: 120px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #f8fafc; }
-  .db-fst small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); } .db-fst b { display: block; font-size: 22px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-  .db-fst span { font-size: 10.5px; color: #94a3b8; } .db-fst.e { background: #eff6ff; border-color: #dbeafe; } .db-fst.e b { color: #1d4ed8; } .db-fst.s { background: #f0fdf4; border-color: #dcfce7; } .db-fst.s b { color: #15803d; }
-  .db-funs > i { display: flex; flex-direction: column; align-items: center; justify-content: center; font-style: normal; font-size: 18px; color: #cbd5e1; min-width: 34px; } .db-funs > i em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #64748b; }
+  #db-fun:empty { display: none; }
+  .db-funk .db-kpi.e b { color: #1d4ed8; } .db-funk .db-kpi.d b { color: #dc2626; }
+  .db-funu { font-style: normal; font-weight: 600; color: #b45309; }
+  @media (max-width: 600px) { #db-fun.db-funk { grid-template-columns: repeat(2, 1fr) !important; } }
   .db-kpi b.ok { color: var(--green-ink); } .db-kpi b.warn { color: var(--amber-ink); } .db-kpi b.bad { color: #dc2626; }
   .sp-k4 { grid-template-columns: repeat(4, 1fr); }
   .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
@@ -2665,21 +2662,22 @@ const DB = {
     this.funnel();
     this.chart(); NT.set(d.alerts || []); this.top(); this.ready(); this.conv(); this.favs();
   },
-  // Partials strip: offers whose network sends event postbacks (lead, bundle...): clicks → each event → approved sales.
-  // Hidden when no event came in the range. Each step shows its share of the step before it.
+  // Partials row under the KPIs, from event postbacks (offers whose network sends them): Form filled (event=lead),
+  // Bundle selected (event=bundle), any other event, and Declined sales of those offers. Hidden when no event came in the range.
   funnel() {
     const box = $('db-fun'); if (!box) return;
     const ev = (this.data.events || {}), m = ev.matched || {}, keys = Object.keys(m);
     if (!keys.length && !ev.unmatched) { box.innerHTML = ''; return; }
-    const ORDER = ['lead', 'prospect', 'bundle', 'checkout'], NAME = { lead: 'Prospect page', prospect: 'Prospect page', bundle: 'Bundle selection', checkout: 'Checkout' };
-    keys.sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
+    const ORDER = ['lead', 'prospect', 'bundle', 'checkout'], NAME = { lead: 'Form filled', prospect: 'Form filled', bundle: 'Bundle selected', checkout: 'Checkout' };
+    for (const k of ['lead', 'bundle']) if (!(k in m)) m[k] = 0;
+    const ks = Object.keys(m).sort((a, b) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
     const ids = new Set(ev.offers || []), offs = (this.data.topOffers || []).filter(o => ids.has(o.id));
-    const clicks = offs.reduce((a, o) => a + (o.valid || 0), 0), sales = offs.reduce((a, o) => a + (o.approved || 0), 0);
-    const steps = [['Valid clicks', clicks, 'c'], ...keys.map(k => [NAME[k] || k[0].toUpperCase() + k.slice(1), m[k], 'e']), ['Approved sales', sales, 's']];
-    const pct = (v, of) => of ? Math.round(v / of * 100) + '%' : '—';
+    const clicks = offs.reduce((a, o) => a + (o.valid || 0), 0), declined = offs.reduce((a, o) => a + (o.declined || 0), 0);
+    const pct = v => clicks ? (Math.round(v / clicks * 1000) / 10) + '% of clicks' : '';
     const names = offs.map(o => o.name).join(', ');
-    box.innerHTML = `<section class="db-card db-fun"><header><b>Partials</b><small>Event postbacks in this range${names ? ' · ' + esc(names) : ''}</small>${ev.unmatched ? `<span class="db-funu" title="Event postbacks whose click id matched none of our clicks (tests or lost clicks)">${ev.unmatched} not matched</span>` : ''}</header>
-      <div class="db-funs">${steps.map(([l, v, k], i) => `${i ? `<i>›<em>${pct(v, steps[i - 1][1])}</em></i>` : ''}<div class="db-fst ${k}"><small>${esc(l)}</small><b>${this.num(v)}</b>${i ? `<span>${pct(v, clicks)} of clicks</span>` : '<span>on these offers</span>'}</div>`).join('')}</div></section>`;
+    const tiles = [...ks.map(k => [NAME[k] || k[0].toUpperCase() + k.slice(1), m[k], 'e']), ['Declined', declined, 'd']];
+    box.className = 'db-kpis db-funk'; box.style.gridTemplateColumns = `repeat(${Math.min(tiles.length, 4)}, 1fr)`;
+    box.innerHTML = tiles.map(([l, v, k], i) => `<div class="db-kpi ${k}" title="${esc(names ? 'Offers: ' + names : '')}"><small>${esc(l)}</small><b>${this.num(v)}</b><div><span>${pct(v) || (k === 'd' ? 'declined sales' : 'from postbacks')}${i === 0 && ev.unmatched ? ` · <em class="db-funu" title="Event postbacks whose click id matched none of our clicks (tests or lost clicks)">${ev.unmatched} not matched</em>` : ''}</span></div></div>`).join('');
   },
   // Activity graphs fold away; the choice is remembered in this browser.
   toggleChart() { const c = $('db-chcard'), shut = !c.classList.contains('shut'); c.classList.toggle('shut', shut); localStorage.setItem('mw-db-chart', shut ? '0' : '1'); },
