@@ -798,7 +798,11 @@ no_cache_headers();
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
   #db-fun:empty { display: none; }
-  .db-cdel { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 8px; opacity: .45; align-self: center; margin-left: 4px; } .db-cdel:hover { opacity: 1; background: #fee2e2; }
+  .db-li { position: relative; }
+  .db-cdel { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #fecaca; border-radius: 8px; background: var(--card); color: #dc2626; cursor: pointer; padding: 0; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .db-cdel svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .db-li:hover .db-cdel { opacity: 1; pointer-events: auto; } .db-cdel:hover { background: #fee2e2; }
+  @media (hover: none) { .db-cdel { opacity: .8; pointer-events: auto; } }
   .db-rv { font-style: normal; color: #b45309; font-weight: 600; } .cv-rvw { margin: 0 0 12px; } .cve-of { width: 100%; margin-bottom: 8px; }
   .db-funk .db-kpi.e b { color: #1d4ed8; } .db-funk .db-kpi.d b { color: #dc2626; }
   .db-funu { font-style: normal; font-weight: 600; color: #b45309; }
@@ -2742,7 +2746,7 @@ const DB = {
         if (!c.review && !confirm(`Delete this ${c.status} conversion of ${c.name} (${this.money(c.payout)})? It stops counting everywhere.`)) return;
         del.disabled = true; del.closest('.db-li').style.opacity = '.4';
         try {
-          const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '' }) });
+          const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '', ts: c.ts }) });
           const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
           this.data.latestConversions = (this.data.latestConversions || []).filter(x => x !== c); this.conv();
           if (!c.review) this.load();
@@ -2751,7 +2755,7 @@ const DB = {
       }
       const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); }
     };
-    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.review ? ' · <em class="db-rv">needs review · not counted</em>' : (c.matched ? '' : ' · not matched to a click') + (c.counted === false ? ' · not counted yet' : '')}</small></div><div class="r"><b>${this.money(c.payout)}</b>${c.review ? '<span class="status st-pending" title="Matched no click: open it to check, set the offer and status">review</span>' : `<span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span>`}</div>${c.txid || c.clickid ? `<button type="button" class="db-cdel" data-cdel="${i}" title="Delete this conversion${c.review ? '' : ' (asks first)'}">🗑</button>` : ''}<div hidden></div></div>`).join('')
+    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.review ? ' · <em class="db-rv">needs review · not counted</em>' : (c.matched ? '' : ' · not matched to a click') + (c.counted === false ? ' · not counted yet' : '')}</small></div><div class="r"><b>${this.money(c.payout)}</b>${c.review ? '<span class="status st-pending" title="Matched no click: open it to check, set the offer and status">review</span>' : `<span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span>`}</div><button type="button" class="db-cdel" data-cdel="${i}" title="Delete this conversion${c.review ? '' : ' (asks first)'}"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button><div hidden></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
     if (all.length > shown) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=(DB.convShown||8)+8;DB.conv()">Load more <span>${all.length - shown} more</span></button>`);
     else if (shown > 8) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=8;DB.conv()">Show less</button>`);
@@ -3369,10 +3373,9 @@ const CV = {
         ${k.params && Object.keys(k.params).length ? `<div class="dsec"><h4>Link parameters</h4>${Object.entries(k.params).map(([a, b]) => kv(`<span class="mono">${esc(a)}</span>`, `<span class="mono ck-wrap">${esc(b)}</span>`)).join('')}</div>` : ''}`
         : `<div class="dsec"><h4>The click</h4><div class="oe-warn">No click with click id <span class="mono">${esc(c.clickid || '(none)')}</span>. The postback's click id macro may be wrong, or the click came before tracking.</div></div>`}`;
     $('cve-del').onclick = async () => {
-      if (!c.txid && !c.clickid) { alert('This conversion has no transaction id or click id, so it cannot be deleted here.'); return; }
       if (!confirm(`Delete this ${c.status} conversion of ${c.offerName} (${DB.money(c.payout)})? It stops counting everywhere. A copy is kept in the deleted list.`)) return;
       try {
-        const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '' }) });
+        const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '', ts: c.ts }) });
         const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
         this.close(); show(location.hash.slice(1));
       } catch (e) { alert('Delete failed: ' + e.message); }
