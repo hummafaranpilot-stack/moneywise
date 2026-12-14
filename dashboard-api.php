@@ -309,6 +309,17 @@ echo json_encode([
     'blockedReasons' => $blockedReasons,
     'series' => $out,
     'topOffers' => $top,
+    // Partial events (lead, bundle...) in the range: per event across matched offers, and how many matched no click/offer.
+    'events' => (function () use ($offerEvents) {
+        $t = ['matched' => [], 'unmatched' => 0, 'offers' => []];
+        foreach ($offerEvents as $oid => $ev) {
+            if ($oid === '') { $t['unmatched'] += array_sum($ev); continue; }
+            $t['offers'][] = (string) $oid;
+            foreach ($ev as $k => $n) $t['matched'][$k] = ($t['matched'][$k] ?? 0) + $n;
+        }
+        if (!$t['matched']) $t['matched'] = new stdClass();
+        return $t;
+    })(),
     'favourites' => $favs,
     'weekBalanceDays' => array_map(fn($i) => ['total' => round($weekBalDays[$i]['total'] ?? 0, 2),
         'offers' => array_map(fn($id, $v) => ['name' => $offerInfo($id)['name'], 'amount' => round($v, 2)], array_keys($weekBalDays[$i]['offers'] ?? []), array_values($weekBalDays[$i]['offers'] ?? []))], range(0, 6)),
