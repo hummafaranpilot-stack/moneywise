@@ -89,14 +89,18 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
         'region' => $click['region'] ?? ($p['region'] ?? ''),
         'matched' => (bool) $click,
         'clickid' => $cid, 'txid' => $txid,
+        'admin' => !empty($conversions[$key]['admin']) || !empty($p['manual']) || !empty($p['edited']),
     ];
 }
+foreach ($conversions as &$c) $c['review'] = conversion_needs_review($c['ts'], $c['matched'], $c['admin']);
+unset($c);
 $conversions = array_values($conversions);
 // Last postback of any age, for the "no postback" alert; then drop conversions before the count start.
 $lastPostbackTs = null;
 foreach ($conversions as $c) { if (!$lastPostbackTs || $c['lastTs'] > $lastPostbackTs) $lastPostbackTs = $c['lastTs']; }
 $allConversions = $conversions;   // every one, for the Latest conversions list
-$conversions = array_values(array_filter($conversions, fn($c) => strtotime($c['ts']) >= $convFromTs));
+// Needs review (matched no click, not checked by the admin yet): listed in Latest conversions only, counted nowhere.
+$conversions = array_values(array_filter($conversions, fn($c) => strtotime($c['ts']) >= $convFromTs && !$c['review']));
 
 // ---------- totals ----------
 function empty_totals() {
@@ -286,10 +290,10 @@ usort($alerts, fn($a, $b) => $rank[$a['level']] <=> $rank[$b['level']]);
 // Latest conversions lists every conversion in the range, also ones before the count start (marked).
 foreach ($allConversions as $c) {
     $t = strtotime($c['ts']);
-    if ($t && $t >= $s0 && $t < $e0) $latestConv[] = $c + ['counted' => $t >= $convFromTs];
+    if ($t && $t >= $s0 && $t < $e0) $latestConv[] = $c + ['counted' => $t >= $convFromTs && !$c['review']];
 }
 usort($latestConv, fn($a, $b) => strcmp($b['ts'], $a['ts']));
-$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted'], 'clickid' => $c['clickid'] ?? '', 'txid' => $c['txid'] ?? ''] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 50));
+$latestConv = array_map(fn($c) => ['ts' => $c['ts'], 'status' => $c['status'], 'payout' => $c['payout'], 'city' => $c['city'], 'region' => $c['region'], 'matched' => $c['matched'], 'counted' => $c['counted'], 'review' => $c['review'], 'clickid' => $c['clickid'] ?? '', 'txid' => $c['txid'] ?? ''] + $offerInfo($c['offerId']), array_slice($latestConv, 0, 50));
 
 $out = [];
 foreach ($series as $k => $v) $out[] = ['key' => (string) $k, 'approvedUsd' => round($v['approvedUsd'], 2)] + $v;

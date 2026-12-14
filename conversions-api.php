@@ -65,7 +65,7 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     $cid = postback_click_id($p);
     $key = $txid !== '' ? 'tx:' . $txid : ($cid !== '' ? 'click:' . $cid : 'row:' . $i);
     if (!isset($conv[$key])) $conv[$key] = ['firstTs' => $pb['ts'], 'history' => [], 'params' => []];
-    $conv[$key]['history'][] = ['ts' => $pb['ts'], 'status' => $status ?? 'unknown', 'raw' => (string) ($p['status'] ?? ''), 'payout' => $p['payout'] ?? null, 'ip' => $pb['ip'] ?? ''];
+    $conv[$key]['history'][] = ['ts' => $pb['ts'], 'status' => $status ?? 'unknown', 'raw' => (string) ($p['status'] ?? ''), 'payout' => $p['payout'] ?? null, 'ip' => $pb['ip'] ?? '', 'admin' => !empty($p['manual']) || !empty($p['edited'])];
     $conv[$key]['params'] = $p + $conv[$key]['params']; // latest values win, earlier extras kept
     $conv[$key]['lastTs'] = $pb['ts'];
     $conv[$key]['status'] = $status ?? 'unknown';
@@ -99,12 +99,16 @@ $rows = [];
 foreach ($conv as $c) {
     // Every conversion is listed; only ones from the Settings date onward count in the totals, chart and breakdowns.
     $counted = conversion_counts($c['firstTs']);
+    $byAdmin = (bool) array_filter($c['history'], fn($h) => !empty($h['admin']));
     $t = strtotime($c['firstTs']);
     if (!$t) continue;
     if ($fClick !== '') { if ($c['clickid'] !== $fClick) continue; }
     elseif ($t < $s0 || $t >= $e0) continue;
     $p = $c['params'];
     $click = $c['clickid'] !== '' ? ($clickById[$c['clickid']] ?? null) : null;
+    // Matched no click and not checked by the admin yet: listed as Needs review, counted nowhere.
+    $review = conversion_needs_review($c['firstTs'], (bool) $click, $byAdmin);
+    if ($review) $counted = false;
     // The offer comes from our click; the postback's offer= is only a fallback (a network-wide postback
     // fires for every offer of the network with the same URL, so its offer= can name another offer).
     $offerId = (string) ($click['offerId'] ?? '');
@@ -158,7 +162,7 @@ foreach ($conv as $c) {
         'txid' => $c['txid'], 'clickid' => $c['clickid'], 'offerId' => $offerId, 'offerName' => $o['name'] ?? ($p['offer_name'] ?? ($offerId ?: '(unknown)')),
         'network' => $network, 'image' => $o['image'] ?? '', 'color' => $o['color'] ?? '#64748b',
         'city' => $city, 'region' => $region, 'zip' => $click['zip'] ?? null, 'placement' => $placement, 'campaign' => $campaign, 'ttc' => $ttc,
-        'history' => $c['history'], 'params' => $p, 'matched' => (bool) $click, 'counted' => $counted,
+        'history' => $c['history'], 'params' => $p, 'matched' => (bool) $click, 'counted' => $counted, 'review' => $review,
         'click' => $click ? [
             'ts' => $click['ts'], 'ip' => $click['ip'] ?? '', 'isp' => $click['isp'] ?? null, 'proxy' => $click['proxy'] ?? null, 'hosting' => $click['hosting'] ?? null,
             'country' => $click['country'] ?? null, 'prelander' => !empty($click['prelander']), 'host' => $click['host'] ?? '', 'ref' => $click['ref'] ?? '',
@@ -196,7 +200,7 @@ $totals = [
 ];
 
 $offerList = []; $netList = [];
-foreach ($offers as $o) { $offerList[] = ['id' => $o['id'], 'name' => $o['name'] ?? $o['id']]; if (!empty($o['network'])) $netList[strtolower($o['network'])] = $o['network']; }
+foreach ($offers as $o) { $offerList[] = ['id' => $o['id'], 'name' => $o['name'] ?? $o['id'], 'payout' => (string) ($o['payout'] ?? '')]; if (!empty($o['network'])) $netList[strtolower($o['network'])] = $o['network']; }
 usort($offerList, fn($a, $b) => strcasecmp($a['name'], $b['name']));
 natcasesort($netList);
 

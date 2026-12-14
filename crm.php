@@ -798,6 +798,7 @@ no_cache_headers();
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
   #db-fun:empty { display: none; }
+  .db-rv { font-style: normal; color: #b45309; font-weight: 600; } .cv-rvw { margin: 0 0 12px; } .cve-of { width: 100%; margin-bottom: 8px; }
   .db-funk .db-kpi.e b { color: #1d4ed8; } .db-funk .db-kpi.d b { color: #dc2626; }
   .db-funu { font-style: normal; font-weight: 600; color: #b45309; }
   @media (max-width: 600px) { #db-fun.db-funk { grid-template-columns: repeat(2, 1fr) !important; } }
@@ -2733,7 +2734,7 @@ const DB = {
   conv() {
     const all = this.data.latestConversions || [], shown = this.convShown || 8, l = all.slice(0, shown);   // 8 at first, Load more adds 8
     $('db-conv').onclick = e => { const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); } };
-    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.matched ? '' : ' · not matched to a click'}${c.counted === false ? ' · not counted yet' : ''}</small></div><div class="r"><b>${this.money(c.payout)}</b><span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span></div></div>`).join('')
+    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.review ? ' · <em class="db-rv">needs review · not counted</em>' : (c.matched ? '' : ' · not matched to a click') + (c.counted === false ? ' · not counted yet' : '')}</small></div><div class="r"><b>${this.money(c.payout)}</b>${c.review ? '<span class="status st-pending" title="Matched no click: open it to check, set the offer and status">review</span>' : `<span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span>`}</div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
     if (all.length > shown) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=(DB.convShown||8)+8;DB.conv()">Load more <span>${all.length - shown} more</span></button>`);
     else if (shown > 8) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=8;DB.conv()">Show less</button>`);
@@ -3260,6 +3261,7 @@ const CV = {
     $('cv-sub').textContent = (a === b ? a : a + ' – ' + b) + ' · New York time';
     const cf = new Date(d.countFrom);
     $('cv-note').innerHTML = cf > new Date(d.from) ? `<div class="cv-note">Conversions count from <b>${esc(DB.ny(d.countFrom, { weekday: 'short', month: 'short', day: 'numeric' }))}, 12:00 AM NY</b>${cf > new Date(d.now) ? ' (not started yet)' : ''}. Postbacks before that are still received and stored, but not shown here.</div>` : '';
+    this.offerList = d.offers || this.offerList;
     if ($('cv-offer').options.length <= 1) { $('cv-offer').innerHTML = '<option value="">All offers</option>' + (d.offers || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(''); $('cv-offer').value = this.offer; }
     if ($('cv-net').options.length <= 1) { $('cv-net').innerHTML = '<option value="">All networks</option>' + (d.networks || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); $('cv-net').value = this.network; }
     const tiles = [
@@ -3302,7 +3304,7 @@ const CV = {
     const pg = `<button class="mini" data-pg="${d.page - 1}"${d.page <= 1 ? ' disabled' : ''}>‹ Prev</button><span>Page ${d.page} of ${d.pages}</span><button class="mini" data-pg="${d.page + 1}"${d.page >= d.pages ? ' disabled' : ''}>Next ›</button>`;
     $('cv-pg').innerHTML = d.pages > 1 ? pg : ''; $('cv-pg2').innerHTML = d.pages > 1 ? pg : '';
     $('cv-rows').innerHTML = this.rows.map((c, i) => `<tr data-i="${i}">
-      <td>${DB.tcell(c.ts)}${c.counted === false ? '<small class="cv-nc" title="Before the count start date in Settings: listed, not counted">not counted</small>' : ''}</td>
+      <td>${DB.tcell(c.ts)}${c.review ? '<small class="cv-nc db-rv" title="Matched no click: not counted until you check it (open it, set offer and status, Update)">needs review</small>' : c.counted === false ? '<small class="cv-nc" title="Before the count start date in Settings: listed, not counted">not counted</small>' : ''}</td>
       <td><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')}</small></div></div></td>
       <td><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span>${c.params && c.params.manual ? ' <span class="status st-bot" title="Marked by hand in the CRM (missed postback)">✍ manual</span>' : ''}${c.history.length > 1 ? `<small class="ck-sm">${c.history.length} updates</small>` : ''}</td>
       <td class="n"><b>${DB.money(c.payout)}</b>${c.currency && c.currency !== 'USD' ? ` <span class="muted">${esc(c.currency)}</span>` : ''}</td>
@@ -3320,6 +3322,7 @@ const CV = {
       const q = cid ? { click: cid } : { range: '30d', q: txid || '' };
       const r = await fetch('conversions-api.php?' + new URLSearchParams(q)); if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json(), row = (d.rows || []).find(x => !txid || x.txid === txid) || (d.rows || [])[0];
+      this.offerList = d.offers || this.offerList;
       if (!row) { alert('This conversion could not be found.'); return; }
       this.show(row);
     } catch (e) { alert('Could not load the conversion: ' + e.message); }
@@ -3335,7 +3338,9 @@ const CV = {
     $('cv-panel').innerHTML = `
       <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><button class="icon-btn" onclick="CV.close()">✕</button></div>
       <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}<button type="button" class="mini" id="cve-open" style="margin-left:auto">✎ Edit</button><button type="button" class="mini del" id="cve-del" title="Delete this conversion (a postback fired by mistake, or a wrong manual one)">🗑 Delete</button></div>
-      <div class="dsec cve" id="cve" hidden><h4>Edit conversion</h4>
+      ${c.review ? `<div class="oe-warn cv-rvw"><b>Needs review.</b> This postback matched none of our clicks, so it is not counted anywhere. If it is a real sale, pick its offer and status and press Update; if it is a test, Delete it.</div>` : ''}
+      <div class="dsec cve" id="cve"${c.review ? '' : ' hidden'}><h4>${c.review ? 'Check conversion' : 'Edit conversion'}</h4>
+        ${c.matched ? '' : `<select id="cve-of" class="cve-of"><option value="">Offer…</option>${(this.offerList || []).map(o => `<option value="${esc(o.id)}"${o.id === c.offerId ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select>`}
         <div class="ck-manf"><input id="cve-pay" type="number" step="any" min="0" value="${esc(c.payout)}" placeholder="Payout $"><select id="cve-st">${['approved', 'pending', 'declined'].map(x => `<option value="${x}"${x === c.status ? ' selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select>
         <input id="cve-note" placeholder="Note (optional)"><button type="button" class="pbtn" id="cve-save">Update</button></div>
         <div id="cve-msg" class="muted" style="font-size:12px;margin-top:6px">Saved as an update in the status history; the conversion keeps its date.</div></div>
@@ -3355,14 +3360,17 @@ const CV = {
         this.close(); show(location.hash.slice(1));
       } catch (e) { alert('Delete failed: ' + e.message); }
     };
+    if ($('cve-of')) $('cve-of').onchange = () => { const o = (this.offerList || []).find(x => x.id === $('cve-of').value); if (o && o.payout && !+$('cve-pay').value) $('cve-pay').value = String(o.payout).replace(/[^\d.]/g, ''); };
     $('cve-open').onclick = () => { $('cve').hidden = !$('cve').hidden; if (!$('cve').hidden) $('cve-pay').focus(); };
     $('cve-save').onclick = async () => {
       const btn = $('cve-save'), pay = $('cve-pay').value.trim();
       if (pay === '' || isNaN(+pay)) { $('cve-msg').textContent = 'Enter the payout as a number.'; return; }
+      const ofId = $('cve-of') ? $('cve-of').value : (c.offerId || '');
+      if ($('cve-of') && !ofId && $('cve-st').value !== 'declined') { $('cve-msg').textContent = 'Pick the offer of this sale.'; return; }
       btn.disabled = true; $('cve-msg').textContent = 'Saving…';
       try {
         const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ edit: true, txid: c.txid || '', clickid: c.clickid || '', offerId: c.offerId || '', status: $('cve-st').value, payout: pay, note: $('cve-note').value.trim() }) });
+          body: JSON.stringify({ edit: true, txid: c.txid || '', clickid: c.clickid || '', offerId: ofId, status: $('cve-st').value, payout: pay, note: $('cve-note').value.trim() }) });
         const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
         $('cve-msg').innerHTML = '<b style="color:#15803d">Updated ✓</b>';
         setTimeout(() => { this.close(); show(location.hash.slice(1)); }, 600);

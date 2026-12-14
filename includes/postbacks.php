@@ -28,6 +28,18 @@ function conversion_counts($iso) {
     return $t !== false && $t >= conv_count_from_ts();
 }
 
+/**
+ * A conversion whose click id matched none of our clicks waits for the admin ("Needs review"): it is listed but not
+ * counted anywhere until the admin edits it (status, payout, offer) in the conversion panel. Manual ones count as usual.
+ * Applies to conversions from Dec 14, 2026 (NY) on; older unmatched ones (clicks lost before that) keep counting.
+ */
+const REVIEW_FROM = '2026-12-14T05:00:00Z';
+function conversion_needs_review($firstTs, $matched, $byAdmin) {
+    if ($matched || $byAdmin) return false;
+    $t = strtotime((string) $firstTs);
+    return $t !== false && $t >= strtotime(REVIEW_FROM);
+}
+
 /** Our status name for a postback's status value (1/2/3/5 or a word), or null if unknown. */
 function status_name($raw) {
     $raw = strtolower(trim((string) $raw));
