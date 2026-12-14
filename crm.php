@@ -798,6 +798,7 @@ no_cache_headers();
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
   #db-fun:empty { display: none; }
+  .db-cdel { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 8px; opacity: .45; align-self: center; margin-left: 4px; } .db-cdel:hover { opacity: 1; background: #fee2e2; }
   .db-rv { font-style: normal; color: #b45309; font-weight: 600; } .cv-rvw { margin: 0 0 12px; } .cve-of { width: 100%; margin-bottom: 8px; }
   .db-funk .db-kpi.e b { color: #1d4ed8; } .db-funk .db-kpi.d b { color: #dc2626; }
   .db-funu { font-style: normal; font-weight: 600; color: #b45309; }
@@ -2733,8 +2734,24 @@ const DB = {
   },
   conv() {
     const all = this.data.latestConversions || [], shown = this.convShown || 8, l = all.slice(0, shown);   // 8 at first, Load more adds 8
-    $('db-conv').onclick = e => { const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); } };
-    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.review ? ' · <em class="db-rv">needs review · not counted</em>' : (c.matched ? '' : ' · not matched to a click') + (c.counted === false ? ' · not counted yet' : '')}</small></div><div class="r"><b>${this.money(c.payout)}</b>${c.review ? '<span class="status st-pending" title="Matched no click: open it to check, set the offer and status">review</span>' : `<span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span>`}</div></div>`).join('')
+    $('db-conv').onclick = async e => {
+      const del = e.target.closest('[data-cdel]');
+      if (del) {
+        e.stopPropagation(); const c = l[+del.dataset.cdel];
+        // Unchecked (needs review) ones go in one click; a counted conversion asks first.
+        if (!c.review && !confirm(`Delete this ${c.status} conversion of ${c.name} (${this.money(c.payout)})? It stops counting everywhere.`)) return;
+        del.disabled = true; del.closest('.db-li').style.opacity = '.4';
+        try {
+          const r = await fetch('manual-conversion-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delete: true, txid: c.txid || '', clickid: c.clickid || '' }) });
+          const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+          this.data.latestConversions = (this.data.latestConversions || []).filter(x => x !== c); this.conv();
+          if (!c.review) this.load();
+        } catch (err) { alert('Delete failed: ' + err.message); del.disabled = false; del.closest('.db-li').style.opacity = ''; }
+        return;
+      }
+      const it = e.target.closest('[data-ci]'); if (it) { const c = l[+it.dataset.ci]; CV.pop(c.clickid, c.txid); }
+    };
+    $('db-conv').innerHTML = l.map((c, i) => `<div class="db-li db-li-btn" data-ci="${i}" title="Open this conversion">${this.dot(c)}<div class="g"><b>${esc(c.name)}</b><small>${esc(this.time(c.ts))}${c.city ? ' · ' + esc(c.city) + (c.region ? ', ' + esc(c.region) : '') : ''}${c.review ? ' · <em class="db-rv">needs review · not counted</em>' : (c.matched ? '' : ' · not matched to a click') + (c.counted === false ? ' · not counted yet' : '')}</small></div><div class="r"><b>${this.money(c.payout)}</b>${c.review ? '<span class="status st-pending" title="Matched no click: open it to check, set the offer and status">review</span>' : `<span class="status st-${c.status === 'approved' ? 'approved' : c.status === 'declined' ? 'rejected' : 'pending'}">${esc(c.status)}</span>`}</div>${c.txid || c.clickid ? `<button type="button" class="db-cdel" data-cdel="${i}" title="Delete this conversion${c.review ? '' : ' (asks first)'}">🗑</button>` : ''}<div hidden></div></div>`).join('')
       || '<div class="db-empty">No conversions in this range.</div>';
     if (all.length > shown) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=(DB.convShown||8)+8;DB.conv()">Load more <span>${all.length - shown} more</span></button>`);
     else if (shown > 8) $('db-conv').insertAdjacentHTML('beforeend', `<button type="button" class="db-more" onclick="DB.convShown=8;DB.conv()">Show less</button>`);
