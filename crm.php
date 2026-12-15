@@ -2637,10 +2637,14 @@ const DB = {
       ['Conversion rate', t.cr + '%', delta(t.cr, p.cr), 'conversions ÷ valid clicks'],
     ];
     // Balance card (in place of Declined): this week's approved revenue, then one bar per offer.
-    const wb = d.weekBalance || [], wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
+    // Balance follows the range: approved revenue per offer in it (This week keeps its running offers listed at $0).
+    const wk = d.range === 'this_week', rLabel = (this.RANGES.find(r => r[0] === d.range) || [, ''])[1];
+    const wb = wk ? (d.weekBalance || []) : (d.topOffers || []).filter(o => o.approvedUsd > 0).map(o => ({ id: o.id, name: o.name, amount: o.approvedUsd })), wbMax = Math.max(1, ...wb.map(o => o.amount)), wbTot = wb.reduce((a, o) => a + o.amount, 0);
     // Small line under a card: one dot per offer of this week, its height by that offer's value; hover a dot for it.
     // Same offers, same order (by name) on every card, so the dots line up card to card.
-    const weekOffers = (d.favourites || []).map(f => {
+    // This week / Today: this week's offers. Other ranges: the offers that had clicks or sales in the range.
+    const lineOffers = (wk || d.range === 'today') ? (d.favourites || []) : (d.topOffers || []).filter(o => o.exists && (o.valid || o.approved)).slice(0, 12);
+    const weekOffers = lineOffers.map(f => {
       const tr = (d.topOffers || []).find(x => x.id === f.id) || {}, b = wb.find(x => x.id === f.id) || {};
       return { name: f.name, sub: [f.network, f.account].filter(Boolean).join(' · '), valid: tr.valid || 0, approved: tr.approved || 0, amount: b.amount || 0, cr: +tr.cr || 0 };
     }).sort((a, b) => a.name.localeCompare(b.name));
@@ -2653,7 +2657,7 @@ const DB = {
         </svg>${line.map((o, i) => `<span class="db-sdot" style="left:${X(i) / W * 100}%;top:${Y(o[key]) / H * 100}%" data-tip="${esc(o.name)}|${esc(fmt(o[key]))}|${esc(o.sub)}"></span>`).join('')}
         <div class="db-sparkt" hidden></div></div>`;
     };
-    const bal = `<div class="db-kpi db-bal"><small>Balance · this week</small><b>${this.money(wbTot)}</b>${spark('amount', v => this.money(v)) || '<div class="muted" style="font-size:12px;margin-top:6px">No offers running this week.</div>'}</div>`;
+    const bal = `<div class="db-kpi db-bal"><small>Balance · ${esc(rLabel.toLowerCase())}</small><b>${this.money(wbTot)}</b>${spark('amount', v => this.money(v)) || `<div class="muted" style="font-size:12px;margin-top:6px">No offers ${wk ? 'running this week' : 'in this range'}.</div>`}</div>`;
     const sparkFor = [spark('valid', v => this.num(v) + ' clicks'), spark('approved', v => this.num(v) + ' approved')], crSpark = spark('cr', v => v + '%');
     setTimeout(() => document.querySelectorAll('#db-kpis .db-spark').forEach(box => {
       const tip = box.querySelector('.db-sparkt');
