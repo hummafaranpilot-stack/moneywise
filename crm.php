@@ -771,6 +771,7 @@ no_cache_headers();
   .ck-drawer { width: 480px; }
   .ck-dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
   .ck-dh b { font-size: 15px; } .ck-dh small { display: block; font-size: 11.5px; color: var(--muted); }
+  .ck-dhb { display: flex; gap: 6px; flex-shrink: 0; } .ck-cpall .i { width: 15px; height: 15px; } .ck-cpall.ok { color: #15803d; border-color: #86efac; background: #f0fdf4; }
   .ck-dh .db-img { width: 40px; height: 40px; }
   .ck-dres { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 6px; }
   .ck-drawer .drow > span:last-child { text-align: right; min-width: 0; }
@@ -3181,7 +3182,7 @@ const CK = {
     const params = c.params && typeof c.params === 'object' ? Object.entries(c.params) : [];
     const ts = new Date(c.ts);
     $('ck-panel').innerHTML = `
-      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')} · ${esc(c.offerId)}</small></div></div><button class="icon-btn" onclick="CK.close()">✕</button></div>
+      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc([c.account, c.network].filter(Boolean).join(' · ') || '—')} · ${esc(c.offerId)}</small></div></div><div class="ck-dhb"><button class="icon-btn ck-cpall" title="Copy all details of this click" onclick="copyPanel('ck-panel', this)">${I.copy}</button><button class="icon-btn" onclick="CK.close()">✕</button></div></div>
       <div class="ck-dres">${c.bot ? `<span class="status st-bot">🤖 ${esc(c.bot)} · redirected, not counted</span>` : c.valid ? `<span class="status st-approved">${c.prelander ? 'Valid · saw pre-lander' : 'Valid · redirected'}</span>` : `<span class="status st-rejected">Blocked · ${esc(this.REASON[c.reason] || c.reason || '')}</span>`}
         ${c.conversion ? `<span class="status st-${c.conversion.status === 'approved' ? 'approved' : c.conversion.status === 'declined' ? 'rejected' : 'pending'}">Converted · ${esc(c.conversion.status)} ${DB.money(c.conversion.payout)}</span>` : ''}</div>
       ${c.events ? `<div class="dsec"><h4>Funnel</h4>${Object.entries(c.events).map(([k, ts]) => kv(esc(k[0].toUpperCase() + k.slice(1)), '✓ ' + esc(DB.ny(ts, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' NY')).join('')}${kv('Sale', c.conversion ? '✓ ' + esc(c.conversion.status) : '<span class="muted">not yet</span>')}</div>` : ''}
@@ -3361,7 +3362,7 @@ const CV = {
     const k = c.click, ny = iso => esc(DB.ny(iso, { dateStyle: 'medium', timeStyle: 'medium' }));
     const sent = Object.entries(c.params || {});
     $('cv-panel').innerHTML = `
-      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><button class="icon-btn" onclick="CV.close()">✕</button></div>
+      <div class="ck-dh"><div class="db-of">${DB.dot({ name: c.offerName, image: c.image, color: c.color })}<div><b>${esc(c.offerName)}</b><small>${esc(c.network || '—')} · ${esc(c.offerId || '—')}</small></div></div><div class="ck-dhb"><button class="icon-btn ck-cpall" title="Copy all details of this conversion" onclick="copyPanel('cv-panel', this)">${I.copy}</button><button class="icon-btn" onclick="CV.close()">✕</button></div></div>
       <div class="cv-big"><span class="status st-${this.tone(c.status)}">${esc(c.status)}</span><b>${DB.money(c.payout)}</b>${c.currency ? `<span class="muted">${esc(c.currency)}</span>` : ''}<button type="button" class="mini" id="cve-open" style="margin-left:auto">✎ Edit</button><button type="button" class="mini del" id="cve-del" title="Delete this conversion (a postback fired by mistake, or a wrong manual one)">🗑 Delete</button></div>
       ${c.review ? `<div class="oe-warn cv-rvw"><b>Needs review.</b> This postback matched none of our clicks, so it is not counted anywhere. If it is a real sale, pick its offer and status and press Update; if it is a test, Delete it.</div>` : ''}
       <div class="dsec cve" id="cve"${c.review ? '' : ' hidden'}><h4>${c.review ? 'Check conversion' : 'Edit conversion'}</h4>
@@ -3405,6 +3406,23 @@ const CV = {
   },
   close() { const d = $('cv-drawer'); if (d) { if (d.dataset.tmp) d.remove(); else d.classList.remove('open'); } },
 };
+
+// Copy a side panel (click or conversion) as plain text: title, status, then each section's rows as "Label: value".
+function copyPanel(id, btn) {
+  const p = $(id); if (!p) return;
+  const t = el => (el ? el.innerText : '').replace(/\s+/g, ' ').trim();
+  const lines = [t(p.querySelector('.ck-dh .db-of'))];
+  const st = p.querySelector('.ck-dres, .cv-big'); if (st) lines.push(t(st).replace(/✎ Edit|🗑 Delete/g, '').trim());
+  p.querySelectorAll('.dsec').forEach(sec => {
+    if (sec.hidden || sec.closest('[hidden]') || sec.querySelector('input, select')) return;
+    const h = t(sec.querySelector('h4')); const rows = [...sec.querySelectorAll('.drow')];
+    if (!rows.length && !sec.querySelector('.cv-tl, .oe-warn')) return;
+    lines.push('', h.toUpperCase());
+    if (rows.length) rows.forEach(r => { const [k, v] = r.children; lines.push(t(k) + ': ' + t(v)); });
+    else sec.querySelectorAll('.cv-tl > div, .oe-warn').forEach(x => lines.push(t(x)));
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => { btn.classList.add('ok'); setTimeout(() => btn.classList.remove('ok'), 1000); }).catch(() => alert('Copy failed'));
+}
 
 // ---------- Topbar: search palette (⌘K), theme colour, account menu ----------
 const TB = {
