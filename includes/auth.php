@@ -40,6 +40,7 @@ function require_login() {
 
 /** For JSON API endpoints — returns a 401 instead of redirecting. */
 function require_login_api() {
+    if (defined('MW_STATS_API')) return;   // stats-api-public.php checked its own key already
     if (empty($_SESSION['mw_admin'])) {
         http_response_code(401);
         header('Content-Type: application/json');

@@ -799,6 +799,8 @@ no_cache_headers();
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
   #db-fun:empty { display: none; }
+  .st-key { display: flex; gap: 6px; } .st-key input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 12px; }
+  .st-kex > div { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); min-width: 0; } .st-kex small { flex: none; width: 150px; color: var(--muted); } .st-kex a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--blue); }
   .db-li { position: relative; }
   .db-cdel { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #fecaca; border-radius: 8px; background: var(--card); color: #dc2626; cursor: pointer; padding: 0; opacity: 0; pointer-events: none; transition: opacity .15s; }
   .db-cdel svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -3608,6 +3610,10 @@ const ST = {
         ${f('alertNoConvClicks', 'Favourite with this many clicks in 3 days and no conversion', inp('alertNoConvClicks', 'number', ' min="1"'))}
         ${f('alertNoClickHour', 'Favourite with no click today after (NY hour, 0–23)', inp('alertNoClickHour', 'number', ' min="0" max="23"'))}
       </section>
+      <section class="db-card st-api"><header><b>Stats API</b><small>Read-only stats for outside tools, with its own key</small></header>
+        <div class="sp-f"><span>API key</span><div class="st-key"><input id="st-key" readonly value="Loading…"><button type="button" class="mini" id="st-kcopy">${I.copy}</button><button type="button" class="mini" id="st-knew" title="Make a new key; the old one stops working">New key</button></div></div>
+        <div class="sp-f"><span>Examples</span><div id="st-kex" class="st-kex"></div><small>range: today, yesterday, this_week, last_week, 7d, 30d (New York) · type: all, summary, offers, networks · filter with offer=ID or network=NAME. The key can also go in the header X-API-Key.</small></div>
+      </section>
       <section class="db-card"><header><b>Admin password</b><small>${s.passwordSet ? 'Set here' : 'Using the built-in password'}</small></header>
         ${f('', 'Current password', '<input data-s="currentPassword" type="password" autocomplete="current-password">')}
         ${f('', 'New password', '<input data-s="newPassword" type="password" autocomplete="new-password">', 'At least 6 characters. Leave empty to keep the current one.')}
@@ -3615,6 +3621,20 @@ const ST = {
     </div>
     <div class="lb-save sp-save"><span class="idm-hint" id="st-msg"></span><span class="grow"></span><button class="pbtn" id="st-saveb">Save settings</button></div>`;
     $('st-saveb').onclick = () => this.save();
+    this.apiKey();
+  },
+  // Stats API key: shown with ready-to-copy example links; New key makes the old one stop working.
+  async apiKey(renew) {
+    try {
+      const r = await fetch('public-stats-api.php?' + (renew ? 'new_key=1' : 'show_key=1'), { method: renew ? 'POST' : 'GET' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const k = (await r.json()).key, base = location.origin + '/public-stats-api.php?key=' + k;
+      $('st-key').value = k;
+      $('st-kex').innerHTML = [['Everything, today', ''], ['Summary, this week', '&range=this_week&type=summary'], ['Per offer, last 7 days', '&range=7d&type=offers'], ['Per network, last week', '&range=last_week&type=networks']]
+        .map(([l, q]) => `<div><small>${l}</small><a class="mono" href="${esc(base + q)}" target="_blank" rel="noopener">${esc(base.replace(k, k.slice(0, 8) + '…') + q)}</a><button type="button" class="mini" data-copy="${esc(base + q)}">${I.copy}</button></div>`).join('');
+    } catch (e) { $('st-key').value = 'Could not load: ' + e.message; }
+    $('st-kcopy').onclick = () => navigator.clipboard.writeText($('st-key').value).catch(() => {});
+    $('st-knew').onclick = () => { if (confirm('Make a new API key? Tools using the old key will stop getting stats until you give them the new one.')) this.apiKey(true); };
+    $('st-kex').onclick = e => { const b = e.target.closest('[data-copy]'); if (b) { navigator.clipboard.writeText(b.dataset.copy).catch(() => {}); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } };
   },
   async save() {
     const item = {}; document.querySelectorAll('#st-body [data-s]').forEach(el => item[el.dataset.s] = el.value);
