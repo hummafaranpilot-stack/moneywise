@@ -3,7 +3,8 @@
  * Public stats API: every stat of the Dashboard, read-only, protected by its own key (not the CRM password).
  *
  *   GET /public-stats-api.php?key=KEY                         everything for today
- *   GET /public-stats-api.php?key=KEY&range=this_week         today|yesterday|this_week|last_week|7d|30d (New York time)
+ *   GET /public-stats-api.php?key=KEY&range=this_week         today|yesterday|this_week|last_week|7d|30d|all (New York time)
+ *   GET /public-stats-api.php?key=KEY&from=2026-11-01&to=2026-11-30   any dates (both included); from alone = up to now
  *   GET /public-stats-api.php?key=KEY&type=summary            summary | offers | networks | all (default)
  *   GET /public-stats-api.php?key=KEY&offer=glycoburn_bb      one offer
  *   GET /public-stats-api.php?key=KEY&network=Bioversity%20Labs   one network
@@ -44,7 +45,15 @@ if ($given === '' || !hash_equals(stats_key(), $given)) {
 }
 
 $range = (string) ($_GET['range'] ?? 'today');
-if (!in_array($range, ['today', 'yesterday', 'this_week', 'last_week', '7d', '30d'], true)) { http_response_code(400); echo json_encode(['error' => 'range must be today, yesterday, this_week, last_week, 7d or 30d']); exit; }
+$from = (string) ($_GET['from'] ?? ''); $to = (string) ($_GET['to'] ?? '');
+$isDay = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v);
+if ($from !== '' || $to !== '') {
+    // Any dates: from and/or to (YYYY-MM-DD, New York). Only from = up to now; only to = from the first record.
+    if (($from !== '' && !$isDay($from)) || ($to !== '' && !$isDay($to))) { http_response_code(400); echo json_encode(['error' => 'from and to must be dates like 2026-12-01']); exit; }
+    if ($from !== '' && $to !== '' && $from > $to) { http_response_code(400); echo json_encode(['error' => 'from is after to']); exit; }
+    $range = 'custom';
+}
+if (!in_array($range, ['today', 'yesterday', 'this_week', 'last_week', '7d', '30d', 'all', 'custom'], true)) { http_response_code(400); echo json_encode(['error' => 'range must be today, yesterday, this_week, last_week, 7d, 30d or all; or give from/to dates']); exit; }
 $type = (string) ($_GET['type'] ?? 'all');
 if (!in_array($type, ['all', 'summary', 'offers', 'networks'], true)) { http_response_code(400); echo json_encode(['error' => 'type must be all, summary, offers or networks']); exit; }
 $fOffer = trim((string) ($_GET['offer'] ?? ''));
@@ -52,7 +61,7 @@ $fNet = strtolower(trim((string) ($_GET['network'] ?? '')));
 
 // The Dashboard's own numbers, so both always agree.
 define('MW_STATS_API', true);
-$_GET = ['range' => $range];
+$_GET = ['range' => $range, 'from' => $from, 'to' => $to];
 ob_start();
 include __DIR__ . '/dashboard-api.php';
 $d = json_decode((string) ob_get_clean(), true);

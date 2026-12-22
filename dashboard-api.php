@@ -33,12 +33,26 @@ switch ($range) {
     case 'last_week': $start = $monday->modify('-7 days'); $end = $monday; break;
     case '7d':        $start = $today->modify('-6 days'); $end = $now; break;
     case '30d':       $start = $today->modify('-29 days'); $end = $now; break;
+    // Any span (public stats API): from/to as YYYY-MM-DD in New York, both days included; no from = since the first record.
+    // all = everything since the first click or postback ever recorded.
+    case 'custom':
+    case 'all':
+        $first = null;
+        foreach (['clicks-log.json', 'postbacks.json'] as $f) { $l = db_read($f, []); if ($l && !empty($l[0]['ts']) && (!$first || $l[0]['ts'] < $first)) $first = $l[0]['ts']; }
+        $firstDay = $first ? (new DateTimeImmutable($first))->setTimezone($tz)->setTime(0, 0) : $today;
+        $okD = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v);
+        $start = $range === 'custom' && $okD($_GET['from'] ?? '') ? new DateTimeImmutable($_GET['from'] . ' 00:00', $tz) : $firstDay;
+        if ($start < $firstDay) $start = $firstDay;
+        $end = $range === 'custom' && $okD($_GET['to'] ?? '') ? (new DateTimeImmutable($_GET['to'] . ' 00:00', $tz))->modify('+1 day') : $now;
+        if ($end > $now) $end = $now;
+        if ($start > $end) $start = $end->setTime(0, 0);
+        break;
     default:          $range = 'today'; $start = $today; $end = $now;
 }
 // Period to compare with: same length right before (this week so far vs last week up to the same moment).
 $fullLen = [
     'today' => 86400, 'yesterday' => 86400, 'this_week' => 7 * 86400, 'last_week' => 7 * 86400, '7d' => 7 * 86400, '30d' => 30 * 86400,
-][$range];
+][$range] ?? max(86400, $end->getTimestamp() - $start->getTimestamp());
 $s0 = $start->getTimestamp(); $e0 = $end->getTimestamp();
 $ps = $s0 - $fullLen; $pe = $e0 - $fullLen;
 // Calendar ranges keep DST-correct boundaries for the previous period.
