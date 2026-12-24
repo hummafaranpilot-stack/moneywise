@@ -47,6 +47,8 @@ if (!empty($in['delete'])) {
     fwrite($fh, json_encode($keep, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     fflush($fh); flock($fh, LOCK_UN); fclose($fh);
     db_update('postbacks-deleted.json', fn($d) => array_merge($d, $gone));
+    // TopNotchAds: an affiliate's conversion leaves their ledger too.
+    try { require_once __DIR__ . '/includes/aff-postbacks.php'; foreach (array_unique(array_map(fn($g) => postback_click_id($g['params'] ?? []), $gone)) as $gc) aff_ledger_remove($gc); } catch (Throwable $e) {}
     echo json_encode(['ok' => true, 'removed' => count($gone)]);
     exit;
 }
@@ -98,3 +100,9 @@ fwrite($fh, json_encode($all, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 fflush($fh); flock($fh, LOCK_UN); fclose($fh);
 
 echo json_encode(['ok' => true, 'record' => $record]);
+// TopNotchAds: a manual sale or status change on an affiliate's click reaches the affiliate like a network postback
+// (after the CRM already has its answer, so sending to the affiliate never slows it down).
+if (strpos((string) ($record['params']['clickid'] ?? ''), 'tna') === 0) {
+    if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    try { require_once __DIR__ . '/includes/aff-postbacks.php'; aff_handle_postback($record['params'], $record['ts'], 'manual'); } catch (Throwable $e) {}
+}

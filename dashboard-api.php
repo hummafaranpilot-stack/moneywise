@@ -74,6 +74,10 @@ $clicks = db_read('clicks-log.json', []);
 // Bots were redirected but are not valid clicks: they get counted apart (see includes/bots.php).
 foreach ($clicks as &$c) { if (!empty($c['valid']) && ($b = click_bot($c))) { $c['valid'] = false; $c['_bot'] = $b; } }
 unset($c);
+// Source filter: own = our own traffic, aff = TopNotchAds affiliates' traffic (click ids "tna…"), else both.
+$src = in_array($_GET['source'] ?? '', ['own', 'aff'], true) ? $_GET['source'] : '';
+$srcOk = fn($cid) => $src === '' || ($src === 'aff') === (strpos((string) $cid, 'tna') === 0);
+if ($src !== '') $clicks = array_values(array_filter($clicks, fn($c) => ($src === 'aff') === !empty($c['aff'])));
 $clickById = [];
 foreach ($clicks as $c) { if (($c['s2'] ?? '') !== '') $clickById[$c['s2']] = $c; }
 
@@ -86,6 +90,7 @@ foreach (db_read('postbacks.json', []) as $i => $pb) {
     if ($status === null && $txid === '') continue;
     if (postback_event($p) !== null) continue;   // partial events (lead, bundle) are not conversions
     $cid = postback_click_id($p);
+    if (!$srcOk($cid)) continue;
     $key = $txid !== '' ? 'tx:' . $txid : ($cid !== '' ? 'click:' . $cid : 'row:' . $i);
     $click = $clickById[$cid] ?? null;
     // The offer comes from our click; the postback's offer= is only a fallback (a network-wide postback
@@ -226,7 +231,7 @@ $top = [];
 // Partial events (lead, bundle) in the range per offer, once per click and event.
 $offerEvents = []; $seenEv = [];
 foreach (db_read('postbacks.json', []) as $pb) {
-    $p = $pb['params'] ?? []; $e = postback_event($p); if ($e === null) continue;
+    $p = $pb['params'] ?? []; $e = postback_event($p); if ($e === null || !$srcOk(postback_click_id($p))) continue;
     $t = strtotime($pb['ts'] ?? ''); if (!$t || $t < $s0 || $t >= $e0) continue;
     $cid = postback_click_id($p); if ($cid !== '' && isset($seenEv[$cid . '|' . $e])) continue; $seenEv[$cid . '|' . $e] = 1;
     $oid = (string) ($clickById[$cid]['offerId'] ?? '') ?: (string) ($p['offer'] ?? '');
@@ -315,6 +320,7 @@ arsort($blockedReasons);
 
 echo json_encode([
     'range' => $range,
+    'source' => $src,
     'tz' => DASH_TZ,
     'from' => $start->format('c'),
     'to' => $end->format('c'),

@@ -11,6 +11,8 @@
 require_once __DIR__ . '/includes/db.php';
 
 function client_ip() {
+    // TopNotchAds affiliate clicks: the address the server saw (an affiliate could write a fake US IP in X-Forwarded-For).
+    if (!empty($GLOBALS['AFF_CLICK'])) return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
         $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
         return trim($parts[0]);
@@ -84,8 +86,10 @@ function geo_meta($geo) {
 }
 
 function append_click($record) {
-    global $chainFrom;
+    global $chainFrom, $AFF_CLICK;
     if (!empty($chainFrom)) $record['chainFrom'] = $chainFrom;
+    // A TopNotchAds affiliate's click (aff-click.php): who sent it, with their own click id and sub ids.
+    if (!empty($AFF_CLICK)) { $record['aff'] = ['id' => $AFF_CLICK['id'], 'as' => $AFF_CLICK['as'], 'code' => $AFF_CLICK['code'], 'clickId' => $AFF_CLICK['clickId'], 'subs' => $AFF_CLICK['subs']]; $record['s2'] = $AFF_CLICK['ourId']; }
     $record += click_meta();
     // One request at a time; if the log can't be read it is left alone and the click goes to a side file.
     $side = DATA_DIR . '/clicks-unsaved.jsonl';
@@ -229,6 +233,8 @@ $s2 = (string) ($_GET['s2'] ?? '');
 foreach (['fbclid', 'subid2', 'sub2', 'aff_click_id', 'click_id'] as $k) {
     if ($s2 === '' || $s2[0] === '{') $s2 = (string) ($_GET[$k] ?? $s2);
 }
+// A TopNotchAds affiliate's click: always our own id made in aff-click.php (already in the network's click-id param).
+if (!empty($AFF_CLICK['ourId'])) $s2 = $AFF_CLICK['ourId'];
 // Params we add or overwrite on the way to the destination.
 $forward = $chainForward;
 
@@ -249,7 +255,7 @@ if ($offer && strtolower(trim($offer['network'] ?? '')) === 'mobidea') {
     $pubClickId = real_param('pub_click_id');
     $ourId = real_param('s2');
     if ($pubClickId === '' || $ourId === '') {
-        $clickId = $pubClickId ?: $ourId ?: real_param('fbclid') ?: bin2hex(random_bytes(8));
+        $clickId = !empty($AFF_CLICK['ourId']) ? $AFF_CLICK['ourId'] : ($pubClickId ?: $ourId ?: real_param('fbclid') ?: bin2hex(random_bytes(8)));
         if ($pubClickId === '') $forward['pub_click_id'] = $clickId;
         if ($ourId === '') $forward['s2'] = $s2 = $clickId;
     }

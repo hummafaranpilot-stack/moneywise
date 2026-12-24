@@ -1,0 +1,276 @@
+<?php
+/**
+ * TopNotchAds affiliate panel data (JSON). Only for the logged-in, approved affiliate; every answer is about them alone.
+ * Never returns our offer ids, network names, network links or our payouts.
+ *
+ * GET  ?a=dashboard&range=…        totals, partials, sales, earnings, per offer, series (in the affiliate's time zone)
+ * GET  ?a=offers                   marketplace: every shown, running offer (title, CPA, image) + which are approved
+ * GET  ?a=links                    approved offers with their tracking link code
+ * GET  ?a=clicks&range=…&page=n    their clicks (50 a page)
+ * GET  ?a=conversions&range=…&page=n&kind=sale|event
+ * GET  ?a=postback                 their postback URLs + the last 50 sends
+ * POST ?a=postback_save {url, eventUrl}      POST ?a=postback_test {which: url|eventUrl}
+ * GET  ?a=finance                  weekly statements (New York weeks, Net-7, $1,000 minimum), payouts
+ * GET  ?a=me                       profile + settings          POST ?a=settings {...}      POST ?a=password {current, new}
+ * GET  ?a=img&k=…                  an offer's product image by its public key
+ * range: today | yesterday | this_week | last_week | 7d | 30d   POST bodies are JSON with header X-CSRF.
+ */
+require_once __DIR__ . '/_lib.php';
+require_once __DIR__ . '/../includes/affiliates.php';
+require_once __DIR__ . '/../includes/bots.php';
+
+const AFF_TRK = 'https://trk.topnotchads.com/';
+
+$me = aff_current();
+$a = is_string($_GET['a'] ?? null) ? $_GET['a'] : '';
+function out($d) { header('Content-Type: application/json'); no_cache_headers(); echo json_encode($d, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
+function bad($code, $msg) { http_response_code($code); out(['error' => $msg]); }
+if (!$me) bad(401, 'Please log in again.');
+$myId = (int) $me['id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!aff_csrf_ok()) bad(403, 'Your session expired. Reload the page.');
+    if (stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) bad(415, 'JSON only');
+    $in = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($in)) $in = [];
+}
+$s = fn($k, $n = 200) => mb_substr(trim(is_scalar($in[$k] ?? null) ? (string) $in[$k] : ''), 0, $n);
+
+// ---------- shared ----------
+$tz = new DateTimeZone(aff_tz($me['timezone'] ?? ''));
+$offers = aff_offers_by_id();
+$meta = aff_offer_meta();
+$mine = array_values(array_filter(aff_assignments(), fn($x) => (int) $x['affId'] === $myId));
+$byAs = []; foreach ($mine as $x) $byAs[$x['id']] = $x;
+// Public image key: an HMAC with a server secret, so our offer ids can't be guessed from it.
+function aff_secret() {
+    static $k = null; if ($k !== null) return $k;
+    $f = DATA_DIR . '/aff-secret.txt';
+    $k = is_file($f) ? trim((string) @file_get_contents($f)) : '';
+    if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); @file_put_contents($f, $k, LOCK_EX); }
+    return $k;
+}
+$imgKey = fn($oid) => substr(hash_hmac('sha256', 'img|' . $oid, aff_secret()), 0, 20);
+// An offer's own product image file (saved as "/images/products/<id>.<ext>?v=…"), or '' when it has none / it's elsewhere.
+function aff_img_file($o) {
+    $img = ltrim(strtok((string) ($o['image'] ?? ''), '?') ?: '', '/');
+    return preg_match('#^images/products/[A-Za-z0-9_.-]+\.(png|jpe?g|webp|gif)$#i', $img) && is_file(__DIR__ . '/../' . $img) ? __DIR__ . '/../' . $img : '';
+}
+$imgUrl = fn($o) => aff_img_file($o) !== '' ? '/aff/api.php?a=img&k=' . $imgKey($o['id']) : '';
+$titleOf = fn($oid) => isset($offers[$oid]) ? aff_offer_title($offers[$oid], $meta) : 'Offer';
+
+/** [start, end] timestamps of a range in the affiliate's zone, and whether the series is per day. */
+function aff_range($r, $tz) {
+    $now = new DateTimeImmutable('now', $tz); $t0 = $now->setTime(0, 0);
+    $mon = $t0->modify('-' . ((int) $t0->format('N') - 1) . ' days');
+    switch ($r) {
+        case 'yesterday': return [$t0->modify('-1 day'), $t0, false];
+        case 'this_week': return [$mon, $now, true];
+        case 'last_week': return [$mon->modify('-7 days'), $mon, true];
+        case '7d': return [$t0->modify('-6 days'), $now, true];
+        case '30d': return [$t0->modify('-29 days'), $now, true];
+        default: return [$t0, $now, false];
+    }
+}
+$range = in_array($_GET['range'] ?? '', ['today', 'yesterday', 'this_week', 'last_week', '7d', '30d'], true) ? $_GET['range'] : 'today';
+[$rs, $re, $byDay] = aff_range($range, $tz);
+$s0 = $rs->getTimestamp(); $e0 = $re->getTimestamp();
+
+$myClicks = function () use ($myId) {
+    $l = [];
+    foreach (db_read('clicks-log.json', []) as $c) if ((int) ($c['aff']['id'] ?? 0) === $myId) $l[] = $c;
+    return $l;
+};
+$myLedger = fn() => array_values(array_filter(aff_ledger(), fn($r) => (int) ($r['affId'] ?? 0) === $myId));
+$isValid = fn($c) => !empty($c['valid']) && !click_bot($c);
+
+// ---------- dashboard ----------
+if ($a === 'dashboard') {
+    $tot = ['clicks' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0, 'events' => []];
+    $per = []; $series = [];
+    $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
+    else for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
+    $row = function ($asId) use (&$per, $byAs, $titleOf) {
+        if (!isset($per[$asId])) $per[$asId] = ['title' => isset($byAs[$asId]) ? $titleOf($byAs[$asId]['offerId']) : 'Offer', 'code' => $byAs[$asId]['code'] ?? '', 'clicks' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'events' => []];
+    };
+    foreach ($myClicks() as $c) {
+        $t = strtotime($c['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
+        $as = (string) ($c['aff']['as'] ?? ''); $row($as);
+        $tot['clicks']++; $per[$as]['clicks']++;
+        if ($isValid($c)) { $tot['valid']++; $per[$as]['valid']++; }
+        if (isset($series[$key($t)])) $series[$key($t)]['clicks']++;
+    }
+    foreach ($myLedger() as $r) {
+        $t = strtotime($r['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
+        $as = (string) $r['as']; $row($as);
+        if ($r['kind'] === 'event') { $ev = $r['event'] === 'prospect' ? 'lead' : $r['event']; $tot['events'][$ev] = ($tot['events'][$ev] ?? 0) + 1; $per[$as]['events'][$ev] = ($per[$as]['events'][$ev] ?? 0) + 1; continue; }
+        $st = in_array($r['status'], ['approved', 'declined'], true) ? $r['status'] : 'pending';
+        $tot[$st]++; $per[$as][$st]++;
+        if ($st === 'approved') { $tot['earned'] += $r['payout']; $per[$as]['earned'] += $r['payout']; if (isset($series[$key($t)])) { $series[$key($t)]['sales']++; $series[$key($t)]['earned'] += $r['payout']; } }
+        if ($st === 'pending') $tot['pendingUsd'] += $r['payout'];
+    }
+    $per = array_values(array_map(fn($p) => $p + ['cr' => $p['valid'] ? round($p['approved'] / $p['valid'] * 100, 2) : 0, 'events' => (object) $p['events']], $per));
+    usort($per, fn($x, $y) => [$y['earned'], $y['clicks']] <=> [$x['earned'], $x['clicks']]);
+    $tot['cr'] = $tot['valid'] ? round($tot['approved'] / $tot['valid'] * 100, 2) : 0;
+    $tot['epc'] = $tot['valid'] ? round($tot['earned'] / $tot['valid'], 2) : 0;
+    $tot['events'] = (object) $tot['events']; $tot['earned'] = round($tot['earned'], 2); $tot['pendingUsd'] = round($tot['pendingUsd'], 2);
+    out(['range' => $range, 'tz' => $tz->getName(), 'byDay' => $byDay, 'totals' => $tot, 'offers' => $per,
+        'series' => array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($series), array_values($series))]);
+}
+
+// ---------- offers (marketplace) ----------
+if ($a === 'offers') {
+    $nets = networks_list(); $list = [];
+    $mineBy = []; foreach ($mine as $x) $mineBy[$x['offerId']] = $x;
+    foreach ($offers as $oid => $o) {
+        $as = $mineBy[$oid] ?? null;
+        $shown = !empty($as) || !empty($meta[$oid]['shown']);
+        if (!$shown || !aff_offer_runs($o, $nets) || offer_payout_number($o) <= 0) continue;
+        $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o),
+            'approved' => $as && $as['status'] === 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null];
+    }
+    usort($list, fn($x, $y) => [(int) $y['approved'], $y['cpa']] <=> [(int) $x['approved'], $x['cpa']]);
+    out(['offers' => $list, 'telegram' => AFF_TELEGRAM, 'contact' => AFF_CONTACT, 'affId' => $myId]);
+}
+
+// ---------- link builder ----------
+if ($a === 'links') {
+    $l = [];
+    foreach ($mine as $x) {
+        if ($x['status'] !== 'active' || !isset($offers[$x['offerId']])) continue;
+        $o = $offers[$x['offerId']];
+        $l[] = ['code' => $x['code'], 'title' => $titleOf($x['offerId']), 'cpa' => aff_cpa($o, $x['margin']), 'image' => $imgUrl($o),
+            'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'],
+            'prelander' => ($o['prelander'] ?? '') === 'live' && is_file(__DIR__ . '/../prelanders/' . basename($o['id']) . '.html')];
+    }
+    out(['links' => $l, 'base' => AFF_TRK]);
+}
+
+// ---------- clicks ----------
+if ($a === 'clicks') {
+    require_once __DIR__ . '/../includes/ua.php';
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $inRange = [];
+    foreach ($myClicks() as $c) { $t = strtotime($c['ts'] ?? ''); if ($t >= $s0 && $t < $e0) $inRange[] = $c; }
+    usort($inRange, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
+    $n = count($inRange); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
+    $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
+        'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
+    $rows = [];
+    foreach (array_slice($inRange, ($page - 1) * 50, 50) as $c) {
+        $ua = parse_ua((string) ($c['ua'] ?? ''));
+        $bot = click_bot($c);
+        $rows[] = ['ts' => $c['ts'], 'offer' => isset($byAs[$c['aff']['as'] ?? '']) ? $titleOf($byAs[$c['aff']['as']]['offerId']) : 'Offer',
+            'clickId' => $c['aff']['clickId'] ?? '', 'subs' => (object) ($c['aff']['subs'] ?? []),
+            'country' => $c['country'] ?? null, 'region' => $c['region'] ?? null, 'city' => $c['city'] ?? null,
+            'device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'],
+            'result' => $bot ? 'Bot' : (!empty($c['valid']) ? 'Valid' : ($reasons[(string) ($c['reason'] ?? '')] ?? 'Blocked'))];
+    }
+    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => $rows]);
+}
+
+// ---------- conversions ----------
+if ($a === 'conversions') {
+    $page = max(1, (int) ($_GET['page'] ?? 1)); $kind = in_array($_GET['kind'] ?? '', ['sale', 'event'], true) ? $_GET['kind'] : '';
+    $rows = [];
+    foreach ($myLedger() as $r) {
+        $t = strtotime($r['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
+        if ($kind !== '' && $r['kind'] !== $kind) continue;
+        $rows[] = ['ts' => $r['ts'], 'lastTs' => $r['lastTs'], 'id' => $r['id'], 'kind' => $r['kind'], 'event' => $r['event'], 'status' => $r['status'],
+            'payout' => $r['payout'], 'offer' => $titleOf($r['offerId']), 'clickId' => $r['affClickId'], 'subs' => (object) $r['subs']];
+    }
+    usort($rows, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
+    $n = count($rows); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
+    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => array_slice($rows, ($page - 1) * 50, 50)]);
+}
+
+// ---------- postback ----------
+require_once __DIR__ . '/../includes/aff-postbacks.php';
+// A postback URL must be http(s), on a public host (never our server or a private network).
+$pbOk = fn($u) => $u === '' || (preg_match('#^https?://[^\s]+$#i', $u) && strlen($u) <= 1000 && aff_public_target($u) !== null);
+if ($a === 'postback') {
+    $log = array_map(fn($r) => ['ts' => $r['ts'], 'what' => $r['what'], 'url' => $r['url'], 'code' => $r['code'], 'ok' => $r['ok'], 'ms' => $r['ms'], 'error' => !empty($r['error']) ? 'Could not reach your server' : ''],
+        array_values(array_filter(db_read('aff-postback-log.json', []), fn($r) => (int) ($r['affId'] ?? 0) === $myId)));
+    out(['url' => (string) ($me['postback']['url'] ?? ''), 'eventUrl' => (string) ($me['postback']['eventUrl'] ?? ''), 'log' => array_slice(array_reverse($log), 0, 50)]);
+}
+if ($a === 'postback_save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $u = $s('url', 1000); $eu = $s('eventUrl', 1000);
+    if (!$pbOk($u) || !$pbOk($eu)) bad(400, 'Postback URLs must start with http:// or https://, have no spaces, and point to a public server.');
+    aff_update($myId, function ($r) use ($u, $eu) { $r['postback'] = ['url' => $u, 'eventUrl' => $eu]; return $r; }) ?: bad(500, 'Could not save. Try again.');
+    out(['ok' => true]);
+}
+if ($a === 'postback_test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (aff_hits('pbtest', 3600) >= 30) bad(429, 'Too many tests. Try again later.');
+    aff_hit('pbtest', 3600);
+    $which = ($in['which'] ?? '') === 'eventUrl' ? 'eventUrl' : 'url';
+    $partial = !empty($in['partial']);
+    $u = trim((string) ($me['postback'][$which] ?? ''));
+    if ($u === '') bad(400, 'Save a postback URL first.');
+    $vals = ['{click_id}' => 'TEST_CLICK_ID', '{payout}' => '0.00', '{status}' => 'approved', '{event}' => $partial ? 'lead' : 'sale',
+        '{offer_id}' => 'test', '{offer_name}' => 'Test offer', '{txid}' => 'test' . bin2hex(random_bytes(4)), '{currency}' => 'USD'];
+    for ($i = 1; $i <= 5; $i++) $vals['{sub' . $i . '}'] = 'test_sub' . $i;
+    $res = aff_send_and_log(strtr($u, array_map('rawurlencode', $vals)), $myId, 'test:' . $vals['{event}'] . ':approved');
+    out(['ok' => true, 'result' => ['ok' => $res['ok'], 'code' => $res['code'], 'ms' => $res['ms'], 'error' => $res['error'] !== '' ? 'Could not reach your server' : '']]);
+}
+
+// ---------- finance ----------
+if ($a === 'finance') {
+    $f = aff_finance($myId);
+    $f['payouts'] = array_map(fn($p) => ['paidAt' => $p['paidAt'], 'amount' => $p['amount'], 'method' => $p['method'] ?? '', 'ref' => $p['ref'] ?? ''], $f['payouts']);
+    out($f + ['method' => $me['payment']['method'] ?? '']);
+}
+
+// ---------- profile / settings ----------
+$profile = fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'email' => $r['email'], 'telegram' => $r['telegram'] ?? '', 'company' => $r['company'] ?? '',
+    'country' => $r['country'] ?? '', 'timezone' => aff_tz($r['timezone'] ?? ''), 'payment' => $r['payment'] ?? ['method' => '', 'details' => (object) []]];
+if ($a === 'me') out(['me' => $profile($me), 'zones' => DateTimeZone::listIdentifiers()]);
+if ($a === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = $s('name', 80); $tg = ltrim($s('telegram', 41), '@'); $country = $s('country', 60);
+    if (mb_strlen($name) < 2) bad(400, 'Please enter your name.');
+    if (!preg_match('/^[A-Za-z0-9_]{4,40}$/', $tg)) bad(400, 'Please enter a valid Telegram username.');
+    if ($country === '') bad(400, 'Please enter your country.');
+    $zone = $s('timezone', 60);
+    if (!in_array($zone, DateTimeZone::listIdentifiers(), true)) bad(400, 'Please pick a time zone from the list.');
+    $method = in_array($in['payMethod'] ?? '', ['wire', 'usdt'], true) ? $in['payMethod'] : '';
+    $det = is_array($in['pay'] ?? null) ? $in['pay'] : [];
+    $fields = $method === 'wire' ? ['beneficiary', 'bank', 'account', 'swift', 'bankAddress', 'beneficiaryAddress'] : ($method === 'usdt' ? ['network', 'address'] : []);
+    $pay = []; foreach ($fields as $f) $pay[$f] = mb_substr(trim((string) ($det[$f] ?? '')), 0, 160);
+    if ($method === 'usdt' && !in_array($pay['network'], ['TRC20', 'ERC20', 'BEP20'], true)) bad(400, 'Pick the USDT network.');
+    if ($method === 'usdt' && !preg_match('/^[A-Za-z0-9]{25,64}$/', $pay['address'])) bad(400, 'Please check the USDT address.');
+    if ($method === 'wire' && ($pay['beneficiary'] === '' || $pay['bank'] === '' || $pay['account'] === '')) bad(400, 'Please fill beneficiary name, bank and account / IBAN.');
+    $company = $s('company', 80);
+    $r = aff_update($myId, function ($r) use ($name, $tg, $country, $zone, $method, $pay, $company) {
+        $r['name'] = $name; $r['telegram'] = '@' . $tg; $r['country'] = $country; $r['timezone'] = $zone; $r['company'] = $company;
+        $r['payment'] = ['method' => $method, 'details' => (object) $pay, 'updatedAt' => gmdate('c')];
+        return $r;
+    });
+    if (!$r) bad(500, 'Could not save. Try again.');
+    out(['ok' => true, 'me' => $profile($r)]);
+}
+if ($a === 'password' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $cur = (string) ($in['current'] ?? ''); $new = (string) ($in['new'] ?? '');
+    if (aff_hits('pwchange', 900) >= 8) bad(429, 'Too many tries. Wait 15 minutes.');
+    if (!password_verify($cur, $me['passHash'])) { aff_hit('pwchange', 900); bad(400, 'The current password is wrong.'); }
+    if (strlen($new) < 8 || strlen($new) > 200) bad(400, 'The new password must be at least 8 characters.');
+    $r = aff_update($myId, function ($r) use ($new) { $r['passHash'] = password_hash($new, PASSWORD_DEFAULT); $r['passwordChangedAt'] = gmdate('c'); return $r; });
+    if (!$r) bad(500, 'Could not save. Try again.');
+    aff_login_as($r);   // this session stays logged in with the new password; others are logged out
+    out(['ok' => true]);
+}
+
+// ---------- product image ----------
+if ($a === 'img') {
+    $k = (string) ($_GET['k'] ?? '');
+    foreach ($offers as $oid => $o) {
+        if (!hash_equals($imgKey($oid), $k)) continue;
+        $f = aff_img_file($o);
+        if ($f === '') break;
+        $mime = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif'][strtolower(pathinfo($f, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
+        header('Content-Type: ' . $mime); header('Cache-Control: private, max-age=86400'); header('X-Content-Type-Options: nosniff');
+        readfile($f); exit;
+    }
+    http_response_code(404); exit;
+}
+
+bad(404, 'Unknown request');

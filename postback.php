@@ -38,3 +38,13 @@ if ($fh) fclose($fh);
 
 header('Content-Type: text/plain');
 echo 'OK';
+
+// TopNotchAds: a postback for an affiliate's click (our click id "tna…") also goes to that affiliate,
+// after the network already has its answer. Anything else is untouched, and an error here never matters to the network.
+$p = $record['params'];
+$cid = is_string($p['clickid'] ?? null) && $p['clickid'] !== '' ? $p['clickid'] : (is_string($p['s2'] ?? null) ? $p['s2'] : '');
+if (strpos($cid, 'tna') === 0) {
+    if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    try { require_once __DIR__ . '/includes/aff-postbacks.php'; aff_handle_postback($p, $record['ts'], (string) $record['ip']); } catch (Throwable $e) {}
+}

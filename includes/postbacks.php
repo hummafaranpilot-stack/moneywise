@@ -54,7 +54,7 @@ function postback_click_id($p) {
 
 /** An offer's payout as a number ("$165" → 165). Used when a network sends no payout in its postback. */
 function offer_payout_number($offer) {
-    return preg_match('/\d+(?:\.\d+)?/', (string) ($offer['payout'] ?? ''), $m) ? (float) $m[0] : 0.0;
+    return preg_match('/\d+(?:\.\d+)?/', str_replace(',', '', (string) ($offer['payout'] ?? '')), $m) ? (float) $m[0] : 0.0;
 }
 
 /**

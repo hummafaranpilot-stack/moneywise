@@ -21,11 +21,15 @@ const ACTIVITY_FILES = [
     'ad-accounts.json' => ['Ad account', ['id'], ['name', 'accountId']],
     'postback-urls.json' => ['Postback URL', ['id'], ['network', 'url']],
     'settings.json' => ['Settings', [], []],
+    'affiliates.json' => ['Affiliate', ['id'], ['name', 'email']],
+    'aff-assignments.json' => ['Affiliate offer', ['id'], ['offerId', 'affId']],
+    'aff-offers.json' => ['Affiliate offer settings', [], []],
+    'aff-payouts.json' => ['Affiliate payout', ['id'], ['affName', 'affId']],
 ];
 // Not worth logging: timestamps, card positions, picture data.
-const ACTIVITY_SKIP = ['updatedAt', 'createdAt', 'slot', 'lbSavedAt', 'avatar', 'statsResetAt'];
+const ACTIVITY_SKIP = ['updatedAt', 'createdAt', 'slot', 'lbSavedAt', 'avatar', 'statsResetAt', 'lastLoginAt', 'lastLoginIp', 'resetRequestedAt'];
 // Logged as "changed", never with their value.
-const ACTIVITY_SECRET = ['passwordHash'];
+const ACTIVITY_SECRET = ['passwordHash', 'passHash'];
 
 function activity_tracked($file) { return isset(ACTIVITY_FILES[$file]); }
 
@@ -99,7 +103,7 @@ function activity_record($file, $old, $new) {
     $meta = [
         'ts' => gmdate('c'), 'area' => $area,
         'auto' => ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET',
-        'by' => 'Admin', 'ip' => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''), 'device' => $device,
+        'by' => strpos((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/aff/') !== false ? 'Affiliate' : 'Admin', 'ip' => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''), 'device' => $device,
         'via' => basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')),
     ];
     $path = DATA_DIR . '/' . ACTIVITY_FILE;

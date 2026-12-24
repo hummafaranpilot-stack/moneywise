@@ -67,14 +67,17 @@ function db_write($file, $data) {
     $path = DATA_DIR . '/' . $file;
     // Changes to the CRM's own data go to the activity log (includes/activity.php). Clicks, postbacks
     // and caches never load it, so the redirect does not depend on it.
-    if (in_array($file, ['offers.json', 'networks-live.json', 'identities.json', 'plans.json', 'domains.json', 'fb-pages.json', 'ad-accounts.json', 'postback-urls.json', 'settings.json'], true)) {
+    if (in_array($file, ['offers.json', 'networks-live.json', 'identities.json', 'plans.json', 'domains.json', 'fb-pages.json', 'ad-accounts.json', 'postback-urls.json', 'settings.json', 'affiliates.json', 'aff-assignments.json', 'aff-offers.json', 'aff-payouts.json'], true)) {
         try { require_once __DIR__ . '/activity.php'; activity_record($file, db_read($file, null), $data); } catch (Throwable $e) {}
     }
     // Write a temp file, then swap it in: anyone reading sees the whole old file or the whole new one.
+    // Bad UTF-8 in one value (e.g. a click's parameter) must never turn the whole file into an empty write.
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) return;
     $tmp = $path . '.tmp' . getmypid() . bin2hex(random_bytes(3));
-    if (file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $path)) {
+    if (file_put_contents($tmp, $json) === false || !@rename($tmp, $path)) {
         @unlink($tmp);
-        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        file_put_contents($path, $json, LOCK_EX);
     }
 }
 

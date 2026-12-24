@@ -18,7 +18,7 @@ if (is_dir($_SESSION_DIR) && is_writable($_SESSION_DIR)) session_save_path($_SES
 session_start();
 // Refresh the cookie's expiry on every request so it keeps sliding forward.
 if (isset($_COOKIE[session_name()])) {
-    setcookie(session_name(), $_COOKIE[session_name()], time() + $_ONE_YEAR, '/', '', !empty($_SERVER['HTTPS']), true);
+    setcookie(session_name(), $_COOKIE[session_name()], ['expires' => time() + $_ONE_YEAR, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
 define('ADMIN_PASSWORD', 'password1122');

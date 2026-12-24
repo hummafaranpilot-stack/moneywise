@@ -22,3 +22,8 @@ data/clicks-unsaved.jsonl
 data/*.broken-*
 data/postbacks-deleted.json
 data/stats-api-key.txt
+data/affiliates.json
+data/aff-*.json
+data/aff-sessions/
+data/aff-dummy-hash.txt
+data/aff-secret.txt

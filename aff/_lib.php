@@ -1,0 +1,210 @@
+<?php
+/**
+ * TopNotchAds affiliate side: shared helpers for the public pages (login, signup, forgot) and the panel.
+ *
+ * - Own session (cookie TNA_SESS, files in data/aff-sessions), never the CRM admin session.
+ * - Affiliates live in data/affiliates.json (gitignored). Passwords are stored only as password_hash().
+ * - Every form carries a CSRF token; login and signup are rate limited per IP (data/aff-limits.json).
+ * - An affiliate can log in only when the admin has approved the account (status "approved").
+ *
+ * Statuses: pending (signed up, waiting) → approved | rejected; approved ↔ blocked.
+ */
+require_once __DIR__ . '/../includes/db.php';
+
+// These pages belong to topnotchads.com only; on any other domain they don't exist (the two brands never link).
+if (!preg_match('/^(www\.)?topnotchads\.com(:\d+)?$/i', (string) ($_SERVER['HTTP_HOST'] ?? ''))) { http_response_code(404); exit; }
+
+const AFF_FILE = 'affiliates.json';
+const AFF_BRAND = 'TopNotchAds';
+const AFF_CONTACT = 'contact@topnotchads.com';
+// Telegram username for offer requests (without @). Empty: requests go by email to AFF_CONTACT.
+const AFF_TELEGRAM = '';
+const AFF_FIRST_ID = 1001;
+const AFF_SESSION_DAYS = 30;
+const AFF_TRAFFIC = ['Facebook / Meta', 'Google', 'TikTok', 'Native', 'Push', 'Email', 'SEO', 'Snapchat', 'YouTube', 'Other'];
+const AFF_VOLUMES = ['Under $5k / month', '$5k – $20k / month', '$20k – $50k / month', '$50k – $100k / month', 'Over $100k / month'];
+const AFF_EXPERIENCE = ['Under 1 year', '1 – 2 years', '3 – 5 years', '5+ years'];
+
+// ---------- session ----------
+function aff_session_start() {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    $life = AFF_SESSION_DAYS * 86400;
+    ini_set('session.gc_maxlifetime', (string) $life);
+    ini_set('session.use_strict_mode', '1');
+    // Clean old session files now and then (shared hosts often switch this off).
+    ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '100');
+    session_name('TNA_SESS');
+    session_set_cookie_params(['lifetime' => $life, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+    $dir = DATA_DIR . '/aff-sessions';
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    if (is_dir($dir) && is_writable($dir)) session_save_path($dir);
+    session_start();
+}
+
+/** The logged-in affiliate (fresh from the file), or null. A blocked/removed account is logged out at once. */
+function aff_current() {
+    aff_session_start();
+    $id = (int) ($_SESSION['aff_id'] ?? 0);
+    if (!$id) return null;
+    $a = aff_find_by_id($id);
+    // Logged out when the account is no longer approved, or its password changed since this login.
+    if (!$a || ($a['status'] ?? '') !== 'approved' || ($_SESSION['aff_pv'] ?? '') !== aff_pass_version($a)) {
+        aff_logout();
+        return null;
+    }
+    return $a;
+}
+
+/** For panel pages: the affiliate, or a redirect to the login page. */
+function aff_require() {
+    $a = aff_current();
+    if (!$a) { header('Location: /login'); exit; }
+    return $a;
+}
+
+function aff_login_as($a) {
+    aff_session_start();
+    session_regenerate_id(true);
+    $_SESSION['aff_id'] = (int) $a['id'];
+    $_SESSION['aff_pv'] = aff_pass_version($a);
+}
+
+function aff_logout() {
+    aff_session_start();
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'domain' => $p['domain'], 'secure' => $p['secure'], 'httponly' => $p['httponly'], 'samesite' => 'Lax']);
+    }
+    @session_destroy();
+}
+
+/** Changes whenever the password changes, so old sessions stop working after a reset. */
+function aff_pass_version($a) { return substr(hash('sha256', (string) ($a['passHash'] ?? '')), 0, 16); }
+
+// ---------- CSRF ----------
+function aff_csrf() {
+    aff_session_start();
+    if (empty($_SESSION['aff_csrf'])) $_SESSION['aff_csrf'] = bin2hex(random_bytes(16));
+    return $_SESSION['aff_csrf'];
+}
+function aff_csrf_field() { return '<input type="hidden" name="csrf" value="' . aff_csrf() . '">'; }
+function aff_csrf_ok() {
+    aff_session_start();
+    $t = (string) ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF'] ?? ''));
+    return !empty($_SESSION['aff_csrf']) && $t !== '' && hash_equals($_SESSION['aff_csrf'], $t);
+}
+
+// ---------- rate limits (per IP, per action) ----------
+/** The visitor's IP as the server saw it. Never X-Forwarded-For: the visitor can write anything there. */
+function aff_ip() { return (string) ($_SERVER['REMOTE_ADDR'] ?? ''); }
+/** How many times this IP did $action in the last $window seconds. */
+function aff_hits($action, $window) {
+    $now = time(); $k = $action . '|' . aff_ip();
+    $l = db_read('aff-limits.json', []);
+    return count(array_filter($l[$k] ?? [], fn($t) => $t > $now - $window));
+}
+function aff_hit($action, $window) {
+    $now = time(); $k = $action . '|' . aff_ip();
+    db_update('aff-limits.json', function ($l) use ($k, $now, $window) {
+        foreach ($l as $key => $ts) { $l[$key] = array_values(array_filter($ts, fn($t) => $t > $now - 86400)); if (!$l[$key]) unset($l[$key]); }
+        $l[$k][] = $now;
+        return $l;
+    });
+}
+function aff_clear_hits($action) {
+    $k = $action . '|' . aff_ip();
+    db_update('aff-limits.json', function ($l) use ($k) { unset($l[$k]); return $l; });
+}
+
+/** A real bcrypt hash of nothing, made once: login checks it when the email has no account, so both cases take the same time. */
+function aff_dummy_hash() {
+    $f = DATA_DIR . '/aff-dummy-hash.txt';
+    $h = is_file($f) ? trim((string) @file_get_contents($f)) : '';
+    if (strpos($h, '$2y$') !== 0) { $h = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT); @file_put_contents($f, $h, LOCK_EX); }
+    return $h;
+}
+
+// ---------- affiliates ----------
+function aff_all() { return db_read(AFF_FILE, []); }
+function aff_norm_email($e) { return strtolower(trim((string) $e)); }
+function aff_find_by_email($email) {
+    $e = aff_norm_email($email);
+    foreach (aff_all() as $a) if (($a['email'] ?? '') === $e) return $a;
+    return null;
+}
+function aff_find_by_id($id) {
+    foreach (aff_all() as $a) if ((int) ($a['id'] ?? 0) === (int) $id) return $a;
+    return null;
+}
+/** Change one affiliate under the file lock; $fn gets the record and returns it. */
+function aff_update($id, callable $fn) {
+    $out = null;
+    $ok = db_update(AFF_FILE, function ($list) use ($id, $fn, &$out) {
+        foreach ($list as &$a) if ((int) ($a['id'] ?? 0) === (int) $id) { $a = $fn($a); $out = $a; }
+        unset($a);
+        return $list;
+    });
+    return $ok ? $out : null;
+}
+
+/** Valid IANA time zone, else New York. */
+function aff_tz($tz) {
+    $tz = trim((string) $tz);
+    return in_array($tz, DateTimeZone::listIdentifiers(), true) ? $tz : 'America/New_York';
+}
+
+// ---------- page shell (public pages) ----------
+function aff_esc($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+
+function aff_head($title) {
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    no_cache_headers();
+    $t = aff_esc($title . ' · ' . AFF_BRAND);
+    echo <<<HTML
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{$t}</title>
+<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
+<link rel="apple-touch-icon" href="/images/brand/icon-180.png">
+<style>
+  *{box-sizing:border-box}
+  :root{--navy:#0b1533;--teal:#079a95;--blue:#0a63e6;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--red:#dc2626;--green:#15803d}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,#e0f2f1 0,transparent 60%),radial-gradient(1000px 600px at 110% 0,#dbeafe 0,transparent 55%),var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
+  .logo{display:block;width:230px;max-width:70vw;margin:6px auto 22px}
+  .card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -20px rgba(15,23,42,.18);padding:30px 28px}
+  .card.wide{max-width:640px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em} .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 14px} label span.o{color:var(--muted);font-weight:500}
+  input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,99,230,.15)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .chips label{margin:0;font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .chips input{width:auto;margin:0} .chips label:has(input:checked){border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+  .btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--blue));color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin-top:6px}
+  .btn:hover{filter:brightness(1.05)} .btn:disabled{opacity:.6;cursor:default}
+  .msg{border-radius:10px;padding:11px 13px;font-size:13.5px;margin:0 0 16px} .msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca} .msg.ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0} .msg.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+  .alt{text-align:center;margin:18px 0 0;font-size:14px;color:var(--muted)} a{color:var(--blue);text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
+  .foot{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .pw{position:relative} .pw button{position:absolute;right:8px;bottom:8px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px}
+  .big{font-size:40px;text-align:center;margin:0 0 8px}
+</style></head><body>
+<a href="/login"><img class="logo" src="/images/brand/logo-900.png" alt="TopNotchAds"></a>
+HTML;
+}
+
+function aff_foot() {
+    $c = aff_esc(AFF_CONTACT); $y = date('Y'); $b = AFF_BRAND;
+    echo <<<HTML
+<div class="foot">© {$y} {$b} · Performance CPA Network · <a href="mailto:{$c}">{$c}</a></div>
+<script>document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
+document.querySelectorAll('form[data-once]').forEach(f=>f.addEventListener('submit',()=>{const b=f.querySelector('.btn');if(b){b.disabled=true;b.textContent='Please wait…';}}));</script>
+</body></html>
+HTML;
+}

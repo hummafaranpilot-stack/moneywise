@@ -1,0 +1,4 @@
+# Helper files (starting with _) are never served directly.
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>

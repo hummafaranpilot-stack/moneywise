@@ -43,6 +43,8 @@ $byDay = !in_array($range, ['today', 'yesterday', 'day'], true);
 
 $fOffer = (string) ($_GET['offer'] ?? '');
 $fStatus = (string) ($_GET['status'] ?? '');
+$fSrc = in_array($_GET['source'] ?? '', ['own', 'aff'], true) ? $_GET['source'] : '';   // own traffic / TopNotchAds affiliates
+$affNames = []; foreach (db_read('affiliates.json', []) as $a) $affNames[(int) $a['id']] = $a['name'] ?? '';
 $q = strtolower(trim((string) ($_GET['q'] ?? '')));
 $page = max(1, (int) ($_GET['page'] ?? 1));
 const PAGE_SIZE = 50;
@@ -74,6 +76,7 @@ foreach (db_read('clicks-log.json', []) as $c) {
     if (!$t || $t < $s0 || $t >= $e0) continue;
     $id = $c['offerId'] ?? '';
     if ($fOffer !== '' && $id !== $fOffer) continue;
+    if ($fSrc !== '' && ($fSrc === 'aff') !== !empty($c['aff'])) continue;
     // A bot passed our checks and was redirected, but is not counted as a valid click.
     $bot = !empty($c['valid']) ? click_bot($c) : null;
     $valid = !empty($c['valid']) && !$bot;
@@ -131,7 +134,7 @@ $totals['uniqueIps'] = count($ips);
 usort($rows, fn($a, $b) => strcmp($b['ts'], $a['ts']));
 $matched = count($rows);
 $rows = array_slice($rows, ($page - 1) * PAGE_SIZE, PAGE_SIZE);
-$out = array_map(function ($c) use ($offers) {
+$out = array_map(function ($c) use ($offers, $affNames) {
     $o = $offers[$c['offerId'] ?? ''] ?? null;
     return [
         'ts' => $c['ts'], 'offerId' => $c['offerId'] ?? '', 'offerName' => $o['name'] ?? ($c['offerId'] ?? ''), 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '', 'offerDomain' => $o['domain'] ?? '',
@@ -142,7 +145,8 @@ $out = array_map(function ($c) use ($offers) {
         'ua' => $c['ua'] ?? '', 'ref' => $c['ref'] ?? '', 'lang' => $c['lang'] ?? '', 'host' => $c['host'] ?? '', 'params' => $c['params'] ?? null,
         'isp' => $c['isp'] ?? null, 'org' => $c['org'] ?? null, 'mobile' => $c['mobile'] ?? null, 'proxy' => $c['proxy'] ?? null, 'hosting' => $c['hosting'] ?? null,
         'tz' => $c['tz'] ?? null, 'lat' => $c['lat'] ?? null, 'lon' => $c['lon'] ?? null,
-        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'], 'chainFrom' => $c['chainFrom'] ?? null, 'events' => ($c['s2'] ?? '') !== '' ? ($GLOBALS['evByClick'][$c['s2']] ?? null) : null,
+        'placement' => $c['_placement'], 'campaign' => $c['_campaign'], 'conversion' => $c['_conv'], 'chainFrom' => $c['chainFrom'] ?? null,
+        'aff' => !empty($c['aff']) ? ['id' => (int) $c['aff']['id'], 'name' => $affNames[(int) $c['aff']['id']] ?? '', 'clickId' => $c['aff']['clickId'] ?? '', 'subs' => $c['aff']['subs'] ?? null] : null, 'events' => ($c['s2'] ?? '') !== '' ? ($GLOBALS['evByClick'][$c['s2']] ?? null) : null,
     ];
 }, $rows);
 
