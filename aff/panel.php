@@ -43,7 +43,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .side{position:fixed;inset:0 auto 0 0;width:244px;background:#fff;border-right:1px solid var(--line);color:#334155;display:flex;flex-direction:column;z-index:20}
   .side .lg{padding:20px 18px 14px;display:block} .side .lg img{width:100%;max-width:190px;height:auto;display:block}
   .nav{flex:1;overflow:auto;padding:6px 12px}
-  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#334155;font-weight:500;margin-bottom:3px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:5px;color:#334155;font-weight:500;margin-bottom:3px}
   .nav a:hover{background:#f1f5f9;color:var(--blue)} .nav a.on{background:var(--blue);color:#fff;font-weight:600}
   .nav svg,.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .me{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;gap:10px}
@@ -60,13 +60,13 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .kpi::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
   .kpi small{display:block;color:var(--muted);font-weight:600;font-size:12px} .kpi b{display:block;font-size:24px;margin-top:4px;color:var(--navy);font-variant-numeric:tabular-nums} .kpi span{font-size:11.5px;color:var(--muted)}
   .kpi.money b{color:var(--blue)}
-  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
-  .seg button{border:0;background:none;padding:7px 13px;border-radius:8px;cursor:pointer;color:#475569;font-weight:500}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px;gap:2px;flex-wrap:wrap}
+  .seg button{border:0;background:none;padding:7px 13px;border-radius:4px;cursor:pointer;color:#475569;font-weight:500}
   .seg button.on{background:var(--grad);color:#fff}
   table{width:100%;border-collapse:collapse} th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
   td{padding:10px;border-bottom:1px solid #eef2f7;vertical-align:top} td small{display:block;color:var(--muted);font-size:11.5px} .n{text-align:right;font-variant-numeric:tabular-nums} .tw{overflow-x:auto}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600} .pill.ok{background:#dcfce7;color:#166534} .pill.pe{background:#fef3c7;color:#92400e} .pill.no{background:#fee2e2;color:#991b1b} .pill.ev{background:#e0f2fe;color:#075985} .pill.gr{background:#f1f5f9;color:#475569}
-  .btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;padding:9px 15px;background:var(--grad);color:#fff;font-weight:600;cursor:pointer} .btn:disabled{opacity:.6;cursor:default}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:4px;padding:9px 15px;background:var(--grad);color:#fff;font-weight:600;cursor:pointer} .btn:disabled{opacity:.6;cursor:default}
   .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)} .btn.sm{padding:6px 11px;font-size:12.5px}
   label.f{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:12px} label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;outline:none}
   label.f input:focus,label.f select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,84,222,.14)} label.f small{display:block;font-weight:500;color:var(--muted);margin-top:4px}

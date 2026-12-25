@@ -186,7 +186,7 @@ function aff_head($title) {
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} @media(max-width:560px){.row{grid-template-columns:1fr}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .chips label{margin:0;font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
   .chips input{width:auto;margin:0} .chips label:has(input:checked){border-color:var(--blue);background:#eff6ff;color:var(--blue)}
-  .btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin-top:6px}
+  .btn{display:block;width:100%;padding:12px;border:0;border-radius:4px;background:var(--blue);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin-top:6px}
   .btn:hover{filter:brightness(1.05)} .btn:disabled{opacity:.6;cursor:default}
   .msg{border-radius:10px;padding:11px 13px;font-size:13.5px;margin:0 0 16px} .msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca} .msg.ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0} .msg.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
   .alt{text-align:center;margin:18px 0 0;font-size:14px;color:var(--muted)} a{color:var(--blue);text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
