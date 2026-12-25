@@ -174,6 +174,8 @@ if ($a === 'clicks') {
     foreach ($myClicks() as $c) { $t = strtotime($c['ts'] ?? ''); if ($t >= $s0 && $t < $e0) $inRange[] = $c; }
     usort($inRange, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
     $n = count($inRange); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
+    $sum = ['valid' => 0, 'blocked' => 0];
+    foreach ($inRange as $c) { if (!empty($c['valid']) && !click_bot($c)) $sum['valid']++; else $sum['blocked']++; }
     $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
         'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
     $rows = [];
@@ -186,22 +188,25 @@ if ($a === 'clicks') {
             'device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'],
             'result' => $bot ? 'Bot' : (!empty($c['valid']) ? 'Valid' : ($reasons[(string) ($c['reason'] ?? '')] ?? 'Blocked'))];
     }
-    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => $rows]);
+    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => $rows, 'sum' => $sum]);
 }
 
 // ---------- conversions ----------
 if ($a === 'conversions') {
     $page = max(1, (int) ($_GET['page'] ?? 1)); $kind = in_array($_GET['kind'] ?? '', ['sale', 'event'], true) ? $_GET['kind'] : '';
-    $rows = [];
+    $rows = []; $sum = ['sales' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'partials' => 0, 'earned' => 0.0];
     foreach ($myLedger() as $r) {
         $t = strtotime($r['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
+        if (($r['kind'] ?? '') === 'sale') { $sum['sales']++; $st = (string) ($r['status'] ?? ''); if (isset($sum[$st])) $sum[$st]++; if ($st === 'approved') $sum['earned'] += (float) ($r['payout'] ?? 0); }
+        else $sum['partials']++;
         if ($kind !== '' && $r['kind'] !== $kind) continue;
         $rows[] = ['ts' => $r['ts'], 'lastTs' => $r['lastTs'], 'id' => $r['id'], 'kind' => $r['kind'], 'event' => $r['event'], 'status' => $r['status'],
             'payout' => $r['payout'], 'offer' => $titleOf($r['offerId']), 'clickId' => $r['affClickId'], 'subs' => (object) $r['subs']];
     }
     usort($rows, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
     $n = count($rows); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
-    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => array_slice($rows, ($page - 1) * 50, 50)]);
+    $sum['earned'] = round($sum['earned'], 2);
+    out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => array_slice($rows, ($page - 1) * 50, 50), 'sum' => $sum]);
 }
 
 // ---------- postback ----------

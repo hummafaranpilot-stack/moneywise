@@ -286,7 +286,11 @@ const P = {
     rangeBar(() => P.clicks(1));
     let d; try { d = await api('clicks', { range, page: pg || 1 }); } catch (e) { return fail(e); }
     const subs = s => Object.entries(s || {}).map(([k, v]) => `${esc(k)}=${esc(v)}`).join(' · ');
-    $('app').innerHTML = `<div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Click ID · subs</th><th>Location</th><th>Device</th><th>Result</th></tr></thead><tbody>
+    const S = d.sum || { valid: 0, blocked: 0 }, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+    $('app').innerHTML = `<div class="kpis"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>in this range</span></div>
+      <div class="kpi"><small>Valid</small><b>${num(S.valid)}</b><span>${pct(S.valid, d.total)} of clicks</span></div>
+      <div class="kpi"><small>Blocked</small><b>${num(S.blocked)}</b><span>not US, caps, bots…</span></div></div>
+      <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Click ID · subs</th><th>Location</th><th>Device</th><th>Result</th></tr></thead><tbody>
       ${d.rows.map(c => `<tr><td>${esc(tfmt(c.ts))}</td><td>${esc(c.offer)}</td><td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${subs(c.subs)}</small></td>
         <td>${esc([c.city, c.region].filter(Boolean).join(', ') || c.country || '—')}</td><td>${esc(c.device)}<small>${esc(c.os)} · ${esc(c.browser)}</small></td>
         <td><span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No clicks in this range.</div>'}</div>${pager(d, 'clicks')}</div>`;
@@ -297,7 +301,12 @@ const P = {
     rangeBar(() => P.conversions(1, kind));
     let d; try { d = await api('conversions', { range, page: pg || 1, kind }); } catch (e) { return fail(e); }
     P._kind = kind;
-    $('app').innerHTML = `<div class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Conversions <small>${num(d.total)} in this range</small><span class="seg" id="ck" style="margin-left:auto">${[['', 'All'], ['sale', 'Sales'], ['event', 'Partials']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}">${l}</button>`).join('')}</span></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Type</th><th>Status</th><th class="n">Payout</th><th>Click ID · subs</th><th>Transaction</th></tr></thead><tbody>
+    const S = d.sum || {};
+    $('app').innerHTML = `<div class="kpis"><div class="kpi"><small>Sales</small><b>${num(S.sales || 0)}</b><span>in this range</span></div>
+      <div class="kpi"><small>Approved</small><b>${num(S.approved || 0)}</b><span>${num(S.pending || 0)} pending · ${num(S.declined || 0)} declined</span></div>
+      <div class="kpi"><small>Partials</small><b>${num(S.partials || 0)}</b><span>form filled, bundle selected…</span></div>
+      <div class="kpi money"><small>Earned</small><b>${money(S.earned || 0)}</b><span>approved sales</span></div></div>
+      <div class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Conversions <small>${num(d.total)} in this range</small><span class="seg" id="ck" style="margin-left:auto">${[['', 'All'], ['sale', 'Sales'], ['event', 'Partials']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}">${l}</button>`).join('')}</span></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Type</th><th>Status</th><th class="n">Payout</th><th>Click ID · subs</th><th>Transaction</th></tr></thead><tbody>
       ${d.rows.map(c => `<tr><td>${esc(tfmt(c.ts))}${c.lastTs !== c.ts ? `<small>updated ${esc(tfmt(c.lastTs))}</small>` : ''}</td><td>${esc(c.offer)}</td><td>${c.kind === 'sale' ? '<b>Sale</b>' : `<span class="pill ev">${esc(evName(c.event))}</span>`}</td>
         <td>${c.kind === 'sale' ? pill(c.status) : '<span class="muted">—</span>'}</td><td class="n">${c.kind === 'sale' ? `<b>${money(c.payout)}</b>` : '—'}</td>
         <td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${Object.entries(c.subs || {}).map(([k, v]) => esc(k + '=' + v)).join(' · ')}</small></td><td class="mono">${esc(c.id)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No conversions in this range.</div>'}</div>${pager(d, 'conversions')}</div>`;
