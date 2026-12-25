@@ -113,6 +113,11 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .vchart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:0} .vchart i{display:block;width:100%;background:var(--blue);border-radius:5px 5px 0 0} .vchart span{position:absolute;bottom:-20px;left:0;font-size:11px;color:var(--muted);white-space:nowrap}
   .brks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px} .brks .card{margin:0} .bk{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-size:14px} .bk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bk em{font-style:normal;font-size:12px;color:var(--muted);width:38px;text-align:right}
   .brk .bar{height:6px;margin-top:5px} .brk .bar i{background:var(--blue)} @media(max-width:900px){.brks{grid-template-columns:1fr}}
+  .ckp{font-size:13px} .ckp .card{padding:14px 16px;margin-bottom:12px;border-radius:12px} .ckp .card h3{font-size:14px;margin:0 0 6px} .ckp .card h3 small{font-size:11.5px}
+  .ckp .kpis{gap:10px;margin-bottom:12px} .ckp .kpi{padding:10px 14px;border-radius:12px} .ckp .kpi small{font-size:11.5px} .ckp .kpi b{font-size:20px;margin:2px 0} .ckp .kpi span{font-size:11.5px}
+  .ckp .vchart{height:120px;padding-bottom:18px} .ckp .vchart span{font-size:10px;bottom:-17px}
+  .ckp .brks{gap:12px;margin-bottom:12px} .ckp .bk{font-size:12.5px;margin-top:8px} .ckp .bk em{font-size:11px} .ckp .brk .bar{height:4px;margin-top:4px} .ckp .brk .empty{padding:12px 6px;font-size:12px}
+  .ckp th{font-size:10.5px;padding:7px 8px} .ckp td{padding:7px 8px;font-size:12.5px} .ckp td small{font-size:11px} .ckp .ck-of img{width:26px;height:26px} .ckp .br-ic,.ckp .br-ic svg{width:22px;height:22px} .ckp .ck-dv>svg{width:16px;height:16px}
   .kpl{grid-template-columns:repeat(4,1fr)} .kpl .kpi{border-radius:14px;padding:16px 20px} .kpl .kpi::before{display:none} .kpl .kpi b{font-size:28px;margin:6px 0 4px} .kpl .kpi span{font-size:12.5px}
   @media(max-width:900px){.kpl{grid-template-columns:repeat(2,1fr)}}
   .br-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px} .br-ic svg{width:28px;height:28px;display:block}
@@ -327,7 +332,7 @@ const P = {
     let d; try { d = await api('clicks', { range, page: pg || 1 }); } catch (e) { return fail(e); }
     const subs = s => Object.entries(s || {}).map(([k, v]) => `${esc(k)}=${esc(v)}`).join(' · ');
     const S = d.sum || {}, pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + '%';
-    $('app').innerHTML = `<div class="kpis kpl"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>${num(S.uniqueIps || 0)} unique IPs</span></div>
+    $('app').innerHTML = `<div class="ckp"><div class="kpis kpl"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>${num(S.uniqueIps || 0)} unique IPs</span></div>
       <div class="kpi"><small>Blocked</small><b>${num(S.blocked || 0)}</b><span>${pct(S.blocked || 0, d.total)} of total</span></div>
       <div class="kpi"><small>Bots</small><b>${num(S.bots || 0)}</b><span>${pct(S.bots || 0, d.total)} of total</span></div>
       <div class="kpi"><small>Converted</small><b>${num(S.converted || 0)}</b><span>${pct(S.converted || 0, S.valid || 0)} of valid</span></div></div>
@@ -345,7 +350,7 @@ const P = {
         <td style="white-space:nowrap"><span class="ck-dv">${DEVI[c.device] || DEVI.Desktop}<span>${esc(c.device)}<small>${esc([c.os, t.model].filter(Boolean).join(' · '))}</small></span></span></td>
         <td><span class="br-ic" title="${esc([c.browser, c.app ? 'in ' + c.app + ' app' : ''].filter(Boolean).join(' · '))}">${BR[brKey(c)]}</span></td>
         <td><span class="mono">${esc(t.ip || '—')}</span><small>${esc(t.isp || '')}</small></td>
-        <td><span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">No clicks in this range.</div>'}</div>${pager(d, 'clicks')}</div>`;
+        <td><span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">No clicks in this range.</div>'}</div>${pager(d, 'clicks')}</div></div>`;
     document.querySelectorAll('.ck-r').forEach(tr => tr.onclick = () => P.clickInfo(d.rows[+tr.dataset.i]));
   },
 
