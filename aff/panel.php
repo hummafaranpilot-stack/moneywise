@@ -60,6 +60,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .kpi::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
   .kpi small{display:block;color:var(--muted);font-weight:600;font-size:12px} .kpi b{display:block;font-size:24px;margin-top:4px;color:var(--navy);font-variant-numeric:tabular-nums} .kpi span{font-size:11.5px;color:var(--muted)}
   .kpi.money b{color:var(--blue)}
+  .rg-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end} .rg-c{display:inline-flex;align-items:center;gap:6px} .rg-c[hidden]{display:none} .rg-c input{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px} .rg-c .btn{padding:8px 14px}
   .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px;gap:2px;flex-wrap:wrap}
   .seg button{border:0;background:none;padding:7px 13px;border-radius:4px;cursor:pointer;color:#475569;font-weight:500}
   .seg button.on{background:var(--grad);color:#fff}
@@ -123,7 +124,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .dch-g{position:relative;display:flex;align-items:stretch;height:150px;margin-bottom:22px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%} .dch-g>small{position:absolute;left:0;top:-2px;font-size:10.5px;color:var(--muted)}
   .dch-c{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;cursor:default} .dch-c:hover::before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #94a3b8;pointer-events:none} .dch-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .dch-c>b{position:absolute;z-index:2;left:50%;width:8px;height:8px;margin:0 0 -4px -4px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--blue);display:none} .dch-c:hover>b{display:block}
-  .dch-c>span{position:absolute;top:100%;left:0;margin-top:5px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .dch-c>span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-size:10.5px;color:var(--muted);white-space:nowrap}
   .dch-c:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#010b20;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
   .dch-c:first-child:hover::after{left:0;transform:none} .dch-c:last-child:hover::after{left:auto;right:0;transform:none}
   .kpl{grid-template-columns:repeat(4,1fr)} .kpl .kpi{border-radius:14px;padding:16px 20px} .kpl .kpi::before{display:none} .kpl .kpi b{font-size:28px;margin:6px 0 4px} .kpl .kpi span{font-size:12.5px}
@@ -178,15 +179,21 @@ const EV = { lead: 'Form filled', prospect: 'Form filled', bundle: 'Bundle selec
 const evName = k => EV[k] || (k ? k[0].toUpperCase() + k.slice(1) : '');
 const pill = st => `<span class="pill ${st === 'approved' ? 'ok' : st === 'declined' ? 'no' : 'pe'}">${esc(st)}</span>`;
 async function api(a, q, body) {
+  if (q && q.range === 'custom') q = Object.assign({ from: sessionStorage.getItem('tna-from') || '', to: sessionStorage.getItem('tna-to') || '' }, q);
   const r = await fetch('/aff/api.php?' + new URLSearchParams(Object.assign({ a }, q || {})), body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': B.csrf }, body: JSON.stringify(body) } : {});
   if (r.status === 401) { location.href = '/login'; throw new Error('Logged out'); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')'); return j;
 }
-const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['this_week', 'This week'], ['last_week', 'Last week'], ['7d', '7 days'], ['30d', '30 days']];
+const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['this_week', 'This week'], ['last_week', 'Last week'], ['7d', '7 days'], ['30d', '30 days'], ['custom', 'Custom']];
 let range = sessionStorage.getItem('tna-range') || 'today';
 function rangeBar(onPick) {
-  $('tools').innerHTML = `<div class="seg" id="rg">${RANGES.map(([k, l]) => `<button type="button" data-r="${k}" class="${k === range ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  $('rg').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; range = b.dataset.r; sessionStorage.setItem('tna-range', range); document.querySelectorAll('#rg button').forEach(x => x.classList.toggle('on', x === b)); onPick(); };
+  if (!RANGES.some(([k]) => k === range)) range = 'today';
+  const ymd = d => d.toISOString().slice(0, 10), td = new Date();
+  if (!sessionStorage.getItem('tna-to')) { sessionStorage.setItem('tna-to', ymd(td)); sessionStorage.setItem('tna-from', ymd(new Date(td - 6 * 864e5))); }
+  $('tools').innerHTML = `<div class="rg-w"><span class="rg-c" id="rgc"${range === 'custom' ? '' : ' hidden'}><input type="date" id="rgf" value="${sessionStorage.getItem('tna-from')}"><span class="muted">to</span><input type="date" id="rgt" value="${sessionStorage.getItem('tna-to')}"><button type="button" class="btn" id="rga">Apply</button></span>
+    <div class="seg" id="rg">${RANGES.map(([k, l]) => `<button type="button" data-r="${k}" class="${k === range ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+  $('rg').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; range = b.dataset.r; sessionStorage.setItem('tna-range', range); document.querySelectorAll('#rg button').forEach(x => x.classList.toggle('on', x === b)); $('rgc').hidden = range !== 'custom'; onPick(); };
+  $('rga').onclick = () => { if (!$('rgf').value || !$('rgt').value) return; sessionStorage.setItem('tna-from', $('rgf').value); sessionStorage.setItem('tna-to', $('rgt').value); onPick(); };
 }
 const fail = e => { $('app').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; };
 
@@ -224,28 +231,28 @@ const agoT = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
 const CH_C = ['var(--blue)', '#a9c4f5'];
 const dchart = (title, ser, byDay, A, B, CH_C = ['var(--blue)', '#a9c4f5']) => {
   const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
-  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const lab = k => byDay ? dl(k) : hl(k), tip = k => byDay ? dl(k) : hl(k).replace(' ', ':00 ') + ' – ' + hl((+k + 1) % 24).replace(' ', ':00 ');
   const sa = ser.reduce((x, r) => x + (r[A[0]] || 0), 0), sb = ser.reduce((x, r) => x + (r[B[0]] || 0), 0), pk = Math.max(0, ...ser.map(r => Math.max(r[A[0]] || 0, r[B[0]] || 0))), mx = Math.max(1, pk);
   const step = ser.length > 16 ? Math.ceil(ser.length / 12) : 1;
   return `<div class="dch"><div class="dch-h"><b>${title}</b><span><i style="background:${CH_C[0]}"></i>${A[1]} ${num(sa)}</span><span><i style="background:${CH_C[1]}"></i>${B[1]} ${num(sb)}</span><em>peak ${num(pk)}</em></div>
-    <div class="dch-g"><small>${num(mx)}</small>${(() => { const n = ser.length, y = v => 100 - (v || 0) / mx * 96, pts = k => ser.map((r, i) => `${i + .5},${y(r[k])}`).join(' ');
-      return `<svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(A[0])} ${n - .5},100" fill="${CH_C[0]}" opacity=".12"/><polyline points="${pts(B[0])}" fill="none" stroke="${CH_C[1]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(A[0])}" fill="none" stroke="${CH_C[0]}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; })()}
-      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}"><b style="bottom:${(r[A[0]] || 0) / mx * 96}%;background:${CH_C[0]}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
+    <div class="dch-g"><small>${num(mx)}</small>${(() => { const n = ser.length, m = Math.max(1, ser.filter(r => !r.future).length), y = v => 100 - (v || 0) / mx * 96, pts = k => ser.slice(0, m).map((r, i) => `${i + .5},${y(r[k])}`).join(' ');
+      return `<svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(A[0])} ${m - .5},100" fill="${CH_C[0]}" opacity=".12"/><polyline points="${pts(B[0])}" fill="none" stroke="${CH_C[1]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(A[0])}" fill="none" stroke="${CH_C[0]}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; })()}
+      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}">${r.future ? '' : `<b style="bottom:${(r[A[0]] || 0) / mx * 96}%;background:${CH_C[0]}"></b>`}<span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
 };
 // Clicks (blue, left scale) and conversions (green, right scale) in one line graph.
 const cchart = (ser, byDay) => {
   const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
-  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const lab = k => byDay ? dl(k) : hl(k), tip = k => byDay ? dl(k) : hl(k).replace(' ', ':00 ') + ' – ' + hl((+k + 1) % 24).replace(' ', ':00 ');
   const C = r => (r.sales || 0) + (r.pending || 0), V = r => r.valid || 0, n = ser.length;
   const sc = ser.reduce((x, r) => x + V(r), 0), sv = ser.reduce((x, r) => x + C(r), 0), mc = Math.max(1, ...ser.map(V)), mv = Math.max(1, ...ser.map(C));
   const step = n > 16 ? Math.ceil(n / 12) : 1, G = '#16a34a';
-  const pts = (f, mx) => ser.map((r, i) => `${i + .5},${100 - f(r) / mx * 96}`).join(' ');
+  const m = Math.max(1, ser.filter(r => !r.future).length), pts = (f, mx) => ser.slice(0, m).map((r, i) => `${i + .5},${100 - f(r) / mx * 96}`).join(' ');
   return `<div class="dch"><div class="dch-h"><span><i style="background:var(--blue)"></i>Clicks ${num(sc)}</span><span><i style="background:${G}"></i>Conversions ${num(sv)}</span></div>
     <div class="dch-g"><small>${num(mc)}</small><small style="left:auto;right:0;color:${G}">${num(mv)}</small>
-      <svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(V, mc)} ${n - .5},100" fill="var(--blue)" opacity=".10"/><polyline points="${pts(V, mc)}" fill="none" stroke="var(--blue)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(C, mv)}" fill="none" stroke="${G}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(V(r))} clicks · ${num(C(r))} conversions"><b style="bottom:${V(r) / mc * 96}%;background:var(--blue)"></b><b style="bottom:${C(r) / mv * 96}%;background:${G};box-shadow:0 0 0 1px ${G}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
+      <svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(V, mc)} ${m - .5},100" fill="var(--blue)" opacity=".10"/><polyline points="${pts(V, mc)}" fill="none" stroke="var(--blue)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(C, mv)}" fill="none" stroke="${G}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(V(r))} clicks · ${num(C(r))} conversions">${r.future ? '' : `<b style="bottom:${V(r) / mc * 96}%;background:var(--blue)"></b>`}${r.future ? '' : `<b style="bottom:${C(r) / mv * 96}%;background:${G};box-shadow:0 0 0 1px ${G}"></b>`}<span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
 };
 // Breakdown cards: [title, subtitle, group key, empty text].
 const brkGrid = (B, defs, col) => `<div class="brks">${defs.map(([t, sub, g, empty]) => { const e = Object.entries((B || {})[g] || {}), tot = e.reduce((a, [, n]) => a + n, 0);

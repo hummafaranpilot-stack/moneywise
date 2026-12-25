@@ -67,9 +67,30 @@ function aff_range($r, $tz) {
         default: return [$t0, $now, false];
     }
 }
-$range = in_array($_GET['range'] ?? '', ['today', 'yesterday', 'this_week', 'last_week', '7d', '30d'], true) ? $_GET['range'] : 'today';
+$range = in_array($_GET['range'] ?? '', ['today', 'yesterday', 'this_week', 'last_week', '7d', '30d', 'custom'], true) ? $_GET['range'] : 'today';
 [$rs, $re, $byDay] = aff_range($range, $tz);
+// Custom: ?from=YYYY-MM-DD&to=YYYY-MM-DD in the affiliate's zone (up to a year, never past now).
+if ($range === 'custom') {
+    $ok = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v);
+    $f = $ok($_GET['from'] ?? null) ? new DateTimeImmutable($_GET['from'], $tz) : (new DateTimeImmutable('now', $tz))->setTime(0, 0)->modify('-6 days');
+    $t = $ok($_GET['to'] ?? null) ? new DateTimeImmutable($_GET['to'], $tz) : (new DateTimeImmutable('now', $tz))->setTime(0, 0);
+    if ($t < $f) [$f, $t] = [$t, $f];
+    if ($f < $t->modify('-365 days')) $f = $t->modify('-365 days');
+    $rs = $f; $nowT = new DateTimeImmutable('now', $tz); $re = min($t->modify('+1 day'), $nowT); if ($re < $rs) $re = $rs;
+    $byDay = $f != $t;
+}
 $s0 = $rs->getTimestamp(); $e0 = $re->getTimestamp();
+// The chart shows the whole period (this week runs to Sunday, today to 11 PM); buckets after now are marked future.
+$reD = $re->setTime(0, 0);
+$ce = $range === 'this_week' ? $rs->modify('+7 days')->getTimestamp() : ($reD == $re ? $re->getTimestamp() : $reD->modify('+1 day')->getTimestamp());
+$chartOut = function ($ser) use ($byDay, $rs, $tz) {
+    $now = time(); $o = [];
+    foreach ($ser as $k => $v) {
+        $st = $byDay ? (new DateTimeImmutable((string) $k, $tz))->getTimestamp() : $rs->modify('+' . (int) $k . ' hours')->getTimestamp();
+        $o[] = ['key' => (string) $k, 'future' => $st > $now] + $v;
+    }
+    return $o;
+};
 
 $myClicks = function () use ($myId) {
     $l = [];
@@ -84,7 +105,7 @@ if ($a === 'dashboard') {
     $tot = ['clicks' => 0, 'bots' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0, 'events' => []];
     $per = []; $series = [];
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
-    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'valid' => 0, 'invalid' => 0, 'sales' => 0, 'pending' => 0, 'earned' => 0.0];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $ce; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'valid' => 0, 'invalid' => 0, 'sales' => 0, 'pending' => 0, 'earned' => 0.0];
     else for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['clicks' => 0, 'valid' => 0, 'invalid' => 0, 'sales' => 0, 'pending' => 0, 'earned' => 0.0];
     $offsD = aff_offers_by_id();
     $row = function ($asId) use (&$per, $byAs, $titleOf, $offsD, $imgUrl) {
@@ -113,7 +134,7 @@ if ($a === 'dashboard') {
     $tot['epc'] = $tot['valid'] ? round($tot['earned'] / $tot['valid'], 2) : 0;
     $tot['events'] = (object) $tot['events']; $tot['earned'] = round($tot['earned'], 2); $tot['pendingUsd'] = round($tot['pendingUsd'], 2);
     out(['range' => $range, 'tz' => $tz->getName(), 'byDay' => $byDay, 'totals' => $tot, 'offers' => $per,
-        'series' => array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($series), array_values($series))]);
+        'series' => $chartOut($series)]);
 }
 
 // ---------- offers (marketplace) ----------
@@ -199,7 +220,7 @@ if ($a === 'clicks') {
     // Chart (valid / blocked per hour or per day) and breakdowns for the whole range.
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
     $chart = [];
-    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['valid' => 0, 'blocked' => 0];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $ce; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['valid' => 0, 'blocked' => 0];
     else for ($h = 0; $h < 24; $h++) $chart[(string) $h] = ['valid' => 0, 'blocked' => 0];
     $brk = ['device' => [], 'os' => [], 'browser' => [], 'app' => [], 'states' => [], 'offers' => [], 'isp' => [], 'blocked' => [], 'bots' => []];
     $inc = function ($g, $k) use (&$brk) { $k = (string) $k; if ($k === '') return; $brk[$g][$k] = ($brk[$g][$k] ?? 0) + 1; };
@@ -213,7 +234,7 @@ if ($a === 'clicks') {
         if ($bt) $inc('bots', $bt); elseif (!$ok) $inc('blocked', $reasonsAll[(string) ($c['reason'] ?? '')] ?? 'Blocked');
     }
     foreach ($brk as &$g) { arsort($g); $g = array_slice($g, 0, 8, true); } unset($g);
-    $sum['chart'] = array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($chart), array_values($chart)); $sum['byDay'] = $byDay; $sum['brk'] = $brk;
+    $sum['chart'] = $chartOut($chart); $sum['byDay'] = $byDay; $sum['brk'] = $brk;
     $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
         'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
     $rows = []; $offs = aff_offers_by_id();
@@ -240,7 +261,7 @@ if ($a === 'conversions') {
     $page = max(1, (int) ($_GET['page'] ?? 1)); $kind = in_array($_GET['kind'] ?? '', ['sale', 'event'], true) ? $_GET['kind'] : '';
     $rows = []; $sum = ['sales' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'partials' => 0, 'earned' => 0.0];
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G'); $chart = [];
-    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['approved' => 0, 'pending' => 0];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $ce; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['approved' => 0, 'pending' => 0];
     else for ($h = 0; $h < 24; $h++) $chart[(string) $h] = ['approved' => 0, 'pending' => 0];
     require_once __DIR__ . '/../includes/ua.php';
     $clk = []; foreach ($myClicks() as $c) if (!empty($c['s2'])) $clk[$c['s2']] = $c;
@@ -267,7 +288,7 @@ if ($a === 'conversions') {
     $n = count($rows); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
     foreach ($brk as &$g) { arsort($g); $g = array_slice($g, 0, 8, true); } unset($g);
     $sum['earned'] = round($sum['earned'], 2); $sum['byDay'] = $byDay; $sum['brk'] = $brk;
-    $sum['chart'] = array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($chart), array_values($chart));
+    $sum['chart'] = $chartOut($chart);
     out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => array_slice($rows, ($page - 1) * 50, 50), 'sum' => $sum]);
 }
 
