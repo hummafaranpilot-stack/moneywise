@@ -233,6 +233,20 @@ const dchart = (title, ser, byDay, A, B) => {
       return `<svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(A[0])} ${n - .5},100" fill="${CH_C[0]}" opacity=".12"/><polyline points="${pts(B[0])}" fill="none" stroke="${CH_C[1]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(A[0])}" fill="none" stroke="${CH_C[0]}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; })()}
       ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}"><b style="bottom:${(r[A[0]] || 0) / mx * 96}%;background:${CH_C[0]}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
 };
+// Clicks (blue, left scale) and conversions (green, right scale) in one line graph.
+const cchart = (ser, byDay) => {
+  const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const lab = k => byDay ? dl(k) : hl(k), tip = k => byDay ? dl(k) : hl(k).replace(' ', ':00 ') + ' – ' + hl((+k + 1) % 24).replace(' ', ':00 ');
+  const C = r => (r.sales || 0) + (r.pending || 0), V = r => r.valid || 0, n = ser.length;
+  const sc = ser.reduce((x, r) => x + V(r), 0), sv = ser.reduce((x, r) => x + C(r), 0), mc = Math.max(1, ...ser.map(V)), mv = Math.max(1, ...ser.map(C));
+  const step = n > 16 ? Math.ceil(n / 12) : 1, G = '#16a34a';
+  const pts = (f, mx) => ser.map((r, i) => `${i + .5},${100 - f(r) / mx * 96}`).join(' ');
+  return `<div class="dch"><div class="dch-h"><span><i style="background:var(--blue)"></i>Clicks ${num(sc)}</span><span><i style="background:${G}"></i>Conversions ${num(sv)}</span></div>
+    <div class="dch-g"><small>${num(mc)}</small><small style="left:auto;right:0;color:${G}">${num(mv)}</small>
+      <svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(V, mc)} ${n - .5},100" fill="var(--blue)" opacity=".10"/><polyline points="${pts(V, mc)}" fill="none" stroke="var(--blue)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(C, mv)}" fill="none" stroke="${G}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(V(r))} clicks · ${num(C(r))} conversions"><b style="bottom:${V(r) / mc * 96}%;background:var(--blue)"></b><b style="bottom:${C(r) / mv * 96}%;background:${G};box-shadow:0 0 0 1px ${G}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
+};
 const P = {
   async dashboard() {
     rangeBar(() => P.dashboard());
@@ -248,7 +262,7 @@ const P = {
         ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending')}
         ${kpi('Conversion rate', (t.valid ? Math.round(conv / t.valid * 1000) / 10 : 0) + '%', 'conversions ÷ valid clicks')}
       </div>
-      <div class="card"><h3>Activity <small>${d.byDay ? 'Per day' : 'Per hour'} · ${esc(B.tz)}</small></h3>${dchart('Clicks', d.series, d.byDay, ['valid', 'Valid'], ['invalid', 'Invalid'])}${dchart('Conversions', d.series, d.byDay, ['sales', 'Approved'], ['pending', 'Pending'])}</div>
+      <div class="card"><h3>Activity <small>${d.byDay ? 'Per day' : 'Per hour'} · ${esc(B.tz)}</small></h3>${cchart(d.series, d.byDay)}</div>
       <div class="card"><h3>By offer</h3><div class="tw">${d.offers.length ? `<table><thead><tr><th>Offer</th><th class="n">Clicks</th>${evKeys.map(k => `<th class="n">${esc(evName(k))}</th>`).join('')}<th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">CR</th><th class="n">Earnings</th></tr></thead><tbody>
         ${d.offers.map(o => `<tr><td><span class="ck-of">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : ''}<span><b>${esc(o.title)}</b><small class="mono">${esc(o.code)}</small></span></span></td><td class="n">${num(o.valid)}<small>${num(o.clicks)} total</small></td>${evKeys.map(k => `<td class="n">${num((o.events || {})[k] || 0)}</td>`).join('')}<td class="n">${num(o.approved)}</td><td class="n">${num(o.pending)}</td><td class="n">${num(o.declined)}</td><td class="n">${o.cr}%</td><td class="n"><b>${money(o.earned)}</b></td></tr>`).join('')}
         </tbody></table>` : '<div class="empty">No traffic in this range yet. Get your links in <a href="/panel?p=links">Link Builder</a>.</div>'}</div></div>`;
