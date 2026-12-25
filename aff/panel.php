@@ -338,11 +338,11 @@ const P = {
         return `<div class="brks">${card('Device', '', 'device')}${card('Operating system', '', 'os')}${card('Browser', '', 'browser')}${card('Opened in app', "Ad apps' in-app browsers", 'app')}${card('Top states', 'Valid clicks', 'states')}${card('Offers', '', 'offers')}${card('ISP', '', 'isp')}${card('Blocked reasons', '', 'blocked', 'Nothing blocked.')}${card('Bots', 'Not counted as valid', 'bots', 'No bots.')}</div>`; })()}
       <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Click ID</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>
       ${d.rows.map((c, i) => { const t = c.det || {}, sb = Object.entries(c.subs || {}).filter(([k]) => k !== 'sub2').map(([k, v]) => esc(k + '=' + v)).join(' · ');
-        return `<tr class="ck-r" data-i="${i}" title="Click for details"><td><b class="tt">${esc(agoT(c.ts))}</b><small>${esc(tfmt(c.ts))}</small></td>
+        return `<tr class="ck-r" data-i="${i}" title="Click for details"><td style="white-space:nowrap"><b class="tt">${esc(agoT(c.ts))}</b><small>${esc(tfmt(c.ts))}</small></td>
         <td><span class="ck-of">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ''}<b>${esc(c.offer)}</b></span></td>
-        <td><span class="mono"><b>${esc(c.clickId || '—')}</b></span>${sb ? `<small class="mono">${sb}</small>` : ''}</td>
-        <td>${esc([c.city, c.region].filter(Boolean).join(', ') || c.country || '—')} <span class="muted">${esc(c.zip || '')}</span></td>
-        <td><span class="ck-dv">${DEVI[c.device] || DEVI.Desktop}<span>${esc(c.device)}<small>${esc([c.os, t.model].filter(Boolean).join(' · '))}</small></span></span></td>
+        <td><span class="mono"><b>${esc(c.clickId || '—')}</b></span></td>
+        <td style="white-space:nowrap">${esc([c.city, c.region].filter(Boolean).join(', ') || c.country || '—')} <span class="muted">${esc(c.zip || '')}</span></td>
+        <td style="white-space:nowrap"><span class="ck-dv">${DEVI[c.device] || DEVI.Desktop}<span>${esc(c.device)}<small>${esc([c.os, t.model].filter(Boolean).join(' · '))}</small></span></span></td>
         <td><span class="br-ic" title="${esc([c.browser, c.app ? 'in ' + c.app + ' app' : ''].filter(Boolean).join(' · '))}">${BR[brKey(c)]}</span></td>
         <td><span class="mono">${esc(t.ip || '—')}</span><small>${esc(t.isp || '')}</small></td>
         <td><span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">No clicks in this range.</div>'}</div>${pager(d, 'clicks')}</div>`;
