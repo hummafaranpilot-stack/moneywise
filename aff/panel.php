@@ -244,7 +244,7 @@ const P = {
     $('app').innerHTML = `<div class="card"><h3>Build your tracking link</h3>
       <div class="g3"><label class="f">Offer<select id="lb-o">${d.links.map(x => `<option value="${esc(x.code)}"${x.code === cur.code ? ' selected' : ''}>${esc(x.title)} · ${money(x.cpa)} CPA</option>`).join('')}</select></label>
       <label class="f">Click ID <small style="display:inline">(required, your tracker's macro)</small><input id="lb-c" value="{clickid}" placeholder="e.g. {clickid}"></label>
-      <label class="f">aff_id <small style="display:inline">(locked)</small><span style="position:relative;display:block"><input value="${esc(d.affId)}" readonly style="background:var(--bg);color:var(--muted);cursor:not-allowed;padding-right:34px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></label></div>
+      <label class="f">aff<span style="position:relative;display:block"><input value="${esc(d.affId)}" readonly style="background:var(--bg);color:var(--muted);cursor:not-allowed;padding-right:34px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></label></div>
       <div class="g3">${[1, 2, 3, 4, 5].map(i => `<label class="f">sub${i}<input data-sub="${i}" placeholder="optional"></label>`).join('')}</div>
       <label class="f" id="lb-vw" style="display:none">Landing page<select id="lb-v"></select></label>
       <label class="f" id="lb-plw" style="display:none"><span style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="lb-pl" style="width:auto;margin:0"> Show the pre-lander first</span></label>
@@ -260,7 +260,7 @@ const P = {
       const vs = x.variations || [];
       $('lb-vw').style.display = vs.length ? '' : 'none';
       if ($('lb-v').dataset.for !== x.code) { $('lb-v').dataset.for = x.code; $('lb-v').innerHTML = vs.map(v => `<option value="${esc(v.key)}">${esc(v.name)}</option>`).join(''); }
-      const q = [['click_id', $('lb-c').value.trim()], ['aff_id', String(d.affId)]];
+      const q = [['click_id', $('lb-c').value.trim()], ['aff', String(d.affId)]];
       document.querySelectorAll('[data-sub]').forEach(i => { if (i.value.trim()) q.push(['sub' + i.dataset.sub, i.value.trim()]); });
       if (x.prelander && $('lb-pl').checked) q.push(['prelander', '1']);
 
