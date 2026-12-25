@@ -91,6 +91,9 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
   label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
   .st-save{display:flex;gap:8px;margin-top:6px}
+  .lb-code{font-size:13.5px;line-height:1.7} .lb-code .u-b{color:#cbd5e1} .lb-code .u-s{color:#64748b} .lb-code .u-k{color:#60a5fa;font-weight:600} .lb-code .u-k.own{color:#c4b5fd} .lb-code .u-m{color:#fbbf24;font-weight:600} .lb-code .u-v{color:#4ade80;font-weight:600} .lb-code .u-o{color:#c4b5fd;font-weight:600}
+  .lb-leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)} .lb-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .lb-leg i.u-b{background:#94a3b8} .lb-leg i.u-k{background:#60a5fa} .lb-leg i.u-m{background:#fbbf24} .lb-leg i.u-v{background:#4ade80} .lb-leg i.u-o{background:#c4b5fd}
   .pb-ro{margin-top:12px} .pb-ro small{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
   .lp-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column} .lp-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)} .lp-list li:first-child{border-top:0;padding-top:2px}
   .lp-list .lp-n{width:22px;height:22px;border-radius:50%;background:#eef4ff;color:var(--blue);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none} .lp-list b{flex:1;font-size:14px;margin:0!important} .lp-list a{font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -244,7 +247,8 @@ const P = {
       <div class="g3">${[1, 2, 3, 4, 5].map(i => `<label class="f">sub${i}<input data-sub="${i}" placeholder="optional"></label>`).join('')}</div>
       <label class="f" id="lb-vw" style="display:none">Landing page<select id="lb-v"></select></label>
       <label class="f" id="lb-plw" style="display:none"><span style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="lb-pl" style="width:auto;margin:0"> Show the pre-lander first</span></label>
-      <div class="code" id="lb-out"></div>
+      <div class="code lb-code" id="lb-out"></div>
+      <div class="lb-leg"><span><i class="u-b"></i>Link</span><span><i class="u-k"></i>Parameter</span><span><i class="u-m"></i>Macro (your tracker fills it)</span><span><i class="u-v"></i>Fixed value</span><span><i class="u-o"></i>Landing page / pre-lander</span></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="lb-copy">Copy link</button><span class="muted" id="lb-cap" style="align-self:center"></span></div></div>
       <div class="card"><h3>How it works</h3><div class="muted" style="font-size:13px;line-height:1.7">
         Put your tracker's click id macro in <b>click_id</b>. We send it back in your postback as <span class="mono">{click_id}</span>, together with sub1 to sub5.<br>
@@ -263,7 +267,13 @@ const P = {
       const enc = v => encodeURIComponent(v).replace(/%7B/gi, '{').replace(/%7D/gi, '}').replace(/%5B/gi, '[').replace(/%5D/gi, ']').replace(/%25/g, '%');
       const qs = q.filter(([, v]) => v !== '').map(([k, v]) => k + '=' + enc(v)).join('&');
       const url = d.base + x.code + (qs ? '?' + qs : '');
-      $('lb-out').textContent = url; $('lb-copy').dataset.u = url;
+      // The link in colours: base, parameter names, macros (filled by your tracker), fixed values, and our own switches.
+      const qi = url.indexOf('?');
+      $('lb-out').innerHTML = `<span class="u-b">${esc(qi < 0 ? url : url.slice(0, qi))}</span>` + (qi < 0 ? '' : '<span class="u-s">?</span>' + url.slice(qi + 1).split('&').map(p => {
+        const e = p.indexOf('='), k = p.slice(0, e), v = p.slice(e + 1), own = k === 'variant' || k === 'prelander';
+        return `<span class="u-k${own ? ' own' : ''}">${esc(k)}</span><span class="u-s">=</span><span class="${own ? 'u-o' : /[{[%]/.test(v) ? 'u-m' : 'u-v'}">${esc(v)}</span>`;
+      }).join('<span class="u-s">&amp;</span>'));
+      $('lb-copy').dataset.u = url;
       $('lb-cap').textContent = [x.terms ? 'Payout terms ' + x.terms : '', x.capDaily ? 'Daily cap ' + x.capDaily + ' sales' : '', x.capWeekly ? 'Weekly cap ' + x.capWeekly + ' sales' : ''].filter(Boolean).join(' · ');
     };
     $('app').oninput = build; $('app').onchange = build; build();
