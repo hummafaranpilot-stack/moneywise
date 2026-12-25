@@ -125,16 +125,35 @@ if ($a === 'dashboard') {
 if ($a === 'offers') {
     $nets = networks_list(); $list = [];
     $mineBy = []; foreach ($mine as $x) $mineBy[$x['offerId']] = $x;
+    $reqBy = []; foreach (aff_requests() as $r) if ((int) $r['affId'] === $myId) $reqBy[$r['offerId']] = $r['status'];   // latest wins
     foreach ($offers as $oid => $o) {
         $as = $mineBy[$oid] ?? null;
         $shown = !empty($as) || !empty($meta[$oid]['shown']);
         if (!$shown || !aff_offer_runs($o, $nets) || offer_payout_number($o) <= 0) continue;
         $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o), 'pid' => $pubId($oid),
             'approved' => $as && $as['status'] === 'active', 'paused' => $as && $as['status'] !== 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null,
-            'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States'];
+            'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States',
+            'request' => $as ? null : ($reqBy[$oid] ?? null)];
     }
     usort($list, fn($x, $y) => [(int) $y['approved'], $y['cpa']] <=> [(int) $x['approved'], $x['cpa']]);
     out(['offers' => $list, 'telegram' => AFF_TELEGRAM, 'contact' => AFF_CONTACT, 'affId' => $myId]);
+}
+
+// ---------- apply for an offer ----------
+if ($a === 'apply' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (aff_hits('apply', 3600) >= 30) bad(429, 'Too many requests. Try again later.');
+    $k = (string) ($in['pid'] ?? ''); $oid = null;
+    foreach ($offers as $id => $o) if (hash_equals($pubId($id), $k)) $oid = $id;
+    if (!$oid || (empty($meta[$oid]['shown']))) bad(404, 'This offer is not available.');
+    foreach ($mine as $x) if ($x['offerId'] === $oid) bad(409, 'This offer is already yours.');
+    aff_hit('apply', 3600);
+    $dup = false;
+    db_update(AFF_REQUESTS_FILE, function ($l) use ($oid, $myId, &$dup) {
+        foreach ($l as $r) if ((int) $r['affId'] === $myId && $r['offerId'] === $oid && $r['status'] === 'pending') { $dup = true; return $l; }
+        $l[] = ['id' => 'rq_' . bin2hex(random_bytes(5)), 'affId' => $myId, 'offerId' => $oid, 'status' => 'pending', 'createdAt' => gmdate('c')];
+        return $l;
+    }) ?: bad(500, 'Could not save. Try again.');
+    out(['ok' => true, 'request' => 'pending']);
 }
 
 // ---------- link builder ----------

@@ -184,18 +184,24 @@ const P = {
   async offers() {
     let d; try { d = await api('offers'); } catch (e) { return fail(e); }
     let tab = 'all';
-    const msgTxt = o => `Hi, I'd like to run "${o.title}" (${o.pid}). My affiliate ID: ${d.affId}`;
-    const ask = o => d.telegram ? `https://t.me/${encodeURIComponent(d.telegram)}?text=${encodeURIComponent(msgTxt(o))}`
-      : `mailto:${d.contact}?subject=${encodeURIComponent('Offer request: ' + o.title)}&body=${encodeURIComponent(msgTxt(o))}`;
+    // Apply = a request to our team (no chat): the offer shows "Pending approval" until the admin approves it in the CRM.
+    const act = o => o.approved ? `<a class="btn sm" href="/panel?p=links&code=${encodeURIComponent(o.code)}">✓ Approved · Get link</a>`
+      : o.request === 'pending' ? '<span class="pill pe" style="padding:6px 11px">⏳ Pending approval</span>'
+      : `<button type="button" class="btn sm${o.request === 'rejected' ? ' ghost' : ''}" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Not approved · Apply again' : 'Apply'}</button>`;
+    const apply = async (pid, b) => {
+      if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+      try { await api('apply', {}, { pid }); const o = d.offers.find(x => x.pid === pid); if (o) o.request = 'pending'; toast('Request sent ✓ Our team will review it.'); draw(); if ($('ofm') && $('ofm').classList.contains('on') && o) view(o); }
+      catch (e) { toast(e.message); if (b) { b.disabled = false; b.textContent = 'Apply'; } }
+    };
     const draw = () => {
       const l = d.offers.filter(o => tab === 'all' || o.approved);
       $('tools').innerHTML = `<div class="seg" id="ot"><button type="button" data-t="all" class="${tab === 'all' ? 'on' : ''}">All Offers (${d.offers.length})</button><button type="button" data-t="approved" class="${tab === 'approved' ? 'on' : ''}">Approved Offers (${d.offers.filter(o => o.approved).length})</button></div>`;
       $('ot').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
       $('app').innerHTML = l.length ? `<div class="offers">${l.map((o, i) => `<div class="oc" data-oi="${d.offers.indexOf(o)}" title="View offer"><div class="im">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : '<div class="ph"></div>'}</div>
         <div class="bd"><b>${esc(o.title)}</b><div class="cpa">${money(o.cpa)} <small>CPA</small></div>
-        <div class="ft">${o.approved ? `<a class="btn sm" href="/panel?p=links&code=${encodeURIComponent(o.code)}">✓ Approved · Get link</a>` : `<a class="btn sm ghost" href="${esc(ask(o))}" target="_blank" rel="noopener">Request approval</a>`}</div></div></div>`).join('')}</div>`
+        <div class="ft">${act(o)}</div></div></div>`).join('')}</div>`
         : `<div class="card empty">${tab === 'approved' ? 'No approved offers yet. Pick one in All Offers and request approval.' : 'No offers right now. Check back soon.'}</div>`;
-      $('app').onclick = e => { if (e.target.closest('a, button')) return; const c = e.target.closest('[data-oi]'); if (c) view(d.offers[+c.dataset.oi]); };
+      $('app').onclick = e => { const ap = e.target.closest('[data-apply]'); if (ap) { apply(ap.dataset.apply, ap); return; } if (e.target.closest('a, button')) return; const c = e.target.closest('[data-oi]'); if (c) view(d.offers[+c.dataset.oi]); };
     };
     // Offer popup: big image, name, public offer ID, payout, GEO, caps, and Apply / Get link.
     const view = o => {
@@ -203,13 +209,13 @@ const P = {
       const caps = [o.capDaily ? o.capDaily + ' sales / day' : '', o.capWeekly ? o.capWeekly + ' sales / week' : ''].filter(Boolean).join(' · ');
       m.firstChild.innerHTML = `<button class="mx" data-x aria-label="Close">✕</button>
         <div class="mi">${o.image ? `<img src="${esc(o.image)}" alt="">` : '<div class="ph"></div>'}</div>
-        <div class="mb"><div class="mt">${o.approved ? '<span class="pill ok">Approved</span>' : o.paused ? '<span class="pill pe">Paused</span>' : '<span class="pill gr">Not approved yet</span>'}</div>
+        <div class="mb"><div class="mt">${o.approved ? '<span class="pill ok">Approved</span>' : o.paused ? '<span class="pill pe">Paused</span>' : o.request === 'pending' ? '<span class="pill pe">Pending approval</span>' : o.request === 'rejected' ? '<span class="pill no">Not approved</span>' : '<span class="pill gr">Not applied yet</span>'}</div>
           <h2>${esc(o.title)}</h2>
           <div class="mg"><div><small>Offer ID</small><b class="mono">${esc(o.pid)}</b><button class="cp" data-cp="${esc(o.pid)}" title="Copy">⧉</button></div><div><small>Payout</small><b class="pay">${money(o.cpa)} <span>CPA</span></b></div>
             <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div></div>
-          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `<a class="btn" href="${esc(ask(o))}" target="_blank" rel="noopener">Apply for this offer</a>`}<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a><button class="btn ghost" data-x>Close</button></div>
-          ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Applying opens a chat with our team on Telegram with the offer details filled in. Once approved, the offer moves to Approved Offers.</p>'}</div>`;
-      m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); };
+          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `${o.request === 'pending' ? '<span class="btn" style="opacity:.6;cursor:default">⏳ Pending approval</span>' : `<button type="button" class="btn" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Apply again' : 'Apply for this offer'}</button>`}`}<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a><button class="btn ghost" data-x>Close</button></div>
+          ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Our team reviews every request. Once approved, the offer moves to Approved Offers and you can get your tracking link.</p>'}</div>`;
+      m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); const ap = e.target.closest('[data-apply]'); if (ap) apply(ap.dataset.apply, ap); };
       m.classList.add('on');
     };
     draw();

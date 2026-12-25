@@ -136,3 +136,10 @@ function aff_finance($affId, $ledger = null, $payoutsAll = null, $terms = null) 
     return ['weeks' => array_reverse(array_values($weeks)), 'earned' => round($earned, 2), 'pendingUsd' => round($pending, 2), 'paid' => round($paid, 2),
         'balance' => round($earned - $paid, 2), 'due' => $due, 'min' => AFF_MIN_PAYOUT, 'payable' => $due >= AFF_MIN_PAYOUT, 'payouts' => array_reverse($payouts), 'terms' => $terms];
 }
+
+/**
+ * Offer requests, data/aff-requests.json: an affiliate presses Apply on an offer → { id, affId, offerId, status: pending |
+ * approved | rejected, createdAt, decidedAt }. The admin approves (which assigns the offer) or rejects it in the CRM.
+ */
+const AFF_REQUESTS_FILE = 'aff-requests.json';
+function aff_requests() { $l = db_read(AFF_REQUESTS_FILE, []); return is_array($l) ? $l : []; }

@@ -9,6 +9,8 @@
  *                           (again for the same pair = update it; a paused one becomes active again)
  * POST {action: "update", id, margin, capDaily, capWeekly}    change an assignment
  * POST {action: "pause" | "resume" | "remove", id}            stop / restart / take an offer away from an affiliate
+ * POST {action: "request_approve", id, margin, capDaily, capWeekly}   approve an affiliate's Apply (assigns the offer)
+ * POST {action: "request_reject", id}                         turn an Apply down
  *
  * The public link code of an assignment never changes, so the affiliate's links keep working after edits.
  */
@@ -46,7 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'hidden' => empty($meta[$id]['shown']), 'title' => (string) ($meta[$id]['title'] ?? ''), 'affiliates' => $count[$id] ?? 0];
     }
     usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
-    echo json_encode(['offers' => $list, 'assignments' => array_map($row, $assign), 'defaultMargin' => AFF_DEFAULT_MARGIN]);
+    $reqs = array_map(fn($r) => $r + ['offerName' => $offers[$r['offerId']]['name'] ?? $r['offerId'], 'offerPayout' => isset($offers[$r['offerId']]) ? offer_payout_number($offers[$r['offerId']]) : 0,
+        'affName' => $affs[(int) $r['affId']]['name'] ?? ('#' . $r['affId']), 'affTelegram' => $affs[(int) $r['affId']]['telegram'] ?? ''], aff_requests());
+    usort($reqs, fn($a, $b) => strcmp($b['createdAt'] ?? '', $a['createdAt'] ?? ''));
+    echo json_encode(['offers' => $list, 'assignments' => array_map($row, $assign), 'requests' => $reqs, 'defaultMargin' => AFF_DEFAULT_MARGIN]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'GET or POST');
@@ -92,6 +97,26 @@ if ($action === 'visibility') {
     exit;
 }
 
+// Approving an affiliate's Apply is an assign of that offer to them; the request is closed after it.
+$reqId = null;
+if ($action === 'request_approve' || $action === 'request_reject') {
+    $reqId = (string) ($in['id'] ?? ''); $req = null;
+    foreach (aff_requests() as $r) if (($r['id'] ?? '') === $reqId) $req = $r;
+    if (!$req) fail(404, 'Request not found');
+    if (($req['status'] ?? '') !== 'pending') fail(409, 'This request was already ' . ($req['status'] ?? 'handled'));
+    if ($action === 'request_reject') {
+        db_update(AFF_REQUESTS_FILE, function ($l) use ($reqId) { foreach ($l as &$r) if (($r['id'] ?? '') === $reqId) { $r['status'] = 'rejected'; $r['decidedAt'] = gmdate('c'); } unset($r); return $l; }) or fail(500, 'Could not save');
+        try {
+            require_once __DIR__ . '/includes/telegram.php';
+            if (isset($offers[$req['offerId']])) tg_notify_aff((int) $req['affId'], "ℹ️ Your request for <b>" . tg_h(aff_offer_title($offers[$req['offerId']], aff_offer_meta())) . "</b> was not approved this time. Message @TopNotchAdsSupport for details.");
+        } catch (Throwable $e) {}
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+    $in['affId'] = $req['affId']; $in['offerId'] = $req['offerId'];
+    $action = 'assign';
+}
+
 if ($action === 'assign') {
     $affId = (int) ($in['affId'] ?? 0); $oid = (string) ($in['offerId'] ?? '');
     if (!isset($affs[$affId])) fail(404, 'Affiliate not found');
@@ -111,6 +136,11 @@ if ($action === 'assign') {
         $l[] = $saved;
         return $l;
     }) or fail(500, 'Could not save');
+    // Close the request: this one, or any pending Apply of this affiliate for this offer (assigned from the profile instead).
+    db_update(AFF_REQUESTS_FILE, function ($l) use ($reqId, $affId, $oid) {
+        foreach ($l as &$r) if (($reqId && ($r['id'] ?? '') === $reqId) || (($r['status'] ?? '') === 'pending' && (int) $r['affId'] === $affId && $r['offerId'] === $oid)) { $r['status'] = 'approved'; $r['decidedAt'] = gmdate('c'); }
+        unset($r); return $l;
+    });
     // Telegram: tell the affiliate the offer is approved, with their CPA and a link to Link Builder.
     $tgSent = false;
     try {
