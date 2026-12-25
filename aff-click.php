@@ -1,6 +1,7 @@
 <?php
 /**
- * TopNotchAds affiliate tracking link:  https://track.topnotchads.com/<code>?click_id=...&sub1=...&sub5=...
+ * TopNotchAds affiliate tracking link:  https://topnotchads.com/t/<code>?click_id=...&sub1=...&sub5=...
+ * (track.topnotchads.com/<code> works too, if that subdomain is ever set up.)
  *
  * <code> is the assignment's public code (data/aff-assignments.json), never our offer id.
  * The affiliate's click_id and sub1–sub5 are kept with the click (so the conversion can be sent back to their
@@ -15,10 +16,10 @@
 require_once __DIR__ . '/includes/affiliates.php';
 
 // Only on the affiliate tracking domain (the two brands never link).
-if (!preg_match('/^track\.topnotchads\.com(:\d+)?$/i', (string) ($_SERVER['HTTP_HOST'] ?? ''))) { http_response_code(404); exit; }
+if (!preg_match('/^(www\.|track\.)?topnotchads\.com(:\d+)?$/i', (string) ($_SERVER['HTTP_HOST'] ?? ''))) { http_response_code(404); exit; }
 
 // The code comes from the path only (/<code>), never from a ?code= the visitor adds.
-$code = preg_match('#^/([a-z0-9]{8})/?$#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), $cm) ? $cm[1] : '';
+$code = preg_match('#^/(?:t/)?([a-z0-9]{8})/?$#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), $cm) ? $cm[1] : '';
 $in = $_GET;
 $clip = fn($v, $n) => is_string($v) ? mb_substr(mb_scrub($v, 'UTF-8'), 0, $n) : '';
 
