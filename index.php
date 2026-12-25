@@ -251,6 +251,13 @@ $offer = null;
 foreach (db_read('offers.json', []) as $o) {
     if (($o['id'] ?? '') === $offerId) { $offer = $o; break; }
 }
+// Variations (Edit Offer → Landing pages → Variations): ?variant=<key> sends the visitor to that variation's final link
+// instead of the Destination link. Unknown or no variant = the Destination link, as before.
+$variantKey = is_string($_GET['variant'] ?? null) ? $_GET['variant'] : '';
+if ($dest && $offer && $variantKey !== '') {
+    foreach ($offer['variations'] ?? [] as $vv) if (($vv['key'] ?? '') === $variantKey && preg_match('#^https?://#i', (string) ($vv['link'] ?? ''))) { $dest = $vv['link']; break; }
+}
+
 if ($offer && strtolower(trim($offer['network'] ?? '')) === 'mobidea') {
     $pubClickId = real_param('pub_click_id');
     $ourId = real_param('s2');
@@ -326,7 +333,7 @@ $incoming = $_GET;
 unset($incoming['offer']);
 // Our own switch, never passed on: ?prelander=1 shows the pre-lander, anything else redirects.
 $wantPrelander = (string) ($incoming['prelander'] ?? '') === '1';
-unset($incoming['prelander']);
+unset($incoming['prelander'], $incoming['variant']);   // our own switches, never passed on
 $merged = array_merge($destParams, $incoming, $forward);
 $query = http_build_query($merged);
 $scheme = $parts['scheme'] ?? 'https';

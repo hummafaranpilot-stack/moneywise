@@ -134,6 +134,7 @@ if ($a === 'offers') {
             'approved' => $as && $as['status'] === 'active', 'paused' => $as && $as['status'] !== 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null,
             'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States',
             'request' => $as ? null : ($reqBy[$oid] ?? null),
+            'variations' => array_map(fn($v) => ['key' => $v['key'], 'name' => $v['name']], $o['variations'] ?? []),
             'terms' => $as ? aff_terms(!empty($as['terms']) ? ['terms' => $as['terms']] : $me)['label'] : null];
     }
     usort($list, fn($x, $y) => [(int) $y['approved'], $y['cpa']] <=> [(int) $x['approved'], $x['cpa']]);
@@ -164,6 +165,7 @@ if ($a === 'links') {
         if ($x['status'] !== 'active' || !isset($offers[$x['offerId']])) continue;
         $o = $offers[$x['offerId']];
         $l[] = ['code' => $x['code'], 'title' => $titleOf($x['offerId']), 'cpa' => aff_cpa($o, $x['margin']), 'image' => $imgUrl($o),
+            'variations' => array_map(fn($v) => ['key' => $v['key'], 'name' => $v['name']], $o['variations'] ?? []),
             'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'], 'terms' => aff_terms(!empty($x['terms']) ? ['terms' => $x['terms']] : $me)['label'],
             'prelander' => ($o['prelander'] ?? '') === 'live' && is_file(__DIR__ . '/../prelanders/' . basename($o['id']) . '.html')];
     }
@@ -304,9 +306,12 @@ if ($a === 'preview') {
         $mineHas = (bool) array_filter($mine, fn($x) => $x['offerId'] === $oid);
         if (!$mineHas && empty($meta[$oid]['shown'])) break;
         if (!aff_offer_runs($o, $nets)) break;
+        $vk = is_string($_GET['v'] ?? null) ? $_GET['v'] : ''; $vlink = null;
+        foreach ($o['variations'] ?? [] as $vv) if (($vv['key'] ?? '') === $vk) $vlink = $vv['link'];
+        $ck = $oid . ($vlink ? '|' . $vk : '');
         $cache = db_read('aff-previews.json', []);
-        if (!empty($cache[$oid]['url']) && ($cache[$oid]['at'] ?? 0) > time() - 86400) { $target = $cache[$oid]['url']; break; }
-        $map = db_read('offers-map.json', []); $url = (string) ($map[$oid] ?? ($o['link'] ?? ''));
+        if (!empty($cache[$ck]['url']) && ($cache[$ck]['at'] ?? 0) > time() - 86400) { $target = $cache[$ck]['url']; break; }
+        $map = db_read('offers-map.json', []); $url = (string) ($vlink ?: ($map[$oid] ?? ($o['link'] ?? '')));
         if (!preg_match('#^https?://#i', $url) || !function_exists('curl_init')) break;
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 10, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 5,
@@ -318,7 +323,7 @@ if ($a === 'preview') {
         $p = parse_url($final);
         if (!$p || empty($p['host'])) break;
         $target = ($p['scheme'] ?? 'https') . '://' . $p['host'] . ($p['path'] ?? '/');
-        $cache[$oid] = ['url' => $target, 'at' => time()];
+        $cache[$ck] = ['url' => $target, 'at' => time()];
         db_write('aff-previews.json', $cache);
         break;
     }

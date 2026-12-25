@@ -66,6 +66,7 @@ if ($action === 'create') {
         'color' => $body['color'] ?? '#64748b',
         // Offer chain: this offer's links are served by that offer (see index.php).
         'forwardTo' => trim((string) ($body['forwardTo'] ?? '')),
+        'variations' => clean_variations($body['variations'] ?? []),
         'createdAt' => gmdate('c'),
     ];
     // Same network, same rule: a new offer gets the Link Builder parameters and postback of the network's
@@ -92,13 +93,25 @@ if ($action === 'create') {
     exit;
 }
 
+/** Variations of an offer: [{key, name, link}], keys a–z 0–9 and dashes, links http(s). Anything else is dropped. */
+function clean_variations($v) {
+    $out = []; $seen = [];
+    foreach (is_array($v) ? $v : [] as $x) {
+        $key = substr(preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($x['key'] ?? ''))), 0, 24);
+        $name = mb_substr(trim((string) ($x['name'] ?? '')), 0, 40); $link = trim((string) ($x['link'] ?? ''));
+        if ($key === '' || $name === '' || !preg_match('#^https?://\S+$#i', $link) || isset($seen[$key])) continue;
+        $seen[$key] = 1; $out[] = ['key' => $key, 'name' => $name, 'link' => $link];
+    }
+    return $out;
+}
+
 if ($action === 'update') {
     $id = $body['id'] ?? '';
     foreach ($offers as &$o) {
         if ($o['id'] === $id) {
             foreach ($body as $k => $v) {
                 if (in_array($k, ['id', '_action', 'createdAt'], true)) continue;
-                $o[$k] = $v;
+                $o[$k] = $k === 'variations' ? clean_variations($v) : $v;
             }
             $o['updatedAt'] = gmdate('c');
             db_write('offers.json', $offers);

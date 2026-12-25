@@ -91,6 +91,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
   label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
   .st-save{display:flex;gap:8px;margin-top:6px}
+  .pvw{display:inline-flex;gap:6px;align-items:center} .pvw select{height:38px;padding:0 30px 0 10px;border:1px solid var(--line);border-radius:4px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none}
   .oc{cursor:pointer}
   .modal-back{position:fixed;inset:0;background:rgba(1,11,32,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:60} .modal-back.on{display:flex}
   .modal{position:relative;background:#fff;border-radius:16px;width:720px;max-width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:300px 1fr;box-shadow:0 30px 80px -20px rgba(1,11,32,.5)}
@@ -213,9 +214,11 @@ const P = {
           <h2>${esc(o.title)}</h2>
           <div class="mg"><div><small>Offer ID</small><b class="mono">${esc(o.pid)}</b><button class="cp" data-cp="${esc(o.pid)}" title="Copy">⧉</button></div><div><small>Payout</small><b class="pay">${money(o.cpa)} <span>CPA</span></b></div>
             <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div>
-            ${o.terms ? `<div style="grid-column:1/-1"><small>Payout terms</small><b>${esc(o.terms)}</b></div>` : ''}</div>
-          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `${o.request === 'pending' ? '<span class="btn" style="opacity:.6;cursor:default">⏳ Pending approval</span>' : `<button type="button" class="btn" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Apply again' : 'Apply for this offer'}</button>`}`}<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a><button class="btn ghost" data-x>Close</button></div>
+            ${o.terms ? `<div style="grid-column:1/-1"><small>Payout terms</small><b>${esc(o.terms)}</b></div>` : ''}
+            ${(o.variations || []).length ? `<div style="grid-column:1/-1"><small>Landing pages</small><b>${o.variations.map(v => esc(v.name)).join(' · ')}</b></div>` : ''}</div>
+          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `${o.request === 'pending' ? '<span class="btn" style="opacity:.6;cursor:default">⏳ Pending approval</span>' : `<button type="button" class="btn" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Apply again' : 'Apply for this offer'}</button>`}`}${(o.variations || []).length ? `<span class="pvw"><select id="pv-v"><option value="">Default</option>${o.variations.map(v => `<option value="${esc(v.key)}">${esc(v.name)}</option>`).join('')}</select><a class="btn ghost" id="pv-a" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a></span>` : `<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a>`}<button class="btn ghost" data-x>Close</button></div>
           ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Our team reviews every request. Once approved, the offer moves to Approved Offers and you can get your tracking link.</p>'}</div>`;
+      if ($('pv-v')) $('pv-v').onchange = () => { $('pv-a').href = '/aff/api.php?a=preview&k=' + encodeURIComponent(o.pid) + ($('pv-v').value ? '&v=' + encodeURIComponent($('pv-v').value) : ''); };
       m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); const ap = e.target.closest('[data-apply]'); if (ap) apply(ap.dataset.apply, ap); };
       m.classList.add('on');
     };
@@ -231,6 +234,7 @@ const P = {
       <div class="g2"><label class="f">Offer<select id="lb-o">${d.links.map(x => `<option value="${esc(x.code)}"${x.code === cur.code ? ' selected' : ''}>${esc(x.title)} · ${money(x.cpa)} CPA</option>`).join('')}</select></label>
       <label class="f">Click ID <small style="display:inline">(required, your tracker's macro)</small><input id="lb-c" value="{clickid}" placeholder="e.g. {clickid}"></label></div>
       <div class="g3">${[1, 2, 3, 4, 5].map(i => `<label class="f">sub${i} <small style="display:inline">optional</small><input data-sub="${i}" placeholder="${['campaign', 'adset', 'ad', 'placement', 'creative'][i - 1]}"></label>`).join('')}</div>
+      <label class="f" id="lb-vw" style="display:none">Landing page<select id="lb-v"></select></label>
       <label class="f" id="lb-plw" style="display:none"><span style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="lb-pl" style="width:auto;margin:0"> Show the pre-lander first</span></label>
       <div class="code" id="lb-out"></div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="lb-copy">Copy link</button><span class="muted" id="lb-cap" style="align-self:center"></span></div></div>
@@ -240,9 +244,13 @@ const P = {
     const build = () => {
       const x = d.links.find(l => l.code === $('lb-o').value) || cur;
       $('lb-plw').style.display = x.prelander ? '' : 'none';
+      const vs = x.variations || [];
+      $('lb-vw').style.display = vs.length ? '' : 'none';
+      if ($('lb-v').dataset.for !== x.code) { $('lb-v').dataset.for = x.code; $('lb-v').innerHTML = '<option value="">Default</option>' + vs.map(v => `<option value="${esc(v.key)}">${esc(v.name)}</option>`).join(''); }
       const q = [['click_id', $('lb-c').value.trim()]];
       document.querySelectorAll('[data-sub]').forEach(i => { if (i.value.trim()) q.push(['sub' + i.dataset.sub, i.value.trim()]); });
       if (x.prelander && $('lb-pl').checked) q.push(['prelander', '1']);
+      if (vs.length && $('lb-v').value) q.push(['variant', $('lb-v').value]);
       // Macros keep their braces readable; only other characters are encoded.
       const enc = v => encodeURIComponent(v).replace(/%7B/gi, '{').replace(/%7D/gi, '}').replace(/%5B/gi, '[').replace(/%5D/gi, ']').replace(/%25/g, '%');
       const qs = q.filter(([, v]) => v !== '').map(([k, v]) => k + '=' + enc(v)).join('&');

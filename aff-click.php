@@ -89,6 +89,7 @@ foreach ($offer['params'] ?? [] as $r) {
 // Hand over to the normal redirect with only these parameters (never the affiliate's own).
 $_GET = ['offer' => $offer['id']] + $net;
 if (($in['prelander'] ?? '') === '1') $_GET['prelander'] = '1';
+if (is_string($in['variant'] ?? null) && preg_match('/^[a-z0-9-]{1,24}$/', $in['variant'])) $_GET['variant'] = $in['variant'];
 $GLOBALS['AFF_CLICK'] = ['id' => (int) $aff['id'], 'as' => $as['id'], 'code' => $code, 'clickId' => $affClick, 'subs' => (object) $subs, 'ourId' => $ourId];
 no_cache_headers();   // every visit gets its own click id: never a cached page
 require __DIR__ . '/index.php';
