@@ -205,8 +205,12 @@ function aff_variant_codes($asId, $offer) {
 const AFF_CONNECTORS_FILE = 'aff-connectors.json';
 function aff_connectors() { $m = db_read(AFF_CONNECTORS_FILE, []); return is_array($m) ? $m : []; }
 /** The offer can match affiliate sales: its connector, else its Link Builder rows, carry a click id. */
+/** A network account's connector key ("net:<network>|<account>"): it covers every offer of that account. */
+function aff_net_key($offer) { return 'net:' . ($offer['network'] ?? '') . '|' . ($offer['account'] ?? ''); }
+/** The connector an affiliate click of this offer uses: the offer's own, else its network account's, else none. */
+function aff_connector_for($offer, $all = null) { $all = $all ?? aff_connectors(); return $all[$offer['id'] ?? ''] ?? ($all[aff_net_key($offer)] ?? null); }
 function aff_offer_trackable($offer) {
-    $c = aff_connectors()[$offer['id'] ?? ''] ?? null;
+    $c = aff_connector_for($offer);
     if ($c) return (bool) array_filter($c['rows'] ?? [], fn($r) => ($r['val'] ?? '') === '{click_id}');
     return (bool) array_filter($offer['params'] ?? [], fn($r) => in_array($r['val'] ?? '', ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'], true));
 }

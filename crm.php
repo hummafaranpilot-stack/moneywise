@@ -4159,8 +4159,8 @@ const CN = {
   MAC: [['{aff_id}', 'Affiliate ID'], ['{click_id}', 'Click ID (ours, required)'], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
   html() {
     return `<div class="db sp">${pageHead('Connectors', "How affiliates' clicks are passed to each network. Your own traffic keeps using Link Builder.")}
-      <section class="db-card"><header><b>Connector</b><small>Pick an offer that is open to affiliates, then map the network's parameters to our affiliate macros.</small></header>
-        <label class="cn-off">Offer<select id="cn-o"><option value="">Loading…</option></select></label>
+      <section class="db-card"><header><b>Connector</b><small>Pick a network (covers all its offers) or a single offer (overrides its network), then map the network's parameters to our affiliate macros.</small></header>
+        <label class="cn-off">Network or offer<select id="cn-o"><option value="">Loading…</option></select></label>
         <div id="cn-ed"></div></section>
       <section class="db-card"><header><b>Saved connectors</b></header><div id="cn-list" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>`;
   },
@@ -4174,19 +4174,30 @@ const CN = {
     catch (e) { if ($('cn-list')) $('cn-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
     if (!$('cn-o')) return;
     const L = this.d.offers, C = this.d.connectors || {};
-    $('cn-o').innerHTML = '<option value="">— choose an offer open to affiliates —</option>' + L.filter(o => o.shown).map(o => `<option value="${esc(o.id)}"${o.id === this.offerId ? ' selected' : ''}>${esc(o.name)} · ${esc(o.network || '—')}${C[o.id] ? ' ✓' : ''}</option>`).join('');
+    const N = this.d.networks || [], sel = id => id === this.offerId ? ' selected' : '';
+    $('cn-o').innerHTML = '<option value="">— choose a network or an offer —</option>'
+      + `<optgroup label="Networks (all their offers)">${N.map(n => `<option value="${esc(n.id)}"${sel(n.id)}>${esc(this.netName(n))} · ${n.offers} offer${n.offers === 1 ? '' : 's'}${C[n.id] ? ' ✓' : ''}</option>`).join('')}</optgroup>`
+      + `<optgroup label="Single offer (overrides its network)">${L.filter(o => o.shown).map(o => `<option value="${esc(o.id)}"${sel(o.id)}>${esc(o.name)} · ${esc(o.network || '—')}${C[o.id] ? ' ✓' : C['net:' + o.network + '|' + o.account] ? ' (network ✓)' : ''}</option>`).join('')}</optgroup>`;
     this.drawList(); if (this.offerId) this.pick(this.offerId);
   },
+  netName(n) { return [n.network || '—', n.account].filter(Boolean).join(' · '); },
+  // The thing being edited: an offer, or a network account (shown like an offer).
+  target(id) {
+    const o = (this.d.offers || []).find(x => x.id === id); if (o) return o;
+    const n = (this.d.networks || []).find(x => x.id === id); if (!n) return null;
+    return { id, net: true, name: 'All ' + this.netName(n) + ' offers', network: n.network, account: n.account, link: n.link, lb: [], count: n.offers };
+  },
   pick(id) {
-    this.offerId = id; const o = (this.d.offers || []).find(x => x.id === id), box = $('cn-ed');
-    if (!o) { box.innerHTML = '<div class="muted" style="font-size:12.5px;padding:6px 0">Choose an offer to set its connector.</div>'; return; }
+    this.offerId = id; const o = this.target(id), box = $('cn-ed');
+    if (!o) { box.innerHTML = '<div class="muted" style="font-size:12.5px;padding:6px 0">Choose a network or an offer to set its connector.</div>'; return; }
     const saved = (this.d.connectors || {})[id];
     // New connector: start from the offer's Link Builder rows (click id macros → our click id, placement/campaign → affiliate ID).
     const guess = v => ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'].includes(v) ? '{click_id}' : ['{ad_placement}', '{campaign_id}', '{adset_id}', '{ad_id}'].includes(v) ? '{aff_id}' : (v && v[0] !== '{' ? v : '');
     // New connector: one row per affiliate macro (click_id, aff, sub1..sub5); network names filled in from Link Builder where they match.
     const fresh = () => this.MAC.filter(([m]) => m).map(([m]) => ({ key: '', val: m }));
     this.rows = saved ? saved.rows.map(r => ({ key: r.key, val: r.val })) : fresh();
-    box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b> · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet</span>'}</div>
+    const netC = !o.net && (this.d.connectors || {})['net:' + o.network + '|' + o.account];
+    box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b>${o.net ? ` · ${o.count} offer${o.count === 1 ? '' : 's'}` : ` · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}`}${netC && !saved ? ' <span class="muted">· now uses its network connector; saving here overrides it for this offer only</span>' : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet</span>'}</div>
       <div class="cn-head"><span>Network parameter</span><span></span><span>Our affiliate macro</span><span></span></div><div id="cn-rows"></div>
       <button type="button" class="tool-btn" id="cn-add">${I.plus}Add parameter</button>
       <div class="cn-prev"><small>Network link for an affiliate click (example)</small><code id="cn-url"></code></div>
@@ -4214,7 +4225,7 @@ const CN = {
     this.prev();
   },
   prev() {
-    const o = (this.d.offers || []).find(x => x.id === this.offerId); if (!o || !$('cn-url')) return;
+    const o = this.target(this.offerId); if (!o || !$('cn-url')) return;
     const ex = { '{click_id}': 'tna3f9a1c7e2b4d5a60', '{aff_id}': '1001', '{sub1}': 'camp1', '{sub2}': 'adset1', '{sub3}': 'ad1', '{sub4}': 'sub4', '{sub5}': 'sub5' };
     const q = this.rows.filter(r => r.key && r.val).map(r => `<span class="k">${esc(r.key)}</span>=<span class="${ex[r.val] ? 'm' : ''}">${esc(ex[r.val] || r.val)}</span>`).join('&');
     $('cn-url').innerHTML = `<span class="b">${esc(o.link || 'https://network-link')}</span>${q ? (o.link.includes('?') ? '&' : '?') + q : ''}`;
@@ -4228,17 +4239,17 @@ const CN = {
     } catch (e) { $('cn-msg').textContent = e.message; btn.disabled = false; }
   },
   async del(id) {
-    if (!confirm('Delete this connector? Affiliate clicks for this offer go back to its Link Builder parameters.')) return;
+    if (!confirm('Delete this connector? ' + (id.startsWith('net:') ? 'Offers of this network without their own connector go back to their Link Builder parameters.' : 'This offer goes back to its network connector (or its Link Builder parameters if there is none).'))) return;
     try { const r = await fetch('aff-connectors-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', offerId: id }) }); if (!r.ok) throw new Error('HTTP ' + r.status); if (this.offerId === id) this.offerId = ''; await this.load(); if (!this.offerId) this.pick(''); }
     catch (e) { alert('Failed: ' + e.message); }
   },
   drawList() {
-    const C = this.d.connectors || {}, L = this.d.offers || [], ids = Object.keys(C);
+    const C = this.d.connectors || {}, ids = Object.keys(C).sort((a, b) => (b.startsWith('net:') - a.startsWith('net:')));
     const lbl = v => (this.MAC.find(([m]) => m === v) || [, null])[1];
-    $('cn-list').innerHTML = ids.length ? `<table class="db-tbl"><thead><tr><th>Offer</th><th>Parameters</th><th>Updated</th><th></th></tr></thead><tbody>${ids.map(id => { const o = L.find(x => x.id === id) || { name: id, network: '' };
-      return `<tr><td><b>${esc(o.name)}</b><small class="ck-sm">${esc(o.network || '')}</small></td><td>${C[id].rows.map(r => `<span class="cn-chip"><b>${esc(r.key)}</b> → ${esc(lbl(r.val) || '"' + r.val + '"')}</span>`).join('')}</td><td>${DB.tcell(C[id].updatedAt)}</td>
+    $('cn-list').innerHTML = ids.length ? `<table class="db-tbl"><thead><tr><th>Offer</th><th>Parameters</th><th>Updated</th><th></th></tr></thead><tbody>${ids.map(id => { const o = this.target(id) || { name: id, network: '' };
+      return `<tr><td><b>${esc(o.name)}</b><small class="ck-sm">${o.net ? 'Network · ' + o.count + ' offer' + (o.count === 1 ? '' : 's') : 'Offer · ' + esc(o.network || '') + ' (overrides network)'}</small></td><td>${C[id].rows.map(r => `<span class="cn-chip"><b>${esc(r.key)}</b> → ${esc(lbl(r.val) || '"' + r.val + '"')}</span>`).join('')}</td><td>${DB.tcell(C[id].updatedAt)}</td>
         <td class="acts"><button type="button" class="mini" data-cn="${esc(id)}" data-act="edit">Edit</button><button type="button" class="mini del" data-cn="${esc(id)}" data-act="del">✕</button></td></tr>`; }).join('')}</tbody></table>`
-      : '<div class="db-empty">No connectors yet. Offers without one use their Link Builder parameters for affiliate clicks.</div>';
+      : '<div class="db-empty">No connectors yet. Offers without one (and without a network connector) use their Link Builder parameters for affiliate clicks.</div>';
   },
 };
 

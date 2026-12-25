@@ -85,7 +85,7 @@ $fill = [
 ];
 $net = [];
 // A connector (CRM → Connectors) decides the network's parameters for affiliate clicks; else the Link Builder rows.
-$conn = aff_connectors()[$offer['id']] ?? null;
+$conn = aff_connector_for($offer);   // the offer's own connector, else its network account's
 if ($conn) {
     foreach ($conn['rows'] ?? [] as $r) {
         $k = (string) ($r['key'] ?? ''); $m = (string) ($r['val'] ?? ''); if ($k === '') continue;

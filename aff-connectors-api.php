@@ -1,7 +1,8 @@
 <?php
 /**
  * CRM → TopNotchAds → Connectors (admin only): how an affiliate click is passed on to the network, per offer.
- * data/aff-connectors.json  { offerId: { rows: [ {key, val} ], updatedAt } }
+ * data/aff-connectors.json  { offerId | "net:<network>|<account>": { rows: [ {key, val} ], updatedAt } }
+ *   A network connector covers every offer of that network account; an offer's own connector overrides it.
  *   key = the network's parameter name; val = one of our affiliate macros or a fixed value:
  *   {click_id} our click id for the visit (required: the network's postback brings it back)
  *   {aff_id}   the affiliate's ID          {sub1}…{sub5}  the affiliate's own sub ids          anything else = fixed value
@@ -26,14 +27,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'link' => (string) ($o['link'] ?? ''), 'shown' => !empty($meta[$id]['shown']), 'lb' => array_values(array_filter($o['params'] ?? [], fn($r) => ($r['key'] ?? '') !== ''))];
     }
     usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
-    echo json_encode(['offers' => $list, 'connectors' => (object) $con]);
+    // Network accounts: every network + account that has at least one offer.
+    $nets = [];
+    foreach ($offers as $id => $o) {
+        $k = aff_net_key($o);
+        if (!isset($nets[$k])) $nets[$k] = ['id' => $k, 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '', 'offers' => 0, 'shown' => 0, 'link' => (string) ($o['link'] ?? '')];
+        $nets[$k]['offers']++; if (!empty($meta[$id]['shown'])) $nets[$k]['shown']++;
+    }
+    $nets = array_values($nets); usort($nets, fn($a, $b) => strcasecmp($a['network'] . $a['account'], $b['network'] . $b['account']));
+    echo json_encode(['offers' => $list, 'networks' => $nets, 'connectors' => (object) $con]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'GET or POST');
 if (stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail(415, 'JSON only');
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $oid = (string) ($in['offerId'] ?? '');
-if (!isset($offers[$oid])) fail(404, 'Offer not found');
+$netKeys = []; foreach ($offers as $o) $netKeys[aff_net_key($o)] = 1;
+if (!isset($offers[$oid]) && !isset($netKeys[$oid]) && !(($in['action'] ?? '') === 'delete' && isset(aff_connectors()[$oid]))) fail(404, 'Offer or network not found');
 
 if (($in['action'] ?? '') === 'delete') {
     db_update(AFF_CONNECTORS_FILE, function ($m) use ($oid) { unset($m[$oid]); return $m; }) or fail(500, 'Could not save');
