@@ -31,8 +31,8 @@ if (preg_match('/^[a-z0-9]{8}$/', $code)) foreach (aff_assignments() as $x) {
     if ($k !== false) { $as = $x; $codeVariant = (string) $k; break; }   // a landing page's own code
 }
 
-// What the affiliate sent: their click id in sub1 (older links: click_id / clickid), their affiliate id in sub2, own data in sub3–sub5.
-$affClick = $clip($in['click_id'] ?? ($in['clickid'] ?? ($in['sub1'] ?? '')), 200);
+// What the affiliate sent: their affiliate id in sub1, their click id in sub2 (older links: click_id / clickid), own data in sub3–sub5.
+$affClick = $clip($in['click_id'] ?? ($in['clickid'] ?? ($in['sub2'] ?? '')), 200);
 $subs = [];
 for ($i = 1; $i <= 5; $i++) { $v = $clip($in['sub' . $i] ?? '', 200); if ($v !== '') $subs['sub' . $i] = $v; }
 
