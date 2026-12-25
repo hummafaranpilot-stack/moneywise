@@ -81,7 +81,7 @@ $isValid = fn($c) => !empty($c['valid']) && !click_bot($c);
 
 // ---------- dashboard ----------
 if ($a === 'dashboard') {
-    $tot = ['clicks' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0, 'events' => []];
+    $tot = ['clicks' => 0, 'bots' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0, 'events' => []];
     $per = []; $series = [];
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
     if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
@@ -94,7 +94,7 @@ if ($a === 'dashboard') {
     foreach ($myClicks() as $c) {
         $t = strtotime($c['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
         $as = (string) ($c['aff']['as'] ?? ''); $row($as);
-        $tot['clicks']++; $per[$as]['clicks']++;
+        $tot['clicks']++; $per[$as]['clicks']++; if (click_bot($c)) $tot['bots']++;
         if ($isValid($c)) { $tot['valid']++; $per[$as]['valid']++; }
         if (isset($series[$key($t)])) $series[$key($t)]['clicks']++;
     }

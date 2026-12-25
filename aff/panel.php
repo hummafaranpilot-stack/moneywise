@@ -220,13 +220,12 @@ const P = {
     const kpi = (l, v, s, cls) => `<div class="kpi ${cls || ''}"><small>${l}</small><b>${v}</b><span>${s || ''}</span></div>`;
     const evKeys = Object.keys(ev);
     const mx = Math.max(1, ...d.series.map(x => x.clicks));
-    $('app').innerHTML = `<div class="kpis">
-        ${kpi('Clicks', num(t.valid), num(t.clicks) + ' total · ' + num(t.clicks - t.valid) + ' filtered')}
-        ${kpi('Form filled', num(ev.lead || 0), t.valid ? ((ev.lead || 0) / t.valid * 100).toFixed(1) + '% of clicks' : '')}
-        ${kpi('Bundle selected', num(ev.bundle || 0), t.valid ? ((ev.bundle || 0) / t.valid * 100).toFixed(1) + '% of clicks' : '')}
-        ${kpi('Sales', num(t.approved), num(t.pending) + ' pending · ' + num(t.declined) + ' declined')}
-        ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending', 'money')}
-        ${kpi('CR · EPC', t.cr + '%', 'EPC ' + money(t.epc))}
+    const bots = t.bots || 0, blocked = Math.max(0, t.clicks - t.valid - bots), conv = t.approved + t.pending;
+    $('app').innerHTML = `<div class="kpis kpl">
+        ${kpi('Clicks (valid US)', num(t.valid), num(blocked) + ' blocked · ' + num(bots) + ' bots')}
+        ${kpi('Conversions', num(conv), num(t.approved) + ' approved · ' + num(t.pending) + ' pending')}
+        ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending')}
+        ${kpi('Conversion rate', (t.valid ? Math.round(conv / t.valid * 1000) / 10 : 0) + '%', 'conversions ÷ valid clicks')}
       </div>
       <div class="card"><h3>Clicks <small>${d.byDay ? 'per day' : 'per hour'} · ${esc(B.tz)}</small></h3>
         <div class="chart">${d.series.map(x => `<div title="${esc(x.key)}: ${x.clicks} clicks · ${x.sales} sales · ${money(x.earned)}"><i style="height:${Math.round(x.clicks / mx * 100)}%"></i><span>${esc(d.byDay ? x.key.slice(5) : x.key)}</span></div>`).join('')}</div></div>
