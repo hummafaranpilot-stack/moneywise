@@ -222,10 +222,8 @@ const P = {
     const evKeys = Object.keys(ev);
     const mx = Math.max(1, ...d.series.map(x => x.clicks));
     const bots = t.bots || 0, blocked = Math.max(0, t.clicks - t.valid - bots), conv = t.approved + t.pending;
-    $('app').innerHTML = `<div class="kpis kpl k6">
+    $('app').innerHTML = `<div class="kpis kpl">
         ${kpi('Clicks (valid US)', num(t.valid), num(blocked) + ' blocked · ' + num(bots) + ' bots')}
-        ${kpi('Form filled', num(ev.lead || 0), (t.valid ? Math.round((ev.lead || 0) / t.valid * 1000) / 10 : 0) + '% of valid clicks')}
-        ${kpi('Bundle selected', num(ev.bundle || 0), (t.valid ? Math.round((ev.bundle || 0) / t.valid * 1000) / 10 : 0) + '% of valid clicks')}
         ${kpi('Conversions', num(conv), num(t.approved) + ' approved · ' + num(t.pending) + ' pending')}
         ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending')}
         ${kpi('Conversion rate', (t.valid ? Math.round(conv / t.valid * 1000) / 10 : 0) + '%', 'conversions ÷ valid clicks')}
