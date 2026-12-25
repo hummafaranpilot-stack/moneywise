@@ -109,6 +109,8 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .modal .mg{display:grid;grid-template-columns:1fr 1fr;gap:10px} .modal .mg>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative} .modal .mg small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600} .modal .mg b{display:block;margin-top:3px;font-size:14.5px;color:var(--ink)}
   .modal .mg b.pay{font-size:20px;color:var(--blue)} .modal .mg b.pay span{font-size:11px;color:var(--muted)} .modal .cp{position:absolute;top:8px;right:8px;border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px} .modal .cp:hover{color:var(--blue)}
   .modal .ma{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .kpl{grid-template-columns:repeat(4,1fr)} .kpl .kpi{border-radius:14px;padding:16px 20px} .kpl .kpi::before{display:none} .kpl .kpi b{font-size:28px;margin:6px 0 4px} .kpl .kpi span{font-size:12.5px}
+  @media(max-width:900px){.kpl{grid-template-columns:repeat(2,1fr)}}
   .ck-of{display:flex;align-items:center;gap:8px;white-space:nowrap} .ck-of img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#f1f5fb;flex:none}
   .modal.ckd{width:600px;display:block} .ck-r{cursor:pointer} .ck-r:hover td{background:#f8fafc}
   .kv{width:100%;border-collapse:collapse;font-size:13.5px} .kv th{text-align:left;font-weight:600;color:var(--muted);width:150px;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top} .kv td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}
@@ -289,10 +291,11 @@ const P = {
     rangeBar(() => P.clicks(1));
     let d; try { d = await api('clicks', { range, page: pg || 1 }); } catch (e) { return fail(e); }
     const subs = s => Object.entries(s || {}).map(([k, v]) => `${esc(k)}=${esc(v)}`).join(' · ');
-    const S = d.sum || { valid: 0, blocked: 0 }, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-    $('app').innerHTML = `<div class="kpis"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>in this range</span></div>
-      <div class="kpi"><small>Valid</small><b>${num(S.valid)}</b><span>${pct(S.valid, d.total)} of clicks</span></div>
-      <div class="kpi"><small>Blocked</small><b>${num(S.blocked)}</b><span>not US, caps, bots…</span></div></div>
+    const S = d.sum || {}, pct = (a, b) => (b ? Math.round(a / b * 100) : 0) + '%';
+    $('app').innerHTML = `<div class="kpis kpl"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>${num(S.uniqueIps || 0)} unique IPs</span></div>
+      <div class="kpi"><small>Blocked</small><b>${num(S.blocked || 0)}</b><span>${pct(S.blocked || 0, d.total)} of total</span></div>
+      <div class="kpi"><small>Bots</small><b>${num(S.bots || 0)}</b><span>${pct(S.bots || 0, d.total)} of total</span></div>
+      <div class="kpi"><small>Converted</small><b>${num(S.converted || 0)}</b><span>${pct(S.converted || 0, S.valid || 0)} of valid</span></div></div>
       <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>#</th><th>Time</th><th>Offer</th>${[1, 2, 3, 4, 5].map(i => `<th>sub${i}</th>`).join('')}<th>IP</th><th>Location</th><th>ISP</th><th>Device</th><th>Result</th></tr></thead><tbody>
       ${d.rows.map((c, i) => `<tr class="ck-r" data-i="${i}" title="Click for details"><td class="muted">${num((d.page - 1) * 50 + i + 1)}</td><td>${esc(tfmt(c.ts))}</td><td><span class="ck-of">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ''}${esc(c.offer)}</span></td>${[1, 2, 3, 4, 5].map(i => `<td class="mono">${esc((c.subs || {})['sub' + i] || (i === 2 && c.clickId) || '—')}</td>`).join('')}
         <td><span class="mono">${esc((c.det || {}).ip || '—')}</span><small>${(c.det || {}).unique ? 'Unique' : 'Repeat'}</small></td>

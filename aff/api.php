@@ -184,8 +184,14 @@ if ($a === 'clicks') {
             if (preg_match($re, $ua . ' ' . $p['model'])) return $b;
         return '—';
     };
-    $sum = ['valid' => 0, 'blocked' => 0];
-    foreach ($inRange as $c) { if (!empty($c['valid']) && !click_bot($c)) $sum['valid']++; else $sum['blocked']++; }
+    $sold = []; foreach ($myLedger() as $r) if (($r['kind'] ?? '') === 'sale') $sold[$r['ourId'] ?? ''] = 1;
+    $sum = ['valid' => 0, 'blocked' => 0, 'bots' => 0, 'converted' => 0, 'uniqueIps' => 0]; $ips = [];
+    foreach ($inRange as $c) {
+        if (click_bot($c)) $sum['bots']++; elseif (!empty($c['valid'])) $sum['valid']++; else $sum['blocked']++;
+        if (!empty($c['s2']) && isset($sold[$c['s2']])) $sum['converted']++;
+        if (!empty($c['ip'])) $ips[$c['ip']] = 1;
+    }
+    $sum['uniqueIps'] = count($ips);
     $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
         'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
     $rows = []; $offs = aff_offers_by_id();
