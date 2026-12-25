@@ -173,8 +173,8 @@ function aff_head($title) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{$t}</title>
-<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
-<link rel="apple-touch-icon" href="/images/brand/icon-180.png">
+<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg?v=3"><link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/images/brand/icon-180.png?v=3">
 <style>
   *{box-sizing:border-box}
   :root{--navy:#010b20;--teal:#018c96;--blue:#0054de;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--red:#dc2626;--green:#15803d}

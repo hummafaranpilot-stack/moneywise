@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TopNotchAds — Admin login</title>
-<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg?v=3"><link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png?v=3">
 <style>
   * { box-sizing: border-box; }
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#010b20;color:#e6ebf5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}

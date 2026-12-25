@@ -33,8 +33,8 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= $e(AFF_MENU[$page][0]) ?> · TopNotchAds</title>
-<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
-<link rel="apple-touch-icon" href="/images/brand/icon-180.png">
+<link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg?v=3"><link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/images/brand/icon-180.png?v=3">
 <style>
   *{box-sizing:border-box}
   :root{--navy:#010b20;--navy2:#13204a;--teal:#018c96;--blue:#0054de;--grad:#0054de;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fb;--card:#fff;--green:#16a34a;--red:#dc2626;--amber:#d97706}
