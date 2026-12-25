@@ -121,7 +121,8 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .kpl.k6{grid-template-columns:repeat(6,1fr)} @media(max-width:1200px){.kpl.k6{grid-template-columns:repeat(3,1fr)}}
   .dch{margin-top:10px} .dch+.dch{margin-top:22px} .dch-h{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted);margin-bottom:6px} .dch-h b{color:var(--ink);font-size:14px} .dch-h i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px} .dch-h em{margin-left:auto;font-style:normal}
   .dch-g{position:relative;display:flex;align-items:stretch;height:150px;margin-bottom:22px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%} .dch-g>small{position:absolute;left:0;top:-2px;font-size:10.5px;color:var(--muted)}
-  .dch-c{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;cursor:default} .dch-c:hover{background:#eef3fd} .dch-b{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 18%} .dch-b i{display:block;flex:1;max-width:26px;border-radius:3px 3px 0 0}
+  .dch-c{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;cursor:default} .dch-c:hover{background:#eef3fd} .dch-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .dch-c>b{position:absolute;left:50%;width:8px;height:8px;margin:0 0 -4px -4px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--blue);display:none} .dch-c:hover>b{display:block}
   .dch-c>span{position:absolute;top:100%;left:0;margin-top:5px;font-size:10.5px;color:var(--muted);white-space:nowrap}
   .dch-c:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#010b20;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
   .dch-c:first-child:hover::after{left:0;transform:none} .dch-c:last-child:hover::after{left:auto;right:0;transform:none}
@@ -228,7 +229,9 @@ const dchart = (title, ser, byDay, A, B) => {
   const sa = ser.reduce((x, r) => x + (r[A[0]] || 0), 0), sb = ser.reduce((x, r) => x + (r[B[0]] || 0), 0), pk = Math.max(0, ...ser.map(r => Math.max(r[A[0]] || 0, r[B[0]] || 0))), mx = Math.max(1, pk);
   const step = ser.length > 16 ? Math.ceil(ser.length / 12) : 1;
   return `<div class="dch"><div class="dch-h"><b>${title}</b><span><i style="background:${CH_C[0]}"></i>${A[1]} ${num(sa)}</span><span><i style="background:${CH_C[1]}"></i>${B[1]} ${num(sb)}</span><em>peak ${num(pk)}</em></div>
-    <div class="dch-g"><small>${num(mx)}</small>${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}"><div class="dch-b"><i style="height:${(r[B[0]] || 0) / mx * 100}%;background:${CH_C[1]}"></i><i style="height:${(r[A[0]] || 0) / mx * 100}%;background:${CH_C[0]}"></i></div><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
+    <div class="dch-g"><small>${num(mx)}</small>${(() => { const n = ser.length, y = v => 100 - (v || 0) / mx * 96, pts = k => ser.map((r, i) => `${i + .5},${y(r[k])}`).join(' ');
+      return `<svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(A[0])} ${n - .5},100" fill="${CH_C[0]}" opacity=".12"/><polyline points="${pts(B[0])}" fill="none" stroke="${CH_C[1]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(A[0])}" fill="none" stroke="${CH_C[0]}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; })()}
+      ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}"><b style="bottom:${(r[A[0]] || 0) / mx * 96}%;background:${CH_C[0]}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
 };
 const P = {
   async dashboard() {
