@@ -259,6 +259,17 @@ if ($a === 'password' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     out(['ok' => true]);
 }
 
+// ---------- Telegram updates ----------
+if ($a === 'tg') {
+    require_once __DIR__ . '/../includes/telegram.php';
+    out(['ready' => tg_ready(), 'connected' => !empty($me['tgChatId']), 'user' => (string) ($me['tgUser'] ?? ''), 'link' => empty($me['tgChatId']) ? tg_connect_link($myId) : null,
+        'bot' => tg_ready() ? '@' . tg_config()['username'] : '']);
+}
+if ($a === 'tg_disconnect' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    aff_update($myId, function ($r) { unset($r['tgChatId'], $r['tgUser'], $r['tgConnectedAt'], $r['tgLink']); return $r; }) ?: bad(500, 'Could not save. Try again.');
+    out(['ok' => true]);
+}
+
 // ---------- product image ----------
 if ($a === 'img') {
     $k = (string) ($_GET['k'] ?? '');

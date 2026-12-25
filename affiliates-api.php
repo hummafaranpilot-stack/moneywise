@@ -18,7 +18,7 @@ header('Content-Type: application/json');
 
 const AFF_FILE = 'affiliates.json';
 function fail($code, $msg) { http_response_code($code); echo json_encode(['error' => $msg]); exit; }
-function clean($a) { unset($a['passHash']); return $a; }
+function clean($a) { unset($a['passHash'], $a['tgLink']); return $a; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $list = array_map('clean', db_read(AFF_FILE, []));
@@ -80,4 +80,21 @@ $ok = db_update(AFF_FILE, function ($list) use ($id, $action, $allowed, $in, $te
 if (!$ok) fail(500, 'Affiliates file could not be read; nothing was changed');
 if (!$found) fail(404, 'Affiliate not found');
 if ($err) fail(409, $err);
-echo json_encode(['ok' => true, 'affiliate' => $result] + ($plain !== null ? ['password' => $plain] : []));
+// Telegram updates for the affiliate (when they connected the bot).
+$tgSent = false;
+try {
+    require_once __DIR__ . '/includes/telegram.php';
+    require_once __DIR__ . '/includes/affiliates.php';
+    if ($action === 'approve') {
+        $t = aff_terms($result);
+        $tgSent = tg_notify_aff($id, "✅ <b>Your TopNotchAds account is approved!</b>\n\nPayout terms: <b>" . tg_h($t['label']) . "</b> · $1,000 minimum.\nLog in, pick offers and message @TopNotchAdsSupport to get them approved.",
+            [['Log in', 'https://topnotchads.com/login'], ['Browse offers', 'https://topnotchads.com/panel?p=offers']]);
+    } elseif ($action === 'reset_password' && $plain !== null) {
+        $tgSent = tg_notify_aff($id, "🔑 <b>Your TopNotchAds password was reset.</b>\n\nEmail: " . tg_h($result['email'] ?? '') . "\nNew password: <code>" . tg_h($plain) . "</code>\n\nYou can change it in Settings after you log in.",
+            [['Log in', 'https://topnotchads.com/login']]);
+    } elseif ($action === 'terms') {
+        $t = aff_terms($result);
+        $tgSent = tg_notify_aff($id, "ℹ️ Your payout terms are now <b>" . tg_h($t['label']) . "</b>.", [['Finance', 'https://topnotchads.com/panel?p=finance']]);
+    }
+} catch (Throwable $e) {}
+echo json_encode(['ok' => true, 'affiliate' => $result, 'telegram' => $tgSent] + ($plain !== null ? ['password' => $plain] : []));

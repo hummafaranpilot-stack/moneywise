@@ -30,7 +30,7 @@ RewriteRule ^t/([a-z0-9]{8})/?$ aff-click.php [L,QSA]
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
 RewriteRule ^crm/?$ crm.php [L,QSA]
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
-RewriteRule !^(aff/[a-z]+\.php$|aff-click\.php$|crm\.php$|login\.php$|logout\.php$|offers\.php$|[a-z-]+-api\.php$|offer-image\.php$|prelander-preview\.php$|images/|prelanders/|\.well-known/|favicon\.ico$|robots\.txt$) - [F,L]
+RewriteRule !^(aff/[a-z]+\.php$|aff-click\.php$|crm\.php$|login\.php$|logout\.php$|offers\.php$|[a-z-]+-api\.php$|offer-image\.php$|prelander-preview\.php$|tg-webhook\.php$|images/|prelanders/|\.well-known/|favicon\.ico$|robots\.txt$) - [F,L]
 # The CRM's old address moves to the new one.
 RewriteCond %{HTTP_HOST} ^(www\.)?moneywise2026\.com$ [NC]
 RewriteRule ^(crm\.php|crm/?|login\.php)$ https://topnotchads.com/crm.php [R=302,L]

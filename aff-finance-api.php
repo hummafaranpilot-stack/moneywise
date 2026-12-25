@@ -62,7 +62,13 @@ if ($action === 'mark_paid') {
     $row = ['id' => 'po_' . bin2hex(random_bytes(5)), 'affId' => $id, 'affName' => (string) ($affs[$id]['name'] ?? ''), 'amount' => round((float) $amount, 2), 'method' => $method,
         'ref' => mb_substr(trim((string) ($in['ref'] ?? '')), 0, 200), 'note' => mb_substr(trim((string) ($in['note'] ?? '')), 0, 500), 'paidAt' => gmdate('c')];
     db_update(AFF_PAYOUTS_FILE, function ($l) use ($row) { $l[] = $row; return $l; }) or fail(500, 'Could not save');
-    echo json_encode(['ok' => true, 'payout' => $row]);
+    $tgSent = false;
+    try {
+        require_once __DIR__ . '/includes/telegram.php';
+        $tgSent = tg_notify_aff($id, "💸 <b>Payout sent: $" . number_format($row['amount'], 2) . "</b>\nMethod: " . strtoupper($row['method']) . ($row['ref'] !== '' ? "\nReference: <code>" . tg_h($row['ref']) . "</code>" : '') . "\n\nThank you for running with TopNotchAds!",
+            [['Finance', 'https://topnotchads.com/panel?p=finance']]);
+    } catch (Throwable $e) {}
+    echo json_encode(['ok' => true, 'payout' => $row, 'telegram' => $tgSent]);
     exit;
 }
 if ($action === 'delete_payout') {

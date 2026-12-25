@@ -4,7 +4,7 @@ require_once __DIR__ . '/_lib.php';
 aff_session_start();
 if (aff_current()) { header('Location: /panel'); exit; }
 
-$err = ''; $done = false;
+$err = ''; $done = false; $newId = 0;
 $v = fn($k) => trim((string) ($_POST[$k] ?? ''));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = aff_norm_email($v('email'));
@@ -27,10 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         aff_hit('signup', 3600);
         $clip = fn($s, $n) => mb_substr(trim((string) $s), 0, $n);
         $dup = false;
-        $ok = db_update(AFF_FILE, function ($list) use (&$dup, $email, $pass, $traffic, $v, $clip) {
+        $ok = db_update(AFF_FILE, function ($list) use (&$dup, &$newId, $email, $pass, $traffic, $v, $clip) {
             foreach ($list as $a) if (($a['email'] ?? '') === $email) { $dup = true; return $list; }
             $next = AFF_FIRST_ID;
             foreach ($list as $a) $next = max($next, (int) ($a['id'] ?? 0) + 1);
+            $newId = $next;
             $list[] = [
                 'id' => $next, 'email' => $email, 'passHash' => password_hash($pass, PASSWORD_DEFAULT),
                 'name' => $clip($v('name'), 80), 'telegram' => '@' . ltrim($v('telegram'), '@'), 'company' => $clip($v('company'), 80),
@@ -54,7 +55,9 @@ if ($done): ?>
   <h1 style="text-align:center">Thanks for signing up!</h1>
   <p class="sub" style="text-align:center;margin-bottom:16px">Your account is <b>under review</b>. Our team checks every application by hand, usually within 24 hours. You can log in as soon as it is approved.</p>
   <div class="msg info">To speed things up, message us on Telegram <a href="https://t.me/<?= aff_esc(AFF_TELEGRAM) ?>" target="_blank" rel="noopener">@<?= aff_esc(AFF_TELEGRAM) ?></a> with your account email.</div>
-  <a class="btn" href="/login" style="text-align:center;text-decoration:none">Go to login</a>
+  <?php $tgLink = null; if ($newId) { try { require_once __DIR__ . '/../includes/telegram.php'; $tgLink = tg_connect_link($newId); } catch (Throwable $e) {} } ?>
+  <?php if ($tgLink): ?><a class="btn" href="<?= aff_esc($tgLink) ?>" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin-bottom:10px">Get notified on Telegram</a><?php endif; ?>
+  <a class="btn<?= $tgLink ? ' ghost' : '' ?>" href="/login" style="text-align:center;text-decoration:none">Go to login</a>
 </div>
 <?php else:
 $o = fn($list, $sel) => implode('', array_map(fn($x) => '<option' . ($x === $sel ? ' selected' : '') . '>' . aff_esc($x) . '</option>', $list));

@@ -111,7 +111,16 @@ if ($action === 'assign') {
         $l[] = $saved;
         return $l;
     }) or fail(500, 'Could not save');
-    echo json_encode(['ok' => true, 'assignment' => $row($saved)]);
+    // Telegram: tell the affiliate the offer is approved, with their CPA and a link to Link Builder.
+    $tgSent = false;
+    try {
+        require_once __DIR__ . '/includes/telegram.php';
+        $o = $offers[$oid];
+        $tgSent = tg_notify_aff($affId, "🎯 <b>New offer approved: " . tg_h(aff_offer_title($o, aff_offer_meta())) . "</b>\n\nYour CPA: <b>$" . number_format(aff_cpa($o, $m), 2) . "</b>"
+            . ($cd ? "\nDaily cap: " . $cd . " sales" : '') . ($cw ? "\nWeekly cap: " . $cw . " sales" : '') . "\n\nBuild your tracking link and start sending traffic.",
+            [['Get my link', 'https://topnotchads.com/panel?p=links&code=' . $saved['code']]]);
+    } catch (Throwable $e) {}
+    echo json_encode(['ok' => true, 'assignment' => $row($saved), 'telegram' => $tgSent]);
     exit;
 }
 

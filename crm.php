@@ -3657,6 +3657,7 @@ const ST = {
         ${f('alertNoConvClicks', 'Favourite with this many clicks in 3 days and no conversion', inp('alertNoConvClicks', 'number', ' min="1"'))}
         ${f('alertNoClickHour', 'Favourite with no click today after (NY hour, 0–23)', inp('alertNoClickHour', 'number', ' min="0" max="23"'))}
       </section>
+      <section class="db-card"><header><b>Telegram bot</b><small>Affiliate updates on Telegram instead of email</small></header><div id="st-tg"><div class="muted">Loading…</div></div></section>
       <section class="db-card st-api"><header><b>Stats API</b><small>Read-only stats for outside tools, with its own key</small></header>
         <div class="sp-f"><span>API key</span><div class="st-key"><input id="st-key" readonly value="Loading…"><button type="button" class="mini" id="st-kcopy">${I.copy}</button><button type="button" class="mini" id="st-knew" title="Make a new key; the old one stops working">New key</button></div></div>
         <div class="sp-f"><span>Examples</span><div id="st-kex" class="st-kex"></div><small>range: today, yesterday, this_week, last_week, 7d, 30d (New York) · type: all, summary, offers, networks · filter with offer=ID or network=NAME. The key can also go in the header X-API-Key.</small></div>
@@ -3668,7 +3669,25 @@ const ST = {
     </div>
     <div class="lb-save sp-save"><span class="idm-hint" id="st-msg"></span><span class="grow"></span><button class="pbtn" id="st-saveb">Save settings</button></div>`;
     $('st-saveb').onclick = () => this.save();
-    this.apiKey();
+    this.apiKey(); this.tg();
+  },
+  // Telegram bot: paste the token from @BotFather once; it is checked and connected, never shown again.
+  async tg() {
+    const box = $('st-tg'); if (!box) return;
+    let g; try { const r = await fetch('tg-api.php'); if (!r.ok) throw new Error('HTTP ' + r.status); g = await r.json(); } catch (e) { box.innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    box.innerHTML = g.ready ? `<div class="sp-ro"><span>Bot</span><b><a href="https://t.me/${esc(g.username)}" target="_blank" rel="noopener">@${esc(g.username)}</a> · ${esc(g.name)}</b></div>
+        <div class="sp-ro"><span>Connected affiliates</span><b>${g.connected}</b></div>
+        <div class="sp-ro"><span>Webhook</span><b>${g.webhook && g.webhook.url ? '✓ topnotchads.com' + (g.webhook.lastError ? ` <span class="sp-warn">· last error: ${esc(g.webhook.lastError)}</span>` : '') : '<span class="sp-warn">not connected</span>'}</b></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini" id="st-tgre">Change token</button><button type="button" class="mini del" id="st-tgrm">Remove bot</button></div><div id="st-tgf" hidden></div>`
+      : `<div id="st-tgf"></div>`;
+    const form = () => { const f = $('st-tgf'); f.hidden = false; f.innerHTML = `<label class="sp-f"><span>Bot token from @BotFather</span><input id="st-tgt" type="password" placeholder="123456789:AA…" autocomplete="off"><small>Checked with Telegram, then the bot is connected to topnotchads.com. The token stays on the server and is never shown again.</small></label><button type="button" class="pbtn" id="st-tgs">Connect bot</button> <span id="st-tgm" class="muted"></span>`;
+      $('st-tgs').onclick = async () => { $('st-tgs').disabled = true; $('st-tgm').textContent = 'Checking…';
+        try { const r = await fetch('tg-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', token: $('st-tgt').value.trim() }) });
+          const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); this.tg(); }
+        catch (e) { $('st-tgm').textContent = e.message; $('st-tgs').disabled = false; } }; };
+    if (!g.ready) form();
+    if ($('st-tgre')) $('st-tgre').onclick = form;
+    if ($('st-tgrm')) $('st-tgrm').onclick = async () => { if (!confirm('Remove the bot? Affiliates stop getting Telegram updates.')) return; await fetch('tg-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove' }) }); this.tg(); };
   },
   // Stats API key: shown with ready-to-copy example links; New key makes the old one stop working.
   async apiKey(renew) {
@@ -3878,7 +3897,7 @@ const AF = {
           ${a.status === 'approved' ? '<button type="button" class="mini" data-a="terms">Save terms</button>' : ''}</div></div>`; })() : ''}
       <div class="dsec"><h4>Offers</h4><div id="af-asg"><div class="muted" style="font-size:12px">Loading…</div></div></div>
       </div><div class="af-col">
-      <div class="dsec"><h4>Contact</h4>${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
+      <div class="dsec"><h4>Contact</h4>${kv('Updates on Telegram', a.tgChatId ? `<b style="color:#15803d">Connected</b>${a.tgUser ? ' · ' + esc(a.tgUser) : ''}` : '<span class="muted">Not connected</span>')}${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
       <div class="dsec"><h4>Traffic</h4>${kv('Sources', esc((a.traffic || []).join(', ')))}${kv('Details', esc(a.trafficOther))}${kv('Monthly spend', esc(a.volume))}${kv('Experience', esc(a.experience))}${kv('Heard from', esc(a.heardFrom))}${kv('Notes', esc(a.notes))}</div>
       <div class="dsec"><h4>Account</h4>${kv('Signed up', t(a.createdAt))}${kv('Signup IP', esc(a.signupIp))}${kv('Approved', t(a.approvedAt))}${kv('Last login', t(a.lastLoginAt))}${kv('Last login IP', esc(a.lastLoginIp))}${kv('Password reset', t(a.passwordResetAt))}</div>
       <div class="dsec"><h4>Password</h4><div class="muted" style="font-size:12px;margin-bottom:8px">Makes a new random password and logs the affiliate out everywhere. It is shown once here: send it on Telegram.</div>${btn('reset_password', 'Reset password')}</div>
@@ -3902,7 +3921,7 @@ const AF = {
       this.badge(); this.draw(); this.show(a.id);
       if (j.password) {
         const msg = `Hi ${a.name.split(' ')[0]}, your TopNotchAds password was reset.\nLogin: https://topnotchads.com/login\nEmail: ${a.email}\nNew password: ${j.password}`;
-        $('af-msg').innerHTML = `<div class="dsec af-pw"><h4>New password (shown once)</h4><div class="af-pwv mono">${esc(j.password)}</div><button type="button" class="mini" data-copy="${esc(msg)}">${I.copy} Copy message for Telegram</button></div>`;
+        $('af-msg').innerHTML = `${j.telegram ? '<div class="muted" style="font-size:12px;padding:4px 0">✓ Also sent to the affiliate on Telegram</div>' : ''}<div class="dsec af-pw"><h4>New password (shown once)</h4><div class="af-pwv mono">${esc(j.password)}</div><button type="button" class="mini" data-copy="${esc(msg)}">${I.copy} Copy message for Telegram</button></div>`;
       } else if (action === 'note') $('af-msg').innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">Note saved ✓</div>';
       else if (action === 'terms') $('af-msg').innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">Payout terms saved ✓</div>';
     } catch (e) { alert('Failed: ' + e.message); btn.disabled = false; }

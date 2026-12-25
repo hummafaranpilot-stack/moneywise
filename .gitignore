@@ -28,3 +28,4 @@ data/aff-sessions/
 data/aff-dummy-hash.txt
 data/aff-secret.txt
 data/admin-login-fails.json
+data/tg-bot.json
