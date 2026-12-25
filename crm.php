@@ -819,6 +819,7 @@ no_cache_headers();
   .af-modal .dsec { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
   .af-modal .dsec h4 { margin-bottom: 10px; }
   @media (max-width: 860px) { .af-grid { grid-template-columns: 1fr; } }
+  .af-spin { display: inline-block; width: 9px; height: 9px; border: 2px solid var(--blue); border-right-color: transparent; border-radius: 50%; animation: afspin .8s linear infinite; vertical-align: -1px; } @keyframes afspin { to { transform: rotate(360deg); } }
   .af-steps { margin: 0 0 8px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; } .af-code { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--blue); border-radius: 8px; background: var(--blue-soft); } .af-code .mono { font-size: 15px; font-weight: 700; color: var(--blue); }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
@@ -3741,6 +3742,7 @@ const AF = {
     $('af-oq').oninput = () => this.drawOffers();
     $('af-olist').onchange = e => { const t = e.target.closest('[data-vis]'); if (t) this.saveVis(t.dataset.vis); };
     $('af-olist').onclick = e => { const b = e.target.closest('[data-title]'); if (b) this.saveVis(b.dataset.title, true); };
+    fetch('tg-api.php').then(r => r.json()).then(g => { this.bot = g.username || ''; }).catch(() => {});
     await this.load();
     if ($('af-list') && this.tab === 'pending' && !this.list.some(a => a.status === 'pending')) { this.tab = 'all'; this.draw(); }
   },
@@ -3927,8 +3929,16 @@ const AF = {
       if (action === 'tg_code') {
         this.bot = j.bot || this.bot;
         const line = '/link ' + j.code;
-        $('af-tgc').innerHTML = `<div class="af-code"><span class="mono">${esc(line)}</span><button type="button" class="mini" data-copy="${esc(line)}">${I.copy} Copy</button></div><small class="ck-sm">Works once, for 24 hours. Only a group admin's message counts, so the affiliate can't use it.</small>`;
-        btn.disabled = false; return;
+        $('af-tgc').innerHTML = `<div class="af-code"><span class="mono">${esc(line)}</span><button type="button" class="mini" data-copy="${esc(line)}">${I.copy} Copy</button></div><small class="ck-sm">Works once, for 24 hours. Only a group admin's message counts, so the affiliate can't use it. Waiting for the group… <span class="af-spin"></span></small>`;
+        btn.disabled = false;
+        // Watch for the bot linking the group, then show it here without a reload.
+        clearInterval(this.tgWait);
+        this.tgWait = setInterval(async () => {
+          if (!$('af-tgc')) { clearInterval(this.tgWait); return; }
+          try { const r = await fetch('affiliates-api.php'); const l = (await r.json()).affiliates || [], x = l.find(y => y.id === a.id);
+            if (x && x.tgGroupId) { clearInterval(this.tgWait); this.list = l; this.draw(); this.show(a.id); } } catch (e) {}
+        }, 3000);
+        return;
       }
       const i = this.list.findIndex(x => x.id === a.id); if (i >= 0) this.list[i] = j.affiliate;
       this.badge(); this.draw(); this.show(a.id);
@@ -3939,7 +3949,7 @@ const AF = {
       else if (action === 'terms') $('af-msg').innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">Payout terms saved ✓</div>';
     } catch (e) { alert('Failed: ' + e.message); btn.disabled = false; }
   },
-  close() { const d = $('af-drawer'); if (d) d.classList.remove('open'); },
+  close() { clearInterval(this.tgWait); const d = $('af-drawer'); if (d) d.classList.remove('open'); },
 };
 
 // ---------- Domains ----------
