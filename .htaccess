@@ -23,9 +23,9 @@ RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
 RewriteRule ^$ aff/login.php [L]
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
 RewriteRule ^(login|signup|forgot|logout|panel)/?$ aff/$1.php [L,QSA]
-# Affiliate tracking links: topnotchads.com/t/<8-char code>
+# Affiliate tracking links: topnotchads.com/trk/<8-char code> (/t/<code> from before still works)
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
-RewriteRule ^t/([a-z0-9]{8})/?$ aff-click.php [L,QSA]
+RewriteRule ^(?:trk|t)/([a-z0-9]{8})/?$ aff-click.php [L,QSA]
 # The admin CRM lives here too (topnotchads.com/crm.php) with its login and APIs; nothing else of the site.
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
 RewriteRule ^crm/?$ crm.php [L,QSA]

@@ -19,7 +19,7 @@ require_once __DIR__ . '/_lib.php';
 require_once __DIR__ . '/../includes/affiliates.php';
 require_once __DIR__ . '/../includes/bots.php';
 
-const AFF_TRK = 'https://topnotchads.com/t/';
+const AFF_TRK = 'https://topnotchads.com/trk/';
 
 $me = aff_current();
 $a = is_string($_GET['a'] ?? null) ? $_GET['a'] : '';

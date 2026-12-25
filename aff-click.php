@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/affiliates.php';
 if (!preg_match('/^(www\.|track\.)?topnotchads\.com(:\d+)?$/i', (string) ($_SERVER['HTTP_HOST'] ?? ''))) { http_response_code(404); exit; }
 
 // The code comes from the path only (/<code>), never from a ?code= the visitor adds.
-$code = preg_match('#^/(?:t/)?([a-z0-9]{8})/?$#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), $cm) ? $cm[1] : '';
+$code = preg_match('#^/(?:trk/|t/)?([a-z0-9]{8})/?$#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), $cm) ? $cm[1] : '';
 $in = $_GET;
 $clip = fn($v, $n) => is_string($v) ? mb_substr(mb_scrub($v, 'UTF-8'), 0, $n) : '';
 
