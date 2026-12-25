@@ -160,6 +160,7 @@ no_cache_headers();
   .kpi b { font-size: 19px; font-weight: 600; }
   .kpi b.ok { color: #16a34a; } .kpi b.warn { color: #d97706; } .kpi b.bad { color: var(--red); } .kpi b.info { color: var(--blue); }
   .tools .grow { flex: 1; }
+  a.pbtn, a.pbtn:hover { text-decoration: none; }
   .pbtn { display: inline-flex; align-items: center; gap: 6px; border: none; background: var(--brand-grad); color: #fff; border-radius: 4px; padding: 0 12px; height: 30px; font: 600 12px Inter, sans-serif; cursor: pointer; }
   .mini { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 5px; padding: 3px 7px; font: 500 11px Inter, sans-serif; cursor: pointer; }
   .mini svg.i { width: 12px; height: 12px; }
