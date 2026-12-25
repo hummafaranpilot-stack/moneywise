@@ -80,7 +80,7 @@ $checked = (array) ($_POST['traffic'] ?? []);
       <label>Telegram username<input name="telegram" required placeholder="@yourname" maxlength="41" value="<?= aff_esc($v('telegram')) ?>"></label>
       <label>Company <span class="o">(optional)</span><input name="company" maxlength="80" value="<?= aff_esc($v('company')) ?>" autocomplete="organization"></label>
     </div>
-    <label>Country<select name="country" required autocomplete="country-name"><option value="">Choose…</option><optgroup label="Popular"><?= $o(AFF_COUNTRIES_TOP, $v('country')) ?></optgroup><optgroup label="All countries"><?= $o(array_slice(AFF_COUNTRIES, count(AFF_COUNTRIES_TOP)), $v('country')) ?></optgroup></select></label>
+    <label>Country<select name="country" required data-search autocomplete="country-name"><option value="">Choose…</option><optgroup label="Popular"><?= $o(AFF_COUNTRIES_TOP, $v('country')) ?></optgroup><optgroup label="All countries"><?= $o(array_slice(AFF_COUNTRIES, count(AFF_COUNTRIES_TOP)), $v('country')) ?></optgroup></select></label>
     <label>Traffic sources
       <div class="chips"><?php foreach (AFF_TRAFFIC as $t): ?><label><input type="checkbox" name="traffic[]" value="<?= aff_esc($t) ?>"<?= in_array($t, $checked, true) ? ' checked' : '' ?>><?= aff_esc($t) ?></label><?php endforeach; ?></div>
     </label>

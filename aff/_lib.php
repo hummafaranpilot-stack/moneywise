@@ -186,6 +186,12 @@ function aff_head($title) {
   label{display:block;font-size:13px;font-weight:600;margin:0 0 14px} label span.o{color:var(--muted);font-weight:500}
   input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
   input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,84,222,.15)}
+  select{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center}
+  .cb{position:relative;margin-top:6px} .cb-btn{display:flex;align-items:center;width:100%;padding:11px 40px 11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center;font:inherit;color:var(--ink);text-align:left;cursor:pointer;font-weight:400}
+  .cb-btn.ph{color:#94a3b8} .cb.open .cb-btn,.cb-btn:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,84,222,.15)}
+  .cb-pop{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px -12px rgba(15,23,42,.25);z-index:30;overflow:hidden} .cb.open .cb-pop{display:block}
+  .cb-pop input{margin:8px;width:calc(100% - 16px);padding:9px 11px;border-radius:8px} .cb-list{max-height:240px;overflow:auto;padding:0 6px 6px}
+  .cb-list div{padding:8px 10px;border-radius:6px;cursor:pointer;font-weight:400;font-size:14px} .cb-list div:hover,.cb-list div.hl{background:#eef4ff;color:var(--blue)} .cb-list div.sel{font-weight:600} .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted);font-size:13px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} @media(max-width:560px){.row{grid-template-columns:1fr}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .chips label{margin:0;font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
   .chips input{width:auto;margin:0} .chips label:has(input:checked){border-color:var(--blue);background:#eff6ff;color:var(--blue)}
@@ -208,7 +214,32 @@ function aff_foot() {
 <div class="foot">© {$y} {$b} · Performance CPA Network · <a href="mailto:{$c}">{$c}</a></div>
 <script>const EYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 4.2-5.1M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;b.title=b.ariaLabel=show?'Hide password':'Show password';});
-document.querySelectorAll('form[data-once]').forEach(f=>f.addEventListener('submit',()=>{const b=f.querySelector('.btn');if(b){b.disabled=true;b.textContent='Please wait…';}}));</script>
+// Searchable dropdown for <select data-search>: the select stays the form value; this only shows it with a search box.
+document.querySelectorAll('select[data-search]').forEach(sel=>{
+  const w=document.createElement('div');w.className='cb';
+  w.innerHTML='<button type="button" class="cb-btn"></button><div class="cb-pop"><input type="text" placeholder="Search…" autocomplete="off"><div class="cb-list"></div></div>';
+  sel.style.display='none';sel.after(w);
+  const btn=w.querySelector('.cb-btn'),q=w.querySelector('input'),list=w.querySelector('.cb-list');
+  const items=[];[...sel.children].forEach(n=>{if(n.tagName==='OPTGROUP'){items.push({g:n.label});[...n.children].forEach(o=>items.push({v:o.value,t:o.textContent}));}else if(n.value)items.push({v:n.value,t:n.textContent});});
+  const ph=(sel.querySelector('option[value=""]')||{}).textContent||'Choose…';
+  const show=()=>{btn.textContent=sel.value||ph;btn.classList.toggle('ph',!sel.value);};
+  let hl=-1;
+  const draw=()=>{const f=q.value.trim().toLowerCase();let h='',n=0,lastG='';
+    items.forEach(it=>{if(it.g){lastG=it.g;return;}if(f&&!it.t.toLowerCase().includes(f))return;if(!f&&lastG){h+='<div class="gh">'+lastG+'</div>';lastG='';}h+='<div data-v="'+it.v.replace(/"/g,'&quot;')+'" class="'+(it.v===sel.value?'sel':'')+'">'+it.t.replace(/</g,'&lt;')+'</div>';n++;});
+    list.innerHTML=h||'<div class="cb-none">No match</div>';hl=-1;};
+  const open=o=>{w.classList.toggle('open',o);if(o){q.value='';draw();q.focus();const s=list.querySelector('.sel');if(s)s.scrollIntoView({block:'center'});}};
+  const pick=v=>{sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));show();open(false);btn.focus();};
+  btn.onclick=()=>open(!w.classList.contains('open'));
+  q.oninput=draw;
+  q.onkeydown=e=>{const opts=[...list.querySelectorAll('[data-v]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hl=Math.max(0,Math.min(opts.length-1,hl+(e.key==='ArrowDown'?1:-1)));opts.forEach((o,i)=>o.classList.toggle('hl',i===hl));if(opts[hl])opts[hl].scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){e.preventDefault();const o=opts[hl]||(opts.length===1?opts[0]:null);if(o)pick(o.dataset.v);}else if(e.key==='Escape')open(false);};
+  list.onmousedown=e=>{const o=e.target.closest('[data-v]');if(o){e.preventDefault();pick(o.dataset.v);}};
+  document.addEventListener('click',e=>{if(!w.contains(e.target))open(false);});
+  const need=sel.required;sel.required=false;   // a hidden required field would block the form silently; checked here instead
+  sel.closest('form')&&sel.closest('form').addEventListener('submit',e=>{if(need&&!sel.value){e.preventDefault();open(true);}});
+  show();
+});
+document.querySelectorAll('form[data-once]').forEach(f=>f.addEventListener('submit',e=>{if(e.defaultPrevented)return;const b=f.querySelector('.btn');if(b){b.disabled=true;b.textContent='Please wait…';}}));</script>
 </body></html>
 HTML;
 }
