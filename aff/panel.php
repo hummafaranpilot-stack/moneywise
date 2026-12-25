@@ -99,6 +99,14 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .lp-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column} .lp-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)} .lp-list li:first-child{border-top:0;padding-top:2px}
   .lp-list .lp-n{width:22px;height:22px;border-radius:50%;background:#eef4ff;color:var(--blue);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none} .lp-list b{flex:1;font-size:14px;margin:0!important} .lp-list a{font-size:12.5px;font-weight:600;white-space:nowrap}
   .oc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)} .oc-geo{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--ink);font-weight:500} .oc-vn{font-weight:600}
+  .oc{border-radius:8px} .oc .im{border-bottom:1px solid var(--line)}
+  .oc-t{display:flex;align-items:flex-start;justify-content:space-between;gap:8px} .oc-t b{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--navy);font-family:ui-rounded,'SF Pro Rounded',system-ui,sans-serif}
+  .oc-cpa{flex:none;text-align:right;font-size:17px;font-weight:800;color:var(--blue);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums} .oc-cpa small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+  .oc-lp{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:6px;overflow:hidden;border-style:hidden;box-shadow:0 0 0 1px var(--line);font-size:12px}
+  .oc-lp th{background:#f8fafc;text-transform:uppercase;letter-spacing:.05em;font-size:10px;padding:6px 8px;color:var(--muted)} .oc-lp th span{float:right;color:var(--blue)}
+  .oc-lp td{padding:5px 8px;border-top:1px solid #eef2f7;color:var(--ink);font-weight:500} .oc-lp td:first-child{width:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .oc .ft .oc-pend{display:flex;justify-content:center;padding:9px 12px;border-radius:6px;font-size:13px}
+  .oc .ft .btn{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;border-radius:6px;padding:9px 12px;font-size:13px;font-weight:700}
   .oc-vars{display:flex;flex-wrap:wrap;gap:5px} .oc-vars span{font-size:11.5px;font-weight:600;color:var(--blue);background:#eef4ff;border-radius:4px;padding:3px 8px}
   .pvw{display:inline-flex;gap:6px;align-items:center} .pvw select{height:38px;padding:0 30px 0 10px;border:1px solid var(--line);border-radius:4px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none}
   .oc{cursor:pointer}
@@ -282,8 +290,8 @@ const P = {
     let d; try { d = await api('offers'); } catch (e) { return fail(e); }
     let tab = 'all';
     // Apply = a request to our team (no chat): the offer shows "Pending approval" until the admin approves it in the CRM.
-    const act = o => o.approved ? `<a class="btn sm" href="/panel?p=links&code=${encodeURIComponent(o.code)}">✓ Approved · Get link</a>`
-      : o.request === 'pending' ? '<span class="pill pe" style="padding:6px 11px">⏳ Pending approval</span>'
+    const act = o => o.approved ? `<a class="btn sm" href="/panel?p=links&code=${encodeURIComponent(o.code)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Get tracking link</a>`
+      : o.request === 'pending' ? '<span class="pill pe oc-pend">⏳ Pending approval</span>'
       : `<button type="button" class="btn sm${o.request === 'rejected' ? ' ghost' : ''}" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Not approved · Apply again' : 'Apply'}</button>`;
     const apply = async (pid, b) => {
       if (b) { b.disabled = true; b.textContent = 'Sending…'; }
@@ -295,9 +303,9 @@ const P = {
       $('tools').innerHTML = `<div class="seg" id="ot"><button type="button" data-t="all" class="${tab === 'all' ? 'on' : ''}">All Offers (${d.offers.length})</button><button type="button" data-t="approved" class="${tab === 'approved' ? 'on' : ''}">Approved Offers (${d.offers.filter(o => o.approved).length})</button></div>`;
       $('ot').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
       $('app').innerHTML = l.length ? `<div class="offers">${l.map((o, i) => `<div class="oc" data-oi="${d.offers.indexOf(o)}" title="View offer"><div class="im">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : '<div class="ph"></div>'}</div>
-        <div class="bd"><b>${esc(o.title)}</b><div class="cpa">${money(o.cpa)} <small>CPA</small></div>
-        <div class="oc-meta"><span class="oc-geo" title="Allowed country">🇺🇸 ${esc(o.geo || 'United States')}</span>${(o.variations || []).length ? `<span class="oc-vn" title="Landing pages">${o.variations.length} landing page${o.variations.length > 1 ? 's' : ''}</span>` : ''}</div>
-        ${(o.variations || []).length ? `<div class="oc-vars">${o.variations.map(v => `<span>${esc(v.name)}</span>`).join('')}</div>` : ''}
+        <div class="bd"><div class="oc-t"><b>${esc(o.title)}</b><span class="oc-cpa">${money(o.cpa)}<small>CPA</small></span></div>
+        <div class="oc-meta"><span class="oc-geo" title="Allowed country">🇺🇸 ${esc(o.geo || 'United States')}</span></div>
+        ${(o.variations || []).length ? `<table class="oc-lp"><thead><tr><th colspan="2">Landing pages <span>${o.variations.length}</span></th></tr></thead><tbody>${o.variations.map((v, j) => `<tr><td>${j + 1}</td><td>${esc(v.name)}</td></tr>`).join('')}</tbody></table>` : ''}
         <div class="ft">${act(o)}</div></div></div>`).join('')}</div>`
         : `<div class="card empty">${tab === 'approved' ? 'No approved offers yet. Pick one in All Offers and request approval.' : 'No offers right now. Check back soon.'}</div>`;
       $('app').onclick = e => { const ap = e.target.closest('[data-apply]'); if (ap) { apply(ap.dataset.apply, ap); return; } if (e.target.closest('a, button')) return; const c = e.target.closest('[data-oi]'); if (c) view(d.offers[+c.dataset.oi]); };
