@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 aff_head('Sign up');
 if ($done): ?>
 <div class="card">
-  <div class="big">✅</div>
+  <div class="done-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>
   <h1 style="text-align:center">Thanks for signing up!</h1>
   <p class="sub" style="text-align:center;margin-bottom:16px">Your account is <b>under review</b>. Our team checks every application by hand, usually within 24 hours. You can log in as soon as it is approved.</p>
   <div class="msg info">To speed things up, message us on Telegram or email <a href="mailto:<?= aff_esc(AFF_CONTACT) ?>"><?= aff_esc(AFF_CONTACT) ?></a> with your account email.</div>
