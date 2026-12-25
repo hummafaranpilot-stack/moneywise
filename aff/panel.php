@@ -296,15 +296,15 @@ const P = {
         <div id="st-usdt" class="g2"><label class="f">Network<select id="pu-network">${['TRC20', 'ERC20', 'BEP20'].map(n => `<option${det.network === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${inp('pu-address', 'Wallet address', det.address)}</div>
         <div class="st-save" id="st-sv2" hidden><button class="btn" data-save>Save payment details</button><button class="btn ghost" data-undo>Cancel</button></div>
       </div>
-      <div class="card"><h3>Telegram updates</h3><div id="st-tg" class="muted">Loading…</div></div>
+      <div class="card"><h3>Telegram updates</h3><div id="st-tgu" class="muted">Loading…</div></div>
       <div class="card"><h3>Change password</h3><div id="pw-msg"></div><div class="g3"><label class="f">Current password<input type="password" id="pw-c" autocomplete="off"></label><label class="f">New password<input type="password" id="pw-n" autocomplete="new-password"><small>At least 8 characters</small></label><label class="f">Repeat new password<input type="password" id="pw-r" autocomplete="new-password"></label></div><button class="btn ghost" id="pw-save">Change password</button></div>`;
     const tgDraw = async () => { try { const g = await api('tg');
-      $('st-tg').innerHTML = !g.ready ? 'Telegram updates are not available yet.'
+      $('st-tgu').innerHTML = !g.ready ? 'Telegram updates are not available yet.'
         : g.connected ? `<div class="tg-row"><span class="pill ok">Connected</span> <span>Updates go to ${esc(g.user || 'your Telegram')} from ${esc(g.bot)}.</span><button class="btn sm ghost" id="tg-off">Disconnect</button></div>`
         : `<div class="tg-row"><span>Get approved offers, new passwords and payouts on Telegram instead of email.</span><a class="btn sm" href="${esc(g.link)}" target="_blank" rel="noopener">Connect Telegram</a><button class="btn sm ghost" id="tg-chk">I pressed Start</button></div>`;
       if ($('tg-off')) $('tg-off').onclick = async () => { if (confirm('Stop Telegram updates?')) { await api('tg_disconnect', {}, {}); tgDraw(); } };
       if ($('tg-chk')) $('tg-chk').onclick = tgDraw;
-    } catch (e) { $('st-tg').textContent = e.message; } };
+    } catch (e) { $('st-tgu').textContent = e.message; } };
     tgDraw();
     const sw = () => { const v = $('st-pm').value; $('st-wire').style.display = v === 'wire' ? '' : 'none'; $('st-usdt').style.display = v === 'usdt' ? '' : 'none'; };
     $('st-pm').onchange = sw; sw();
@@ -314,7 +314,7 @@ const P = {
     const msg = (id, t, c) => { $(id).innerHTML = `<div class="msg ${c}">${esc(t)}</div>`; };
     // Save buttons show up only once something in that card changes.
     const cards = [[$('st-sv1').closest('.card'), $('st-sv1'), 'st-msg'], [$('st-pay'), $('st-sv2'), 'st-pmsg']];
-    const snap = c => [...c.querySelectorAll('input:not([disabled]),select')].map(i => i.value).join('\u0001');
+    const snap = c => [...c.querySelectorAll('input:not([disabled]):not(.cb-q),select')].map(i => i.value).join('\u0001');
     cards.forEach(([c, bar]) => { c.dataset.orig = snap(c); const chk = () => { bar.hidden = snap(c) === c.dataset.orig; }; c.addEventListener('input', chk); c.addEventListener('change', chk); });
     cards.forEach(([c, bar, msgId]) => {
       bar.querySelector('[data-undo]').onclick = () => P.settings();
@@ -341,7 +341,7 @@ const P = {
 function cbEnhance(sel) {
   if (!sel || sel.dataset.cb) return; sel.dataset.cb = 1;
   const w = document.createElement('div'); w.className = 'cb';
-  w.innerHTML = '<button type="button" class="cb-btn"></button><div class="cb-pop"><input type="text" placeholder="Search…" autocomplete="off"><div class="cb-list"></div></div>';
+  w.innerHTML = '<button type="button" class="cb-btn"></button><div class="cb-pop"><input type="text" class="cb-q" placeholder="Search…" autocomplete="off"><div class="cb-list"></div></div>';
   sel.style.display = 'none'; sel.after(w);
   const btn = w.querySelector('.cb-btn'), q = w.querySelector('input'), list = w.querySelector('.cb-list');
   const items = []; [...sel.children].forEach(n => { if (n.tagName === 'OPTGROUP') { items.push({ g: n.label }); [...n.children].forEach(o => items.push({ v: o.value, t: o.textContent })); } else items.push({ v: n.value, t: n.textContent }); });
