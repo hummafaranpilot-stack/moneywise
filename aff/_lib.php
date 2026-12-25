@@ -174,19 +174,19 @@ function aff_head($title) {
 <link rel="apple-touch-icon" href="/images/brand/icon-180.png">
 <style>
   *{box-sizing:border-box}
-  :root{--navy:#0b1533;--teal:#079a95;--blue:#0a63e6;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--red:#dc2626;--green:#15803d}
-  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,#e0f2f1 0,transparent 60%),radial-gradient(1000px 600px at 110% 0,#dbeafe 0,transparent 55%),var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
+  :root{--navy:#010b20;--teal:#018c96;--blue:#0054de;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--red:#dc2626;--green:#15803d}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
   .logo{display:block;width:230px;max-width:70vw;margin:6px auto 22px}
   .card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -20px rgba(15,23,42,.18);padding:30px 28px}
   .card.wide{max-width:640px}
   h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em} .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
   label{display:block;font-size:13px;font-weight:600;margin:0 0 14px} label span.o{color:var(--muted);font-weight:500}
   input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
-  input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,99,230,.15)}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,84,222,.15)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} @media(max-width:560px){.row{grid-template-columns:1fr}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .chips label{margin:0;font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
   .chips input{width:auto;margin:0} .chips label:has(input:checked){border-color:var(--blue);background:#eff6ff;color:var(--blue)}
-  .btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--blue));color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin-top:6px}
+  .btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;margin-top:6px}
   .btn:hover{filter:brightness(1.05)} .btn:disabled{opacity:.6;cursor:default}
   .msg{border-radius:10px;padding:11px 13px;font-size:13.5px;margin:0 0 16px} .msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca} .msg.ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0} .msg.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
   .alt{text-align:center;margin:18px 0 0;font-size:14px;color:var(--muted)} a{color:var(--blue);text-decoration:none;font-weight:600} a:hover{text-decoration:underline}

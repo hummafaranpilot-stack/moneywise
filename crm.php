@@ -16,16 +16,16 @@ no_cache_headers();
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --side-bg: #ffffff; --side-active: linear-gradient(90deg, rgba(7,154,149,.12), rgba(10,99,230,.12)); --side-text: #334155; --side-muted: #64748b; --side-head: #0b1533;
+    --side-bg: #ffffff; --side-active: rgba(0,84,222,.08); --side-text: #334155; --side-muted: #64748b; --side-head: #0b1533;
     --bg: #f1f5f9; --card: #ffffff; --line: #e8edf3; --text: #1e293b; --muted: #64748b;
-    --blue: #0a63e6; --blue-soft: #eaf2ff; --teal: #079a95; --brand-grad: linear-gradient(90deg, #079a95, #0a63e6); --amber: #f59e0b; --red: #dc2626;
+    --blue: #0054de; --blue-soft: #eaf1fd; --teal: #018c96; --brand-grad: #0054de; --amber: #f59e0b; --red: #dc2626;
     --green-soft: #dcfce7; --green-ink: #15803d; --amber-soft: #fef3c7; --amber-ink: #b45309; --red-soft: #fee2e2;
     --side-w: 228px;
   }
   body.dark {
     --bg: #0f172a; --card: #1e293b; --line: #2b3a52; --text: #e2e8f0; --muted: #94a3b8;
     --blue-soft: #1e3a5f; --green-soft: #14532d; --green-ink: #86efac; --amber-soft: #422006; --amber-ink: #fcd34d; --red-soft: #450a0a;
-    --side-bg: #111a33; --side-active: linear-gradient(90deg, rgba(7,154,149,.25), rgba(10,99,230,.25)); --side-text: #cbd5e1; --side-muted: #94a3b8; --side-head: #e2e8f0;
+    --side-bg: #111a33; --side-active: rgba(0,84,222,.22); --side-text: #cbd5e1; --side-muted: #94a3b8; --side-head: #e2e8f0;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -596,7 +596,7 @@ no_cache_headers();
   .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
-  .db-filter button.on { background: var(--brand-grad); color: #fff; box-shadow: 0 4px 12px rgba(10,99,230,.28); }
+  .db-filter button.on { background: var(--brand-grad); color: #fff; box-shadow: 0 4px 12px rgba(0,84,222,.25); }
   .db-coll > header { cursor: pointer; user-select: none; }
   .db-tg { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: transform .15s; align-self: center; }
   /* Folds open and shut with an animation; shut, the card is a slim bar. Shut by default. */
@@ -800,8 +800,8 @@ no_cache_headers();
   .db-top .pbtn { height: 38px; padding: 0 16px; border-radius: 11px; display: inline-flex; align-items: center; gap: 6px; }
   .db-top .pbtn svg { width: 15px; height: 15px; }
   #db-fun:empty { display: none; }
-  .ck-via .ck-aff { display: inline-block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #079a95, #0a63e6); border-radius: 6px; padding: 0 6px; }
-  .db-frow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .db-src button.on { background: linear-gradient(90deg, #079a95, #0a63e6) !important; color: #fff !important; }
+  .ck-via .ck-aff { display: inline-block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #fff; background: #0054de; border-radius: 6px; padding: 0 6px; }
+  .db-frow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .db-src button.on { background: var(--blue) !important; color: #fff !important; }
   .nav-badge { margin-left: auto; background: #f59e0b; color: #fff; font-size: 10.5px; font-weight: 700; border-radius: 99px; padding: 1px 7px; }
   .af-view { margin-bottom: 2px; } .af-otbl tr.af-off td { opacity: .55; } .af-ti { display: flex; gap: 6px; } .af-ti input { min-width: 140px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: inherit; }
   .af-sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; } .af-sw input { display: none; } .af-sw span { width: 34px; height: 19px; border-radius: 99px; background: #cbd5e1; position: relative; transition: background .2s; } .af-sw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: left .2s; } .af-sw input:checked + span { background: #16a34a; } .af-sw input:checked + span::after { left: 17px; } .af-sw input:disabled + span { opacity: .4; }
@@ -812,7 +812,7 @@ no_cache_headers();
   .af-prow td { padding-top: 0 !important; border-top: 0 !important; } .af-po { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); background: var(--bg, #f1f5f9); border-radius: 8px; padding: 3px 4px 3px 9px; margin: 0 6px 4px 0; }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
-  .af-av { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #079a95, #0a63e6); color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
+  .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
   .af-pw { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 14px !important; } .af-pwv { font-size: 20px; font-weight: 700; letter-spacing: .06em; margin: 4px 0 8px; user-select: all; }
   .st-key { display: flex; gap: 6px; } .st-key input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 12px; }
   .st-kex > div { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); min-width: 0; } .st-kex small { flex: none; width: 150px; color: var(--muted); } .st-kex a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--blue); }
@@ -1335,7 +1335,7 @@ no_cache_headers();
     <div class="grow"></div>
     <button class="icon-btn" onclick="toggleDark()" title="Dark mode"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <div class="nt-wrap"><button class="icon-btn" title="Theme colour" onclick="TB.pop('tb-theme', event)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.1-.9-1.4-.9-2.4 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
-      <div class="nt-panel tb-pop" id="tb-theme"><div class="nt-head"><b>Theme colour</b><span>Saved on this browser</span></div><div class="tb-sw"><button type="button" data-c="#0a63e6" title="TopNotchAds"><i style="background:linear-gradient(135deg,#079a95,#0a63e6)"></i><span>Brand</span></button><button type="button" data-c="#6366f1" title="Indigo"><i style="background:#6366f1"></i><span>Indigo</span></button><button type="button" data-c="#8b5cf6" title="Violet"><i style="background:#8b5cf6"></i><span>Violet</span></button><button type="button" data-c="#0d9488" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button type="button" data-c="#10b981" title="Emerald"><i style="background:#10b981"></i><span>Emerald</span></button><button type="button" data-c="#e11d48" title="Rose"><i style="background:#e11d48"></i><span>Rose</span></button><button type="button" data-c="#ea580c" title="Orange"><i style="background:#ea580c"></i><span>Orange</span></button><button type="button" data-c="#475569" title="Slate"><i style="background:#475569"></i><span>Slate</span></button></div></div></div>
+      <div class="nt-panel tb-pop" id="tb-theme"><div class="nt-head"><b>Theme colour</b><span>Saved on this browser</span></div><div class="tb-sw"><button type="button" data-c="#0054de" title="TopNotchAds"><i style="background:#0054de"></i><span>Brand</span></button><button type="button" data-c="#6366f1" title="Indigo"><i style="background:#6366f1"></i><span>Indigo</span></button><button type="button" data-c="#8b5cf6" title="Violet"><i style="background:#8b5cf6"></i><span>Violet</span></button><button type="button" data-c="#0d9488" title="Teal"><i style="background:#0d9488"></i><span>Teal</span></button><button type="button" data-c="#10b981" title="Emerald"><i style="background:#10b981"></i><span>Emerald</span></button><button type="button" data-c="#e11d48" title="Rose"><i style="background:#e11d48"></i><span>Rose</span></button><button type="button" data-c="#ea580c" title="Orange"><i style="background:#ea580c"></i><span>Orange</span></button><button type="button" data-c="#475569" title="Slate"><i style="background:#475569"></i><span>Slate</span></button></div></div></div>
     <div class="nt-wrap"><button class="icon-btn" id="nt-btn" title="Notifications" onclick="NT.toggle(event)"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="badge-dot" id="nt-badge" style="display:none"></span></button>
       <div class="nt-panel" id="nt-panel"><div class="nt-head"><b>Notifications</b><span id="nt-count"></span></div><div class="nt-list" id="nt-list"><div class="db-empty">Loading…</div></div></div></div>
     <div class="nt-wrap"><button class="avatar tb-avb" id="tb-av" style="background:var(--blue)" onclick="TB.pop('tb-acct', event)" title="Account">SA</button>
@@ -3467,14 +3467,14 @@ function copyPanel(id, btn) {
 // ---------- Topbar: search palette (⌘K), theme colour, account menu ----------
 const TB = {
   data: null, sel: 0, items: [],
-  COLORS: [['Brand', '#0a63e6'], ['Indigo', '#6366f1'], ['Violet', '#8b5cf6'], ['Teal', '#0d9488'], ['Emerald', '#10b981'], ['Rose', '#e11d48'], ['Orange', '#ea580c'], ['Slate', '#475569']],
+  COLORS: [['Brand', '#0054de'], ['Indigo', '#6366f1'], ['Violet', '#8b5cf6'], ['Teal', '#0d9488'], ['Emerald', '#10b981'], ['Rose', '#e11d48'], ['Orange', '#ea580c'], ['Slate', '#475569']],
   // Theme colour: replaces the blue accent everywhere, remembered on this browser.
   setColor(c, save) {
     const r = document.documentElement.style;
-    if (!c || c === '#3b82f6' || c === '#0a63e6') { c = ''; r.removeProperty('--blue'); r.removeProperty('--blue-soft'); }
+    if (!c || c === '#3b82f6' || c === '#0a63e6' || c === '#0054de') { c = ''; r.removeProperty('--blue'); r.removeProperty('--blue-soft'); }
     else { r.setProperty('--blue', c); r.setProperty('--blue-soft', `color-mix(in srgb, ${c} 12%, var(--card))`); }
     if (save) try { localStorage.setItem('mw-crm-accent', c || ''); } catch (_) {}
-    document.querySelectorAll('#tb-theme [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === (c || '#0a63e6')));
+    document.querySelectorAll('#tb-theme [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === (c || '#0054de')));
   },
   pop(id, e) {
     e.stopPropagation();
