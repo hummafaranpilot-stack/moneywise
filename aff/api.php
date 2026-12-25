@@ -184,6 +184,8 @@ if ($a === 'clicks') {
             if (preg_match($re, $ua . ' ' . $p['model'])) return $b;
         return '—';
     };
+    $reasonsAll = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
+        'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
     $sold = []; foreach ($myLedger() as $r) if (($r['kind'] ?? '') === 'sale') $sold[$r['ourId'] ?? ''] = 1;
     $sum = ['valid' => 0, 'blocked' => 0, 'bots' => 0, 'converted' => 0, 'uniqueIps' => 0]; $ips = [];
     foreach ($inRange as $c) {
@@ -192,6 +194,24 @@ if ($a === 'clicks') {
         if (!empty($c['ip'])) $ips[$c['ip']] = 1;
     }
     $sum['uniqueIps'] = count($ips);
+    // Chart (valid / blocked per hour or per day) and breakdowns for the whole range.
+    $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
+    $chart = [];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['valid' => 0, 'blocked' => 0];
+    else for ($h = 0; $h < 24; $h++) $chart[(string) $h] = ['valid' => 0, 'blocked' => 0];
+    $brk = ['device' => [], 'os' => [], 'browser' => [], 'app' => [], 'states' => [], 'offers' => [], 'isp' => [], 'blocked' => [], 'bots' => []];
+    $inc = function ($g, $k) use (&$brk) { $k = (string) $k; if ($k === '') return; $brk[$g][$k] = ($brk[$g][$k] ?? 0) + 1; };
+    foreach ($inRange as $c) {
+        $bt = click_bot($c); $ok = !$bt && !empty($c['valid']); $u = parse_ua((string) ($c['ua'] ?? ''));
+        $ck = $key(strtotime($c['ts'] ?? '')); if (isset($chart[$ck])) $chart[$ck][$ok ? 'valid' : 'blocked']++;
+        $inc('device', $bt ? 'Bot' : $u['device']); $inc('os', preg_replace('/\s.*$/', '', $u['os'])); $inc('browser', $u['browser']); $inc('app', $u['app'] ?: 'Browser (no app)');
+        if ($ok) $inc('states', $c['region'] ?? '');
+        $inc('offers', isset($byAs[$c['aff']['as'] ?? '']) ? $titleOf($byAs[$c['aff']['as']]['offerId']) : 'Offer');
+        $inc('isp', $c['isp'] ?? ($c['org'] ?? ''));
+        if ($bt) $inc('bots', $bt); elseif (!$ok) $inc('blocked', $reasonsAll[(string) ($c['reason'] ?? '')] ?? 'Blocked');
+    }
+    foreach ($brk as &$g) { arsort($g); $g = array_slice($g, 0, 8, true); } unset($g);
+    $sum['chart'] = array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($chart), array_values($chart)); $sum['byDay'] = $byDay; $sum['brk'] = $brk;
     $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
         'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
     $rows = []; $offs = aff_offers_by_id();
