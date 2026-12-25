@@ -273,6 +273,41 @@ if ($a === 'tg_disconnect' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     out(['ok' => true]);
 }
 
+// ---------- offer preview ----------
+// Opens the offer's landing page: the destination link is followed on our server to its last page, and that page opens
+// without any query string (no network ids, no click ids). Worked out once a day per offer, so the network sees
+// at most one click a day for previews, never one per affiliate.
+if ($a === 'preview') {
+    $k = (string) ($_GET['k'] ?? ''); $nets = networks_list(); $target = null;
+    foreach ($offers as $oid => $o) {
+        if (!hash_equals($pubId($oid), $k)) continue;
+        $mineHas = (bool) array_filter($mine, fn($x) => $x['offerId'] === $oid);
+        if (!$mineHas && empty($meta[$oid]['shown'])) break;
+        if (!aff_offer_runs($o, $nets)) break;
+        $cache = db_read('aff-previews.json', []);
+        if (!empty($cache[$oid]['url']) && ($cache[$oid]['at'] ?? 0) > time() - 86400) { $target = $cache[$oid]['url']; break; }
+        $map = db_read('offers-map.json', []); $url = (string) ($map[$oid] ?? ($o['link'] ?? ''));
+        if (!preg_match('#^https?://#i', $url) || !function_exists('curl_init')) break;
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 10, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1']);
+        $body = (string) curl_exec($ch); $final = (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL); curl_close($ch);
+        // Pages that move on with a meta refresh or a script still count: follow one of those too.
+        if (preg_match('#http-equiv=["\']?refresh["\']?[^>]*url=([^"\'>\s]+)#i', $body, $mm) || preg_match('#(?:window\.)?location(?:\.href)?\s*=\s*["\'](https?://[^"\']+)#i', $body, $mm)) $final = html_entity_decode($mm[1]);
+        $p = parse_url($final);
+        if (!$p || empty($p['host'])) break;
+        $target = ($p['scheme'] ?? 'https') . '://' . $p['host'] . ($p['path'] ?? '/');
+        $cache[$oid] = ['url' => $target, 'at' => time()];
+        db_write('aff-previews.json', $cache);
+        break;
+    }
+    if (!$target) { header('Content-Type: text/html; charset=utf-8'); echo '<!doctype html><meta charset="utf-8"><title>Preview</title><p style="font:16px sans-serif;padding:40px;text-align:center">The preview for this offer is not available right now.</p>'; exit; }
+    header('Referrer-Policy: no-referrer');
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+
 // ---------- product image ----------
 if ($a === 'img') {
     $k = (string) ($_GET['k'] ?? '');

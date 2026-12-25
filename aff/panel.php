@@ -207,7 +207,7 @@ const P = {
           <h2>${esc(o.title)}</h2>
           <div class="mg"><div><small>Offer ID</small><b class="mono">${esc(o.pid)}</b><button class="cp" data-cp="${esc(o.pid)}" title="Copy">⧉</button></div><div><small>Payout</small><b class="pay">${money(o.cpa)} <span>CPA</span></b></div>
             <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div></div>
-          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `<a class="btn" href="${esc(ask(o))}" target="_blank" rel="noopener">Apply for this offer</a>`}<button class="btn ghost" data-x>Close</button></div>
+          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `<a class="btn" href="${esc(ask(o))}" target="_blank" rel="noopener">Apply for this offer</a>`}<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a><button class="btn ghost" data-x>Close</button></div>
           ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Applying opens a chat with our team on Telegram with the offer details filled in. Once approved, the offer moves to Approved Offers.</p>'}</div>`;
       m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); };
       m.classList.add('on');
