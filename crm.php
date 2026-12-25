@@ -821,6 +821,33 @@ no_cache_headers();
   @media (max-width: 860px) { .af-grid { grid-template-columns: 1fr; } }
   .af-spin { display: inline-block; width: 9px; height: 9px; border: 2px solid var(--blue); border-right-color: transparent; border-radius: 50%; animation: afspin .8s linear infinite; vertical-align: -1px; } @keyframes afspin { to { transform: rotate(360deg); } }
   .af-steps { margin: 0 0 8px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; } .af-code { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--blue); border-radius: 8px; background: var(--blue-soft); } .af-code .mono { font-size: 15px; font-weight: 700; color: var(--blue); }
+  /* Affiliate profile popup */
+  .af-modal .drawer { padding: 0 !important; background: #f5f7fb; overflow: hidden; }
+  body.dark .af-modal .drawer { background: var(--bg); }
+  .af-modal .ck-dh { background: var(--card); padding: 20px 24px 12px; margin: 0; align-items: center; }
+  .af-modal .ck-dh .af-av { width: 52px; height: 52px; font-size: 17px; border-radius: 12px; }
+  .af-modal .ck-dh b { font-size: 18px; letter-spacing: -.01em; } .af-modal .ck-dh small { font-size: 12.5px; margin-top: 2px; }
+  .af-modal .cv-big { background: var(--card); padding: 0 24px 14px !important; margin: 0 !important; gap: 8px; }
+  .af-modal .cv-big .status { font-size: 12px; padding: 3px 10px; }
+  .af-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .af-sum > div { padding: 11px 24px; border-right: 1px solid var(--line); min-width: 0; } .af-sum > div:last-child { border-right: 0; }
+  .af-sum small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; } .af-sum b { display: block; font-size: 13.5px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .af-modal #af-msg { padding: 0 24px; } .af-modal #af-msg:empty { display: none; } .af-modal > .drawer > .oe-warn { margin: 12px 24px 0; }
+  .af-modal .af-grid { padding: 18px 24px 24px; gap: 16px; } .af-modal .af-col { gap: 16px; }
+  .af-modal .dsec { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px !important; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .af-modal .dsec h4 { font-size: 11.5px; color: var(--side-head, #0b1533); letter-spacing: .07em; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .af-modal .drow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; align-items: baseline; }
+  .af-modal .drow:last-child { border-bottom: 0; } .af-modal .drow > span:first-child { font-size: 12.5px; } .af-modal .drow > span:last-child { text-align: right; word-break: break-word; font-weight: 500; }
+  .af-modal select, .af-modal input[type=number], .af-modal input[type=text], .af-modal textarea { height: 36px; padding: 0 12px; border: 1px solid #d5dbe5; border-radius: 8px; background-color: var(--card); color: var(--text); font: 13px Inter, sans-serif; outline: none; transition: border-color .15s, box-shadow .15s; }
+  .af-modal select { appearance: none; -webkit-appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; cursor: pointer; }
+  .af-modal textarea { height: auto; padding: 10px 12px; resize: vertical; width: 100%; }
+  .af-modal select:focus, .af-modal input:focus, .af-modal textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,84,222,.12); }
+  .af-modal .af-tr { gap: 12px; } .af-modal .af-tr label { font-size: 11.5px; font-weight: 600; gap: 5px; } .af-modal .af-tr select { min-width: 140px; }
+  .af-modal .af-new { border: 1px dashed #c8d3e4; border-radius: 10px; padding: 14px; background: #fafcff; } body.dark .af-modal .af-new { background: transparent; }
+  .af-modal .af-new select { width: 100%; margin-bottom: 12px; } .af-modal .af-nr { gap: 10px; } .af-modal .af-nr label { font-size: 11.5px; font-weight: 600; } .af-modal .af-nr input { width: 100%; margin-top: 5px; }
+  .af-modal .af-as { border-radius: 10px; padding: 12px 14px; } .af-modal .af-ed input { width: 100px; height: 32px; }
+  .af-modal .mini { height: 30px; padding: 0 12px; border-radius: 6px; font-weight: 600; } .af-modal .pbtn { height: 34px; padding: 0 16px; }
+  @media (max-width: 860px) { .af-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .af-sum > div { border-bottom: 1px solid var(--line); } }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -3840,9 +3867,10 @@ const AF = {
   async drawAssign(a) {
     const box = $('af-asg'); if (!box) return;
     const q = sel => box.querySelector(sel);
-    if (a.status !== 'approved') { box.innerHTML = '<div class="muted" style="font-size:12px">Approve the affiliate first; then you can give offers.</div>'; return; }
+    if (a.status !== 'approved') { box.innerHTML = '<div class="muted" style="font-size:12px">Approve the affiliate first; then you can give offers.</div>'; if ($('af-sum-of')) $('af-sum-of').textContent = '—'; return; }
     const d = this.od || await this.loadOffers(); if (!d || !box.isConnected) return;
     const mine = d.assignments.filter(x => +x.affId === a.id), have = new Set(mine.map(x => x.offerId));
+    if ($('af-sum-of')) $('af-sum-of').textContent = mine.filter(x => x.status === 'active').length + ' active' + (mine.some(x => x.status !== 'active') ? ' · ' + mine.filter(x => x.status !== 'active').length + ' paused' : '');
     const opts = d.offers.filter(o => o.runs && o.payout > 0 && o.trackable && !have.has(o.id));
     const cap = (x, y) => [x ? x + '/day' : '', y ? y + '/week' : ''].filter(Boolean).join(' · ') || 'no cap';
     box.innerHTML = (mine.length ? mine.map(x => `<div class="af-as${x.status === 'paused' ? ' off' : ''}" data-as="${esc(x.id)}">
@@ -3891,6 +3919,13 @@ const AF = {
     $('af-panel').innerHTML = `
       <div class="ck-dh"><div class="db-of"><div class="db-img af-av">${esc((a.name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</div><div><b>${esc(a.name)}</b><small>Affiliate #${a.id} · ${esc(a.email)}</small></div></div><button class="icon-btn" onclick="AF.close()">✕</button></div>
       <div class="cv-big"><span class="status st-${this.TONE[a.status] || 'pending'}">${esc(a.status)}</span><span class="grow"></span>${acts}</div>
+      <div class="af-sum">
+        <div><small>Payout terms</small><b>${esc((a.terms ? (a.terms.cycle === 'monthly' ? 'Monthly' : 'Weekly') + ' · Net-' + a.terms.net : 'Weekly · Net-7'))}</b></div>
+        <div><small>Offers</small><b id="af-sum-of">—</b></div>
+        <div><small>Telegram group</small><b>${a.tgGroupId ? '<span style="color:#15803d">● Linked</span>' : '<span class="muted">Not linked</span>'}</b></div>
+        <div><small>Country</small><b>${esc(a.country || '—')}</b></div>
+        <div><small>Signed up</small><b>${esc(DB.ny(a.createdAt, { month: 'short', day: 'numeric', year: 'numeric' }))}</b></div>
+      </div>
       ${a.resetRequestedAt ? `<div class="oe-warn">Asked for a password reset ${esc(ago(a.resetRequestedAt))}. Press <b>Reset password</b> below and send the new one on Telegram.</div>` : ''}
       <div id="af-msg"></div>
       <div class="af-grid"><div class="af-col">
