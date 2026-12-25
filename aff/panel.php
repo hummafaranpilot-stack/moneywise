@@ -248,7 +248,7 @@ const P = {
       <label class="f" id="lb-vw" style="display:none">Landing page<select id="lb-v"></select></label>
       <label class="f" id="lb-plw" style="display:none"><span style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="lb-pl" style="width:auto;margin:0"> Show the pre-lander first</span></label>
       <div class="code lb-code" id="lb-out"></div>
-      <div class="lb-leg"><span><i class="u-b"></i>Link</span><span><i class="u-k"></i>Parameter</span><span><i class="u-m"></i>Macro (your tracker fills it)</span><span><i class="u-v"></i>Fixed value</span><span><i class="u-o"></i>Landing page / pre-lander</span></div>
+
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="lb-copy">Copy link</button><span class="muted" id="lb-cap" style="align-self:center"></span></div></div>
       <div class="card"><h3>How it works</h3><div class="muted" style="font-size:13px;line-height:1.7">
         Put your tracker's click id macro in <b>click_id</b>. We send it back in your postback as <span class="mono">{click_id}</span>, together with sub1 to sub5.<br>
