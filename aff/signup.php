@@ -62,36 +62,36 @@ $checked = (array) ($_POST['traffic'] ?? []);
 ?>
 <div class="card wide">
   <h1>Join TopNotchAds</h1>
-  <p class="sub">Premium CPA offers, flexible payouts. Tell us a little about your traffic.</p>
+  <p class="sub">Premium CPA offers, flexible payouts. Tell us a little about your traffic. Fields with <span class="rq">*</span> are required.</p>
   <?php if ($err): ?><div class="msg err"><?= aff_esc($err) ?></div><?php endif; ?>
   <form method="post" autocomplete="on" data-once>
     <?= aff_csrf_field() ?>
     <input type="hidden" name="tz" id="tz" value="<?= aff_esc($v('tz')) ?>">
     <div class="hp"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="row">
-      <label>Full name<input name="name" required maxlength="80" value="<?= aff_esc($v('name')) ?>" autocomplete="name"></label>
-      <label>Email<input name="email" type="email" required maxlength="120" value="<?= aff_esc($v('email')) ?>" autocomplete="email"></label>
+      <label>Full name<span class="rq">*</span><input name="name" required maxlength="80" value="<?= aff_esc($v('name')) ?>" autocomplete="name"></label>
+      <label>Email<span class="rq">*</span><input name="email" type="email" required maxlength="120" value="<?= aff_esc($v('email')) ?>" autocomplete="email"></label>
     </div>
     <div class="row">
-      <label class="pw">Password<input name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
-      <label class="pw">Confirm password<input name="password2" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <label class="pw">Password<span class="rq">*</span><input name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <label class="pw">Confirm password<span class="rq">*</span><input name="password2" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
     </div>
     <div class="row">
-      <label>Telegram username<input name="telegram" required placeholder="@yourname" maxlength="41" value="<?= aff_esc($v('telegram')) ?>"></label>
+      <label>Telegram username<span class="rq">*</span><input name="telegram" required placeholder="@yourname" maxlength="41" value="<?= aff_esc($v('telegram')) ?>"></label>
       <label>Company <span class="o">(optional)</span><input name="company" maxlength="80" value="<?= aff_esc($v('company')) ?>" autocomplete="organization"></label>
     </div>
-    <label>Country<select name="country" required data-search autocomplete="country-name"><option value="">Choose…</option><optgroup label="Popular"><?= $o(AFF_COUNTRIES_TOP, $v('country')) ?></optgroup><optgroup label="All countries"><?= $o(array_slice(AFF_COUNTRIES, count(AFF_COUNTRIES_TOP)), $v('country')) ?></optgroup></select></label>
-    <label>Traffic sources
+    <label>Country<span class="rq">*</span><select name="country" required data-search autocomplete="country-name"><option value="">Choose…</option><optgroup label="Popular"><?= $o(AFF_COUNTRIES_TOP, $v('country')) ?></optgroup><optgroup label="All countries"><?= $o(array_slice(AFF_COUNTRIES, count(AFF_COUNTRIES_TOP)), $v('country')) ?></optgroup></select></label>
+    <label>Traffic sources<span class="rq">*</span>
       <div class="chips"><?php foreach (AFF_TRAFFIC as $t): ?><label><input type="checkbox" name="traffic[]" value="<?= aff_esc($t) ?>"<?= in_array($t, $checked, true) ? ' checked' : '' ?>><?= aff_esc($t) ?></label><?php endforeach; ?></div>
     </label>
     <label>Other traffic details <span class="o">(optional)</span><input name="traffic_other" maxlength="120" value="<?= aff_esc($v('traffic_other')) ?>" placeholder="e.g. Advantage+ campaigns, own Facebook pages"></label>
     <div class="row">
-      <label>Monthly ad spend<select name="volume" required><option value="">Choose…</option><?= $o(AFF_VOLUMES, $v('volume')) ?></select></label>
-      <label>Experience<select name="experience" required><option value="">Choose…</option><?= $o(AFF_EXPERIENCE, $v('experience')) ?></select></label>
+      <label>Monthly ad spend<span class="rq">*</span><select name="volume" required><option value="">Choose…</option><?= $o(AFF_VOLUMES, $v('volume')) ?></select></label>
+      <label>Experience<span class="rq">*</span><select name="experience" required><option value="">Choose…</option><?= $o(AFF_EXPERIENCE, $v('experience')) ?></select></label>
     </div>
     <label>How did you hear about us? <span class="o">(optional)</span><input name="heard" maxlength="120" value="<?= aff_esc($v('heard')) ?>"></label>
     <label>Anything else? <span class="o">(optional)</span><textarea name="notes" rows="3" maxlength="600" placeholder="Verticals you run, GEOs, past networks…"><?= aff_esc($v('notes')) ?></textarea></label>
-    <label class="chips" style="font-weight:500"><label style="border:0;padding:0"><input type="checkbox" name="terms" value="1" required> I agree to run only compliant traffic and to the TopNotchAds payout terms.</label></label>
+    <label class="chips" style="font-weight:500"><label style="border:0;padding:0"><input type="checkbox" name="terms" value="1" required> <span class="rq">*</span> I agree to run only compliant traffic and to the TopNotchAds payout terms.</label></label>
     <button class="btn" type="submit">Create account</button>
   </form>
   <p class="alt">Already have an account? <a href="/login">Log in</a></p>

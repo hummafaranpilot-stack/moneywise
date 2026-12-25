@@ -192,6 +192,7 @@ function aff_head($title) {
   .cb-pop{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px -12px rgba(15,23,42,.25);z-index:30;overflow:hidden} .cb.open .cb-pop{display:block}
   .cb-pop input{margin:8px;width:calc(100% - 16px);padding:9px 11px;border-radius:8px} .cb-list{max-height:240px;overflow:auto;padding:0 6px 6px}
   .cb-list div{padding:8px 10px;border-radius:6px;cursor:pointer;font-weight:400;font-size:14px} .cb-list div:hover,.cb-list div.hl{background:#eef4ff;color:var(--blue)} .cb-list div.sel{font-weight:600} .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted);font-size:13px}
+  .rq{color:#dc2626;font-weight:700;margin-left:3px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} @media(max-width:560px){.row{grid-template-columns:1fr}}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .chips label{margin:0;font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
   .chips input{width:auto;margin:0} .chips label:has(input:checked){border-color:var(--blue);background:#eff6ff;color:var(--blue)}
