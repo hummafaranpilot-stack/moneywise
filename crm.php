@@ -4156,7 +4156,7 @@ const AF = {
 // Per offer open to affiliates: the network's parameter names (left) and what goes in them for an affiliate click (right).
 const CN = {
   d: null, offerId: '', rows: [],
-  MAC: [['{click_id}', 'Click ID (ours, required)'], ['{aff_id}', 'aff (Affiliate ID)'], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
+  MAC: [['{aff_id}', 'Affiliate ID'], ['{click_id}', 'Click ID (ours, required)'], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
   html() {
     return `<div class="db sp">${pageHead('Connectors', "How affiliates' clicks are passed to each network. Your own traffic keeps using Link Builder.")}
       <section class="db-card"><header><b>Connector</b><small>Pick an offer that is open to affiliates, then map the network's parameters to our affiliate macros.</small></header>
