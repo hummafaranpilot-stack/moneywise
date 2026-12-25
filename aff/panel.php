@@ -241,8 +241,7 @@ const P = {
     $('app').innerHTML = `<div class="card"><h3>Build your tracking link</h3>
       <div class="g2"><label class="f">Offer<select id="lb-o">${d.links.map(x => `<option value="${esc(x.code)}"${x.code === cur.code ? ' selected' : ''}>${esc(x.title)} · ${money(x.cpa)} CPA</option>`).join('')}</select></label>
       <label class="f">Click ID <small style="display:inline">(required, your tracker's macro)</small><input id="lb-c" value="{clickid}" placeholder="e.g. {clickid}"></label></div>
-      <div class="g3">${[['Campaign ID', '{{campaign.id}}'], ['Ad set ID', '{{adset.id}}'], ['Ad ID', '{{ad.id}}'], ['Placement', '{{placement}}'], ['Traffic source', '{{site_source_name}}']].map(([l, ex], j) => `<label class="f">sub${j + 1} <small style="display:inline">· ${l} (optional)</small><input data-sub="${j + 1}" placeholder="e.g. ${ex}"></label>`).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:-4px 0 12px">Put your traffic source's or tracker's macros here (the examples are Facebook's). Whatever arrives comes back in your postback as {sub1}…{sub5}.</p>
+      <div class="g3">${[1, 2, 3, 4, 5].map(i => `<label class="f">sub${i}<input data-sub="${i}" placeholder="optional"></label>`).join('')}</div>
       <label class="f" id="lb-vw" style="display:none">Landing page<select id="lb-v"></select></label>
       <label class="f" id="lb-plw" style="display:none"><span style="display:flex;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="lb-pl" style="width:auto;margin:0"> Show the pre-lander first</span></label>
       <div class="code" id="lb-out"></div>
