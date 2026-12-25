@@ -811,6 +811,7 @@ no_cache_headers();
   .af-new { border: 1px dashed var(--line); border-radius: 11px; padding: 10px 11px; } .af-new select { width: 100%; margin-bottom: 8px; } .af-nr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .af-nr label { font-size: 11px; color: var(--muted); } .af-nr input { width: 100%; margin-top: 3px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: inherit; }
   .af-nb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 12px; }
   .af-prow td { padding-top: 0 !important; border-top: 0 !important; } .af-po { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); background: var(--bg, #f1f5f9); border-radius: 8px; padding: 3px 4px 3px 9px; margin: 0 6px 4px 0; }
+  .af-tr { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; } .af-tr label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; } .af-tr select { min-width: 120px; }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -3699,7 +3700,7 @@ const AF = {
       <div class="db-filter af-view" id="af-view"><button type="button" data-v="accounts" class="on">Accounts</button><button type="button" data-v="offers">Offers for affiliates</button><button type="button" data-v="finance">Finance</button></div>
       <div id="af-acc"><div class="db-kpis sp-k4" id="af-k"></div>
       <section class="db-card"><header><div class="db-filter af-tabs" id="af-tabs"></div><input id="af-q" class="af-q" placeholder="Search name, email, Telegram, country…"></header><div id="af-list" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>
-      <div id="af-fin" hidden><div class="db-kpis sp-k4" id="af-fk"></div><section class="db-card"><header><b>Payouts</b><small>Weekly · Net-7 · $1,000 minimum · weeks Monday–Sunday, New York</small></header><div id="af-flist" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>
+      <div id="af-fin" hidden><div class="db-kpis sp-k4" id="af-fk"></div><section class="db-card"><header><b>Payouts</b><small>Each affiliate's own terms (Weekly or Monthly, Net-0 to Net-15) · $1,000 minimum · New York time</small></header><div id="af-flist" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>
       <div id="af-off" hidden><section class="db-card"><header><b>Offers for affiliates</b><small id="af-osub">Every running offer shows in the affiliates' All Offers list unless hidden.</small><input id="af-oq" class="af-q" placeholder="Search offers…"></header><div id="af-olist" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>
     </div>`;
   },
@@ -3778,7 +3779,7 @@ const AF = {
     const payTxt = p => !p || !p.method ? '<span class="sp-warn">No payment details</span>' : p.method === 'usdt' ? `USDT ${esc((p.details || {}).network || '')}<small class="ck-sm mono">${esc((p.details || {}).address || '')}</small>`
       : `Wire · ${esc((p.details || {}).bank || '')}<small class="ck-sm">${esc((p.details || {}).beneficiary || '')} · ${esc((p.details || {}).account || '')}${(p.details || {}).swift ? ' · ' + esc(p.details.swift) : ''}</small>`;
     $('af-flist').innerHTML = L.length ? `<table class="db-tbl"><thead><tr><th>Affiliate</th><th class="n">Earned</th><th class="n">Pending</th><th class="n">Paid</th><th class="n">Balance</th><th class="n">Due now</th><th class="n">Our margin</th><th>Pay to</th><th></th></tr></thead><tbody>${L.map(a => `<tr>
-        <td><b>${esc(a.name)}</b><small class="ck-sm">#${a.id} · ${esc(a.telegram || a.email)}</small></td><td class="n">${DB.money(a.earned)}</td><td class="n">${DB.money(a.pendingUsd)}</td><td class="n">${DB.money(a.paid)}</td>
+        <td><b>${esc(a.name)}</b><small class="ck-sm">#${a.id} · ${esc(a.telegram || a.email)} · ${esc((a.terms || {}).label || '')}</small></td><td class="n">${DB.money(a.earned)}</td><td class="n">${DB.money(a.pendingUsd)}</td><td class="n">${DB.money(a.paid)}</td>
         <td class="n"><b>${DB.money(a.balance)}</b></td><td class="n">${a.payable ? `<b style="color:#15803d">${DB.money(a.due)}</b>` : `${DB.money(a.due)}<small class="ck-sm">below ${DB.money(f.min)}</small>`}</td><td class="n">${DB.money(a.margin)}</td>
         <td>${payTxt(a.payment)}</td><td><button type="button" class="${a.payable ? 'pbtn' : 'mini'}" data-pay="${a.id}">Mark paid</button></td></tr>
         ${a.payouts.length ? `<tr class="af-prow"><td colspan="9">${a.payouts.map(p => `<span class="af-po">${esc(DB.ny(p.paidAt, { dateStyle: 'medium' }))} · <b>${DB.money(p.amount)}</b> ${esc((p.method || '').toUpperCase())}${p.ref ? ' · <span class="mono">' + esc(p.ref) + '</span>' : ''} <button type="button" class="mini del" data-unpay="${esc(p.id)}" title="Remove this payout (recorded by mistake)">✕</button></span>`).join('')}</td></tr>` : ''}`).join('')}</tbody></table>`
@@ -3862,6 +3863,11 @@ const AF = {
       <div class="cv-big"><span class="status st-${this.TONE[a.status] || 'pending'}">${esc(a.status)}</span><span class="grow"></span>${acts}</div>
       ${a.resetRequestedAt ? `<div class="oe-warn">Asked for a password reset ${esc(ago(a.resetRequestedAt))}. Press <b>Reset password</b> below and send the new one on Telegram.</div>` : ''}
       <div id="af-msg"></div>
+      ${a.status === 'pending' || a.status === 'approved' || a.status === 'rejected' ? (() => { const t = a.terms || { cycle: 'weekly', net: 7 };
+        return `<div class="dsec af-terms"><h4>Payout terms</h4>${a.status !== 'approved' ? '<div class="muted" style="font-size:12px;margin-bottom:8px">Pick the terms, then press Approve. The affiliate sees them in their panel.</div>' : ''}
+          <div class="af-tr"><label>Cycle<select id="af-tc"><option value="weekly"${t.cycle === 'weekly' ? ' selected' : ''}>Weekly</option><option value="monthly"${t.cycle === 'monthly' ? ' selected' : ''}>Monthly</option></select></label>
+          <label>Net days<select id="af-tn">${Array.from({ length: 16 }, (_, i) => `<option value="${i}"${+t.net === i ? ' selected' : ''}>Net-${i}</option>`).join('')}</select></label>
+          ${a.status === 'approved' ? '<button type="button" class="mini" data-a="terms">Save terms</button>' : ''}</div></div>`; })() : ''}
       <div class="dsec"><h4>Offers</h4><div id="af-asg"><div class="muted" style="font-size:12px">Loading…</div></div></div>
       <div class="dsec"><h4>Contact</h4>${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
       <div class="dsec"><h4>Traffic</h4>${kv('Sources', esc((a.traffic || []).join(', ')))}${kv('Details', esc(a.trafficOther))}${kv('Monthly spend', esc(a.volume))}${kv('Experience', esc(a.experience))}${kv('Heard from', esc(a.heardFrom))}${kv('Notes', esc(a.notes))}</div>
@@ -3873,12 +3879,14 @@ const AF = {
     this.drawAssign(a);
   },
   async act(a, action, btn) {
+    if (action === 'approve' && $('af-tc') && !confirm(`Approve ${a.name} with payout terms ${$('af-tc').value === 'monthly' ? 'Monthly' : 'Weekly'} · Net-${$('af-tn').value}?`)) return;
     const ask = { reject: `Reject ${a.name}? They will not be able to log in.`, block: `Block ${a.name}? They are logged out at once and cannot log in until unblocked.`,
       delete: `Delete ${a.name}'s account for good?`, reset_password: `Make a new password for ${a.name}? The old one stops working.` }[action];
     if (ask && !confirm(ask)) return;
     btn.disabled = true;
     try {
-      const r = await fetch('affiliates-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id: a.id, note: action === 'note' ? $('af-note').value : undefined }) });
+      const r = await fetch('affiliates-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id: a.id, note: action === 'note' ? $('af-note').value : undefined,
+        cycle: $('af-tc') ? $('af-tc').value : undefined, net: $('af-tn') ? $('af-tn').value : undefined }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
       if (action === 'delete') { this.close(); await this.load(); return; }
       const i = this.list.findIndex(x => x.id === a.id); if (i >= 0) this.list[i] = j.affiliate;
@@ -3887,6 +3895,7 @@ const AF = {
         const msg = `Hi ${a.name.split(' ')[0]}, your TopNotchAds password was reset.\nLogin: https://topnotchads.com/login\nEmail: ${a.email}\nNew password: ${j.password}`;
         $('af-msg').innerHTML = `<div class="dsec af-pw"><h4>New password (shown once)</h4><div class="af-pwv mono">${esc(j.password)}</div><button type="button" class="mini" data-copy="${esc(msg)}">${I.copy} Copy message for Telegram</button></div>`;
       } else if (action === 'note') $('af-msg').innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">Note saved ✓</div>';
+      else if (action === 'terms') $('af-msg').innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">Payout terms saved ✓</div>';
     } catch (e) { alert('Failed: ' + e.message); btn.disabled = false; }
   },
   close() { const d = $('af-drawer'); if (d) d.classList.remove('open'); },

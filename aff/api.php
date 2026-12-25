@@ -216,14 +216,14 @@ if ($a === 'postback_test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ---------- finance ----------
 if ($a === 'finance') {
-    $f = aff_finance($myId);
+    $f = aff_finance($myId, null, null, aff_terms($me));
     $f['payouts'] = array_map(fn($p) => ['paidAt' => $p['paidAt'], 'amount' => $p['amount'], 'method' => $p['method'] ?? '', 'ref' => $p['ref'] ?? ''], $f['payouts']);
     out($f + ['method' => $me['payment']['method'] ?? '']);
 }
 
 // ---------- profile / settings ----------
 $profile = fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'email' => $r['email'], 'telegram' => $r['telegram'] ?? '', 'company' => $r['company'] ?? '',
-    'country' => $r['country'] ?? '', 'timezone' => aff_tz($r['timezone'] ?? ''), 'payment' => $r['payment'] ?? ['method' => '', 'details' => (object) []]];
+    'country' => $r['country'] ?? '', 'timezone' => aff_tz($r['timezone'] ?? ''), 'terms' => aff_terms($r), 'payment' => $r['payment'] ?? ['method' => '', 'details' => (object) []]];
 if ($a === 'me') out(['me' => $profile($me), 'zones' => DateTimeZone::listIdentifiers(), 'countries' => AFF_COUNTRIES]);
 if ($a === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = $s('name', 80); $tg = ltrim($s('telegram', 41), '@'); $country = $s('country', 60);

@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (isset($_GET['aff'])) {
         $id = (int) $_GET['aff'];
         if (!isset($affs[$id])) fail(404, 'Affiliate not found');
-        echo json_encode(['finance' => aff_finance($id, $ledger, $payouts)]);
+        echo json_encode(['finance' => aff_finance($id, $ledger, $payouts, aff_terms($affs[$id]))]);
         exit;
     }
     // Our margin = what the network pays us minus the affiliate's payout, approved sales only.
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $list = [];
     foreach ($affs as $id => $a) {
         if (!in_array($a['status'] ?? '', ['approved', 'blocked'], true)) continue;
-        $f = aff_finance($id, $ledger, $payouts);
+        $f = aff_finance($id, $ledger, $payouts, aff_terms($a));
         unset($f['weeks']);
         $f['payouts'] = array_slice($f['payouts'], 0, 5);
         $list[] = ['id' => $id, 'name' => $a['name'] ?? '', 'email' => $a['email'] ?? '', 'telegram' => $a['telegram'] ?? '', 'status' => $a['status'],

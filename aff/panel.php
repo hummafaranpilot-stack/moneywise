@@ -90,6 +90,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .cb-list{max-height:260px;overflow:auto;padding:0 6px 6px} .cb-list div{padding:7px 10px;border-radius:5px;cursor:pointer;font-weight:400} .cb-list div:hover,.cb-list div.hl{background:#eef4ff;color:var(--blue)} .cb-list div.sel{font-weight:600}
   .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
   label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
+  .st-save{display:flex;gap:8px;margin-top:6px}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none} .toast.on{opacity:1}
   @media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
   .scrim{display:none}
@@ -258,8 +259,8 @@ const P = {
 
   async finance() {
     let d; try { d = await api('finance'); } catch (e) { return fail(e); }
-    const ST = { open: ['pe', 'This week'], net7: ['pe', 'Net-7'], due: ['ok', 'Due'], rollover: ['gr', 'Rolls over'], paid: ['ok', 'Paid'], none: ['gr', '—'] };
-    const wk = w => { const a = new Date(w + 'T12:00:00Z'), b = new Date(a.getTime() + 6 * 864e5), f = x => x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); return f(a) + ' – ' + f(b); };
+    const T = d.terms || { cycle: 'weekly', net: 7, label: 'Weekly · Net-7' };
+    const ST = { open: ['pe', T.cycle === 'monthly' ? 'This month' : 'This week'], net: ['pe', 'Net-' + T.net], due: ['ok', 'Due'], rollover: ['gr', 'Rolls over'], paid: ['ok', 'Paid'], none: ['gr', '—'] };
     const pct = Math.min(100, d.due / d.min * 100);
     $('app').innerHTML = `<div class="kpis">
         <div class="kpi money"><small>Due now</small><b>${money(d.due)}</b><span>${d.payable ? 'Will be paid in the next payout run' : d.due > 0 ? 'Below the ' + money(d.min) + ' minimum: rolls over' : 'Nothing due yet'}</span></div>
@@ -267,9 +268,9 @@ const P = {
         <div class="kpi"><small>Total earned</small><b>${money(d.earned)}</b><span>approved sales</span></div>
         <div class="kpi"><small>Total paid</small><b>${money(d.paid)}</b><span>${d.payouts.length} payout${d.payouts.length === 1 ? '' : 's'}</span></div></div>
       <div class="card"><h3>Minimum payout <small>${money(d.due)} of ${money(d.min)}</small></h3><div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="muted" style="font-size:12.5px;margin-top:8px">Weekly payouts, Net-7 (weeks run Monday to Sunday, New York time), by Wire or USDT. ${d.method ? 'Your method: <b>' + esc(d.method.toUpperCase()) + '</b>.' : '<a href="/panel?p=settings">Add your payment details</a> to get paid.'}</div></div>
-      <div class="card"><h3>Weekly statements</h3><div class="tw"><table><thead><tr><th>Week</th><th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">Earned</th><th>Status</th><th>Due date</th></tr></thead><tbody>
-        ${d.weeks.map(w => `<tr><td><b>${esc(wk(w.week))}</b></td><td class="n">${num(w.approved)}</td><td class="n">${num(w.pending)}${w.pendingUsd ? `<small>${money(w.pendingUsd)}</small>` : ''}</td><td class="n">${num(w.declined)}</td><td class="n"><b>${money(w.earned)}</b>${w.unpaid > 0 && w.unpaid < w.earned ? `<small>${money(w.unpaid)} unpaid</small>` : ''}</td><td><span class="pill ${(ST[w.status] || ST.none)[0]}">${(ST[w.status] || ST.none)[1]}</span></td><td>${w.earned ? esc(new Date(w.dueDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })) : '—'}</td></tr>`).join('')}
+        <div class="muted" style="font-size:12.5px;margin-top:8px">Your payout terms: <b>${esc(T.label)}</b> (${T.cycle === 'monthly' ? 'calendar months' : 'weeks Monday to Sunday'}, New York time; paid ${T.net} day${T.net === 1 ? '' : 's'} after each ${T.cycle === 'monthly' ? 'month' : 'week'} ends), by Wire or USDT. ${d.method ? 'Your method: <b>' + esc(d.method.toUpperCase()) + '</b>.' : '<a href="/panel?p=settings">Add your payment details</a> to get paid.'}</div></div>
+      <div class="card"><h3>${T.cycle === 'monthly' ? 'Monthly' : 'Weekly'} statements</h3><div class="tw"><table><thead><tr><th>${T.cycle === 'monthly' ? 'Month' : 'Week'}</th><th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">Earned</th><th>Status</th><th>Due date</th></tr></thead><tbody>
+        ${d.weeks.map(w => `<tr><td><b>${esc(w.label)}</b></td><td class="n">${num(w.approved)}</td><td class="n">${num(w.pending)}${w.pendingUsd ? `<small>${money(w.pendingUsd)}</small>` : ''}</td><td class="n">${num(w.declined)}</td><td class="n"><b>${money(w.earned)}</b>${w.unpaid > 0 && w.unpaid < w.earned ? `<small>${money(w.unpaid)} unpaid</small>` : ''}</td><td><span class="pill ${(ST[w.status] || ST.none)[0]}">${(ST[w.status] || ST.none)[1]}</span></td><td>${w.earned ? esc(new Date(w.dueDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })) : '—'}</td></tr>`).join('')}
       </tbody></table></div></div>
       <div class="card"><h3>Payouts</h3>${d.payouts.length ? `<table><thead><tr><th>Paid</th><th class="n">Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>${d.payouts.map(p => `<tr><td>${esc(tfmt(p.paidAt, { dateStyle: 'medium' }))}</td><td class="n"><b>${money(p.amount)}</b></td><td>${esc((p.method || '').toUpperCase())}</td><td class="mono" style="word-break:break-all">${esc(p.ref)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No payouts yet.</div>'}</div>`;
   },
@@ -284,28 +285,38 @@ const P = {
         <label class="f">Time zone<select id="st-tz">${(() => { const top = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Manila', 'Australia/Sydney'].filter(z => d.zones.includes(z));
             const o = z => `<option value="${esc(z)}"${z === m.timezone ? ' selected' : ''}>${esc(z.replace(/_/g, ' '))}</option>`;
             return `<optgroup label="Popular">${top.map(o).join('')}</optgroup><optgroup label="All time zones">${d.zones.filter(z => !top.includes(z)).map(o).join('')}</optgroup>`; })()}</select><small>Every time and date in your panel shows in this zone. Now: <b id="st-now"></b></small></label>
+        <div class="st-save" id="st-sv1" hidden><button class="btn" data-save>Save changes</button><button class="btn ghost" data-undo>Cancel</button></div>
       </div>
-      <div class="card"><h3>Payment details <small>Weekly · Net-7 · $1,000 minimum</small></h3>
+      <div class="card" id="st-pay"><h3>Payment details <small>Payout terms: ${esc((m.terms || {}).label || 'Weekly · Net-7')} · $1,000 minimum</small></h3><div id="st-pmsg"></div>
         <label class="f">Method<select id="st-pm"><option value="">Choose…</option><option value="wire"${pay.method === 'wire' ? ' selected' : ''}>Wire transfer</option><option value="usdt"${pay.method === 'usdt' ? ' selected' : ''}>USDT</option></select></label>
         <div id="st-wire" class="g2">${inp('pw-beneficiary', 'Beneficiary name', det.beneficiary)}${inp('pw-bank', 'Bank name', det.bank)}${inp('pw-account', 'Account number / IBAN', det.account)}${inp('pw-swift', 'SWIFT / BIC', det.swift)}${inp('pw-bankAddress', 'Bank address', det.bankAddress)}${inp('pw-beneficiaryAddress', 'Beneficiary address', det.beneficiaryAddress)}</div>
         <div id="st-usdt" class="g2"><label class="f">Network<select id="pu-network">${['TRC20', 'ERC20', 'BEP20'].map(n => `<option${det.network === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${inp('pu-address', 'Wallet address', det.address)}</div>
-        <button class="btn" id="st-save">Save settings</button>
+        <div class="st-save" id="st-sv2" hidden><button class="btn" data-save>Save payment details</button><button class="btn ghost" data-undo>Cancel</button></div>
       </div>
-      <div class="card"><h3>Change password</h3><div id="pw-msg"></div><div class="g3"><label class="f">Current password<input type="password" id="pw-c" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pw-n" autocomplete="new-password"><small>At least 8 characters</small></label><label class="f">Repeat new password<input type="password" id="pw-r" autocomplete="new-password"></label></div><button class="btn ghost" id="pw-save">Change password</button></div>`;
+      <div class="card"><h3>Change password</h3><div id="pw-msg"></div><div class="g3"><label class="f">Current password<input type="password" id="pw-c" autocomplete="off"></label><label class="f">New password<input type="password" id="pw-n" autocomplete="new-password"><small>At least 8 characters</small></label><label class="f">Repeat new password<input type="password" id="pw-r" autocomplete="new-password"></label></div><button class="btn ghost" id="pw-save">Change password</button></div>`;
     const sw = () => { const v = $('st-pm').value; $('st-wire').style.display = v === 'wire' ? '' : 'none'; $('st-usdt').style.display = v === 'usdt' ? '' : 'none'; };
     $('st-pm').onchange = sw; sw();
     const now = () => { try { $('st-now').textContent = new Date().toLocaleString('en-US', { timeZone: $('st-tz').value, dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { $('st-now').textContent = 'unknown zone'; } };
     $('st-tz').onchange = now; now();
     cbEnhance($('st-tz')); cbEnhance($('st-cty'));
     const msg = (id, t, c) => { $(id).innerHTML = `<div class="msg ${c}">${esc(t)}</div>`; };
-    $('st-save').onclick = async () => {
+    // Save buttons show up only once something in that card changes.
+    const cards = [[$('st-sv1').closest('.card'), $('st-sv1'), 'st-msg'], [$('st-pay'), $('st-sv2'), 'st-pmsg']];
+    const snap = c => [...c.querySelectorAll('input:not([disabled]),select')].map(i => i.value).join('\u0001');
+    cards.forEach(([c, bar]) => { c.dataset.orig = snap(c); const chk = () => { bar.hidden = snap(c) === c.dataset.orig; }; c.addEventListener('input', chk); c.addEventListener('change', chk); });
+    cards.forEach(([c, bar, msgId]) => {
+      bar.querySelector('[data-undo]').onclick = () => P.settings();
+      bar.querySelector('[data-save]').onclick = () => save(msgId);
+    });
+    const save = async msgId => {
       const method = $('st-pm').value, p = {};
       if (method === 'wire') ['beneficiary', 'bank', 'account', 'swift', 'bankAddress', 'beneficiaryAddress'].forEach(k => p[k] = $('pw-' + k).value.trim());
       if (method === 'usdt') { p.network = $('pu-network').value; p.address = $('pu-address').value.trim(); }
       try {
         const r = await api('settings', {}, { name: $('st-name').value, telegram: $('st-tg').value, company: $('st-co').value, country: $('st-cty').value, timezone: $('st-tz').value.trim(), payMethod: method, pay: p });
-        msg('st-msg', 'Saved ✓', 'ok'); if (r.me.timezone !== B.tz) setTimeout(() => location.reload(), 700); window.scrollTo(0, 0);
-      } catch (e) { msg('st-msg', e.message, 'err'); window.scrollTo(0, 0); }
+        msg(msgId, 'Saved ✓', 'ok'); cards.forEach(([c, bar]) => { c.dataset.orig = snap(c); bar.hidden = true; });
+        if (r.me.timezone !== B.tz) setTimeout(() => location.reload(), 700);
+      } catch (e) { msg(msgId, e.message, 'err'); }
     };
     $('pw-save').onclick = async () => {
       if ($('pw-n').value !== $('pw-r').value) return msg('pw-msg', 'The new passwords do not match.', 'err');
