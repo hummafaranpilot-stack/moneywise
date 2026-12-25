@@ -91,6 +91,16 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
   label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
   .st-save{display:flex;gap:8px;margin-top:6px}
+  .oc{cursor:pointer}
+  .modal-back{position:fixed;inset:0;background:rgba(1,11,32,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:60} .modal-back.on{display:flex}
+  .modal{position:relative;background:#fff;border-radius:16px;width:720px;max-width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:300px 1fr;box-shadow:0 30px 80px -20px rgba(1,11,32,.5)}
+  .modal .mx{position:absolute;top:10px;right:10px;border:0;background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:15px;z-index:2} .modal .mx:hover{background:#f1f5f9;color:var(--ink)}
+  .modal .mi{background:#f1f5fb;display:flex;align-items:center;justify-content:center;padding:24px;min-height:280px} .modal .mi img{max-width:100%;max-height:260px;object-fit:contain} .modal .mi .ph{width:90px;height:90px;border-radius:20px;background:var(--blue);opacity:.25}
+  .modal .mb{padding:26px 26px 22px} .modal h2{margin:8px 0 16px;font-size:21px;color:var(--navy);letter-spacing:-.01em}
+  .modal .mg{display:grid;grid-template-columns:1fr 1fr;gap:10px} .modal .mg>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative} .modal .mg small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600} .modal .mg b{display:block;margin-top:3px;font-size:14.5px;color:var(--ink)}
+  .modal .mg b.pay{font-size:20px;color:var(--blue)} .modal .mg b.pay span{font-size:11px;color:var(--muted)} .modal .cp{position:absolute;top:8px;right:8px;border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px} .modal .cp:hover{color:var(--blue)}
+  .modal .ma{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  @media(max-width:700px){.modal{grid-template-columns:1fr}.modal .mi{min-height:200px}}
   .tg-ban{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-left:4px solid var(--blue)} .tg-ban b{display:block;color:var(--navy)} .tg-ban span{color:var(--muted);font-size:13px}
   .tg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--ink)}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none} .toast.on{opacity:1}
@@ -174,16 +184,33 @@ const P = {
   async offers() {
     let d; try { d = await api('offers'); } catch (e) { return fail(e); }
     let tab = 'all';
-    const ask = o => d.telegram ? `https://t.me/${encodeURIComponent(d.telegram)}?text=${encodeURIComponent(`Hi, I'd like to run "${o.title}". My affiliate ID: ${d.affId}`)}`
-      : `mailto:${d.contact}?subject=${encodeURIComponent('Offer request: ' + o.title)}&body=${encodeURIComponent(`Hi, I'd like to run "${o.title}". My affiliate ID: ${d.affId}`)}`;
+    const msgTxt = o => `Hi, I'd like to run "${o.title}" (${o.pid}). My affiliate ID: ${d.affId}`;
+    const ask = o => d.telegram ? `https://t.me/${encodeURIComponent(d.telegram)}?text=${encodeURIComponent(msgTxt(o))}`
+      : `mailto:${d.contact}?subject=${encodeURIComponent('Offer request: ' + o.title)}&body=${encodeURIComponent(msgTxt(o))}`;
     const draw = () => {
       const l = d.offers.filter(o => tab === 'all' || o.approved);
       $('tools').innerHTML = `<div class="seg" id="ot"><button type="button" data-t="all" class="${tab === 'all' ? 'on' : ''}">All Offers (${d.offers.length})</button><button type="button" data-t="approved" class="${tab === 'approved' ? 'on' : ''}">Approved Offers (${d.offers.filter(o => o.approved).length})</button></div>`;
       $('ot').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
-      $('app').innerHTML = l.length ? `<div class="offers">${l.map(o => `<div class="oc"><div class="im">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : '<div class="ph"></div>'}</div>
+      $('app').innerHTML = l.length ? `<div class="offers">${l.map((o, i) => `<div class="oc" data-oi="${d.offers.indexOf(o)}" title="View offer"><div class="im">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : '<div class="ph"></div>'}</div>
         <div class="bd"><b>${esc(o.title)}</b><div class="cpa">${money(o.cpa)} <small>CPA</small></div>
         <div class="ft">${o.approved ? `<a class="btn sm" href="/panel?p=links&code=${encodeURIComponent(o.code)}">✓ Approved · Get link</a>` : `<a class="btn sm ghost" href="${esc(ask(o))}" target="_blank" rel="noopener">Request approval</a>`}</div></div></div>`).join('')}</div>`
         : `<div class="card empty">${tab === 'approved' ? 'No approved offers yet. Pick one in All Offers and request approval.' : 'No offers right now. Check back soon.'}</div>`;
+      $('app').onclick = e => { if (e.target.closest('a, button')) return; const c = e.target.closest('[data-oi]'); if (c) view(d.offers[+c.dataset.oi]); };
+    };
+    // Offer popup: big image, name, public offer ID, payout, GEO, caps, and Apply / Get link.
+    const view = o => {
+      let m = $('ofm'); if (!m) { document.body.insertAdjacentHTML('beforeend', '<div class="modal-back" id="ofm"><div class="modal"></div></div>'); m = $('ofm'); m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) m.classList.remove('on'); }; }
+      const caps = [o.capDaily ? o.capDaily + ' sales / day' : '', o.capWeekly ? o.capWeekly + ' sales / week' : ''].filter(Boolean).join(' · ');
+      m.firstChild.innerHTML = `<button class="mx" data-x aria-label="Close">✕</button>
+        <div class="mi">${o.image ? `<img src="${esc(o.image)}" alt="">` : '<div class="ph"></div>'}</div>
+        <div class="mb"><div class="mt">${o.approved ? '<span class="pill ok">Approved</span>' : o.paused ? '<span class="pill pe">Paused</span>' : '<span class="pill gr">Not approved yet</span>'}</div>
+          <h2>${esc(o.title)}</h2>
+          <div class="mg"><div><small>Offer ID</small><b class="mono">${esc(o.pid)}</b><button class="cp" data-cp="${esc(o.pid)}" title="Copy">⧉</button></div><div><small>Payout</small><b class="pay">${money(o.cpa)} <span>CPA</span></b></div>
+            <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div></div>
+          <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `<a class="btn" href="${esc(ask(o))}" target="_blank" rel="noopener">Apply for this offer</a>`}<button class="btn ghost" data-x>Close</button></div>
+          ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Applying opens a chat with our team on Telegram with the offer details filled in. Once approved, the offer moves to Approved Offers.</p>'}</div>`;
+      m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); };
+      m.classList.add('on');
     };
     draw();
   },

@@ -51,6 +51,8 @@ function aff_secret() {
     return $k;
 }
 $imgKey = fn($oid) => substr(hash_hmac('sha256', 'img|' . $oid, aff_secret()), 0, 20);
+// Public offer ID shown to affiliates (e.g. O-7K2QX9): stable, and our own offer id can't be worked out from it.
+$pubId = fn($oid) => 'O-' . strtoupper(substr(strtr(base64_encode(hash_hmac('sha256', 'pub|' . $oid, aff_secret(), true)), ['+' => '', '/' => '', '=' => '', 'O' => '', '0' => '', 'I' => '', 'l' => '']), 0, 6));
 // An offer's own product image file (saved as "/images/products/<id>.<ext>?v=…"), or '' when it has none / it's elsewhere.
 function aff_img_file($o) {
     $img = ltrim(strtok((string) ($o['image'] ?? ''), '?') ?: '', '/');
@@ -127,8 +129,9 @@ if ($a === 'offers') {
         $as = $mineBy[$oid] ?? null;
         $shown = !empty($as) || !empty($meta[$oid]['shown']);
         if (!$shown || !aff_offer_runs($o, $nets) || offer_payout_number($o) <= 0) continue;
-        $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o),
-            'approved' => $as && $as['status'] === 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null];
+        $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o), 'pid' => $pubId($oid),
+            'approved' => $as && $as['status'] === 'active', 'paused' => $as && $as['status'] !== 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null,
+            'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States'];
     }
     usort($list, fn($x, $y) => [(int) $y['approved'], $y['cpa']] <=> [(int) $x['approved'], $x['cpa']]);
     out(['offers' => $list, 'telegram' => AFF_TELEGRAM, 'contact' => AFF_CONTACT, 'affId' => $myId]);
