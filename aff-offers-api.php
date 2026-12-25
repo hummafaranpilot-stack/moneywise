@@ -156,10 +156,15 @@ if ($action === 'assign') {
     try {
         require_once __DIR__ . '/includes/telegram.php';
         $o = $offers[$oid];
-        $tgSent = tg_notify_aff($affId, "🎯 <b>New offer approved: " . tg_h(aff_offer_title($o, aff_offer_meta())) . "</b>\n\nYour CPA: <b>$" . number_format(aff_cpa($o, $m), 2) . "</b>"
-            . "\nPayout terms: " . tg_h(aff_terms(['terms' => $tt])['label'])
-            . ($cd ? "\nDaily cap: " . $cd . " sales" : '') . ($cw ? "\nWeekly cap: " . $cw . " sales" : '') . "\n\nBuild your tracking link and start sending traffic.",
-            [['Get my link', 'https://topnotchads.com/panel?p=links&code=' . $saved['code']]]);
+        $tgSent = tg_notify_aff($affId, "🎯 <b>New offer approved: " . tg_h(aff_offer_title($o, aff_offer_meta())) . "</b>\n\n"
+            . "Offer ID: <code>" . tg_h(aff_pub_id($oid)) . "</code>\n"
+            . "Your CPA: <b>$" . number_format(aff_cpa($o, $m), 2) . "</b>\n"
+            . "Allowed country: 🇺🇸 United States\n"
+            . "Payout terms: <b>" . tg_h(aff_terms(['terms' => $tt])['label']) . "</b>\n"
+            . "Daily cap: " . ($cd ? $cd . " sales" : 'no cap') . ($cw ? "\nWeekly cap: " . $cw . " sales" : '') . "\n"
+            . "Restriction: <b>" . tg_h(AFF_RESTRICTION) . "</b>\n\n"
+            . "Visit your Dashboard, build your tracking link and start sending traffic.",
+            [['Open Dashboard', 'https://topnotchads.com/panel']]);
     } catch (Throwable $e) {}
     echo json_encode(['ok' => true, 'assignment' => $row($saved), 'telegram' => $tgSent]);
     exit;

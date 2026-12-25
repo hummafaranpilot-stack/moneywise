@@ -158,3 +158,18 @@ function aff_finance($affId, $ledger = null, $payoutsAll = null, $terms = null) 
  */
 const AFF_REQUESTS_FILE = 'aff-requests.json';
 function aff_requests() { $l = db_read(AFF_REQUESTS_FILE, []); return is_array($l) ? $l : []; }
+
+/** Server secret for public keys (data/aff-secret.txt, made once). */
+function aff_secret() {
+    static $k = null; if ($k !== null) return $k;
+    $f = DATA_DIR . '/aff-secret.txt';
+    $k = is_file($f) ? trim((string) @file_get_contents($f)) : '';
+    if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); @file_put_contents($f, $k, LOCK_EX); }
+    return $k;
+}
+/** Public offer ID shown to affiliates (e.g. O-7K2QX9): stable, and our own offer id can't be worked out from it. */
+function aff_pub_id($oid) {
+    return 'O-' . strtoupper(substr(strtr(base64_encode(hash_hmac('sha256', 'pub|' . $oid, aff_secret(), true)), ['+' => '', '/' => '', '=' => '', 'O' => '', '0' => '', 'I' => '', 'l' => '']), 0, 6));
+}
+/** Rules every affiliate gets with an approved offer. */
+const AFF_RESTRICTION = 'Do not use brand bidding';

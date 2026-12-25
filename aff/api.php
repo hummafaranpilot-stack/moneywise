@@ -42,17 +42,10 @@ $offers = aff_offers_by_id();
 $meta = aff_offer_meta();
 $mine = array_values(array_filter(aff_assignments(), fn($x) => (int) $x['affId'] === $myId));
 $byAs = []; foreach ($mine as $x) $byAs[$x['id']] = $x;
-// Public image key: an HMAC with a server secret, so our offer ids can't be guessed from it.
-function aff_secret() {
-    static $k = null; if ($k !== null) return $k;
-    $f = DATA_DIR . '/aff-secret.txt';
-    $k = is_file($f) ? trim((string) @file_get_contents($f)) : '';
-    if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); @file_put_contents($f, $k, LOCK_EX); }
-    return $k;
-}
+// Public image key: an HMAC with a server secret (includes/affiliates.php), so our offer ids can't be guessed from it.
 $imgKey = fn($oid) => substr(hash_hmac('sha256', 'img|' . $oid, aff_secret()), 0, 20);
 // Public offer ID shown to affiliates (e.g. O-7K2QX9): stable, and our own offer id can't be worked out from it.
-$pubId = fn($oid) => 'O-' . strtoupper(substr(strtr(base64_encode(hash_hmac('sha256', 'pub|' . $oid, aff_secret(), true)), ['+' => '', '/' => '', '=' => '', 'O' => '', '0' => '', 'I' => '', 'l' => '']), 0, 6));
+$pubId = fn($oid) => aff_pub_id($oid);
 // An offer's own product image file (saved as "/images/products/<id>.<ext>?v=…"), or '' when it has none / it's elsewhere.
 function aff_img_file($o) {
     $img = ltrim(strtok((string) ($o['image'] ?? ''), '?') ?: '', '/');
@@ -133,7 +126,7 @@ if ($a === 'offers') {
         $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o), 'pid' => $pubId($oid),
             'approved' => $as && $as['status'] === 'active', 'paused' => $as && $as['status'] !== 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null,
             'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States',
-            'request' => $as ? null : ($reqBy[$oid] ?? null),
+            'request' => $as ? null : ($reqBy[$oid] ?? null), 'restriction' => AFF_RESTRICTION,
             'variations' => array_map(fn($v) => ['key' => $v['key'], 'name' => $v['name']], $o['variations'] ?? []),
             'terms' => $as ? aff_terms(!empty($as['terms']) ? ['terms' => $as['terms']] : $me)['label'] : null];
     }
