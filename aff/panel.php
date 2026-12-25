@@ -301,7 +301,7 @@ const P = {
     const tgDraw = async () => { try { const g = await api('tg');
       $('st-tgu').innerHTML = !g.ready ? 'Telegram updates are not available yet.'
         : g.connected ? `<div class="tg-row"><span class="pill ok">Connected</span> <span>Updates go to ${esc(g.user || 'your Telegram')} from ${esc(g.bot)}.</span><button class="btn sm ghost" id="tg-off">Disconnect</button></div>`
-        : `<div class="tg-row"><span>Get approved offers, new passwords and payouts on Telegram instead of email.</span><a class="btn sm" href="${esc(g.link)}" target="_blank" rel="noopener">Connect Telegram</a><button class="btn sm ghost" id="tg-chk">I pressed Start</button></div>`;
+        : `<div class="tg-row"><span>Get approved offers, new passwords and payouts on Telegram instead of email. Open ${esc(g.bot)} and press <b>Start</b>: you are connected at once (we recognise the Telegram username in your profile).</span><a class="btn sm" href="${esc(g.link)}" target="_blank" rel="noopener">Connect Telegram</a><button class="btn sm ghost" id="tg-chk">I pressed Start</button></div>`;
       if ($('tg-off')) $('tg-off').onclick = async () => { if (confirm('Stop Telegram updates?')) { await api('tg_disconnect', {}, {}); tgDraw(); } };
       if ($('tg-chk')) $('tg-chk').onclick = tgDraw;
     } catch (e) { $('st-tgu').textContent = e.message; } };
