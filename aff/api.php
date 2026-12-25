@@ -308,6 +308,7 @@ if ($a === 'preview') {
         if (!aff_offer_runs($o, $nets)) break;
         $vk = is_string($_GET['v'] ?? null) ? $_GET['v'] : ''; $vlink = null;
         foreach ($o['variations'] ?? [] as $vv) if (($vv['key'] ?? '') === $vk) $vlink = $vv['link'];
+        if (!$vlink && !empty($o['variations'][0]['link'])) { $vlink = $o['variations'][0]['link']; $vk = $o['variations'][0]['key']; }   // variations only: the first one
         $ck = $oid . ($vlink ? '|' . $vk : '');
         $cache = db_read('aff-previews.json', []);
         if (!empty($cache[$ck]['url']) && ($cache[$ck]['at'] ?? 0) > time() - 86400) { $target = $cache[$ck]['url']; break; }

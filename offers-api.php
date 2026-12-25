@@ -69,6 +69,7 @@ if ($action === 'create') {
         'variations' => clean_variations($body['variations'] ?? []),
         'createdAt' => gmdate('c'),
     ];
+    if ($new['variations']) $new['link'] = $new['variations'][0]['link'];   // with variations, the offer's link is the first one
     // Same network, same rule: a new offer gets the Link Builder parameters and postback of the network's
     // other offers (same identity first, then any identity), latest saved setup. Only the offer id differs.
     $lc = fn($v) => strtolower(trim((string) $v));
@@ -113,6 +114,7 @@ if ($action === 'update') {
                 if (in_array($k, ['id', '_action', 'createdAt'], true)) continue;
                 $o[$k] = $k === 'variations' ? clean_variations($v) : $v;
             }
+            if (!empty($o['variations'])) $o['link'] = $o['variations'][0]['link'];   // with variations, the offer's link is the first one
             $o['updatedAt'] = gmdate('c');
             db_write('offers.json', $offers);
             sync_offers_map();

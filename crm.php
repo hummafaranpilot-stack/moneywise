@@ -1492,7 +1492,7 @@ no_cache_headers();
             <label>Domain<select id="ofm-domain" onchange="OF.preview()"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select><small>Which of our domains the link is built on.</small></label>
             <div class="full oe-chain"><div class="oe-chain-h"><button type="button" class="tgl" id="ofm-fwd-on" onclick="OF.chainOpen=!OF.chainOpen;if(!OF.chainOpen)OF.chainTo='';OF.drawChain()"><span></span></button><b>Redirect entire offer</b><small>When on, all traffic on this offer's links goes to the offer you pick, with every parameter</small></div><div id="ofm-chain"></div></div>
             <div class="full oe-chain oe-aff" id="ofm-affw"><div class="oe-chain-h"><button type="button" class="tgl" id="ofm-aff-on" onclick="OF.toggleAff()"><span></span></button><b>Active for all affiliates</b><small id="ofm-affs">TopNotchAds: shows this offer in every affiliate's All Offers list. Saved at once.</small></div></div>
-            <label class="full">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
+            <label class="full" id="ofm-linkw">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
             <div class="full oe-var" id="ofm-varw"><div class="oe-var-h"><b>Landing pages</b><div class="oe-seg" id="ofm-vm"><button type="button" data-vm="0">Simple</button><button type="button" data-vm="1">Variations</button></div></div>
               <small class="muted" id="ofm-vsub">One landing page: the Destination link above.</small><div id="ofm-vars"></div></div>
           </div>
@@ -2331,9 +2331,11 @@ const OF = {
   drawVars() {
     const on = !!this.varOn, box = $('ofm-vars');
     document.querySelectorAll('#ofm-vm [data-vm]').forEach(b => b.classList.toggle('on', (b.dataset.vm === '1') === on));
-    $('ofm-vsub').textContent = on ? 'Each variation has its own final link. The Destination link above is the default when a link names no variation.' : 'One landing page: the Destination link above.';
-    if (!on) { box.innerHTML = ''; this.dirty && this.dirty(); return; }
-    if (!this.vars.length) this.vars = [{ name: '', link: '' }];
+    $('ofm-vsub').textContent = on ? 'Each variation has its own final link; links always pick one of them (the first one when none is named).' : 'One landing page: the Destination link above.';
+    // With variations there is no separate Destination link: the first variation is the offer's link.
+    $('ofm-linkw').style.display = on ? 'none' : '';
+    if (!on) { if (!$('ofm-link').value.trim() && this.vars[0] && this.vars[0].link) $('ofm-link').value = this.vars[0].link; box.innerHTML = ''; this.dirty && this.dirty(); return; }
+    if (!this.vars.length) this.vars = [{ name: '', link: $('ofm-link').value.trim() }];
     box.innerHTML = this.vars.map((v, i) => `<div class="oe-vrow" data-vi="${i}"><input data-vf="name" placeholder="Name, e.g. DTC" value="${esc(v.name)}"><input data-vf="link" class="mono-in" placeholder="https://… final link of this variation" value="${esc(v.link)}"><button type="button" class="ofc2-btn ic del" data-vdel="${i}" title="Remove">✕</button></div>`).join('')
       + `<button type="button" class="tool-btn" id="ofm-vadd">${I.plus}Add variation</button>`;
     box.oninput = e => { const r = e.target.closest('[data-vi]'); if (r) { this.vars[+r.dataset.vi][e.target.dataset.vf] = e.target.value; this.dirty && this.dirty(); } };
@@ -2351,7 +2353,7 @@ const OF = {
   // Edit mode: what the form shows now, by field, to compare with the saved offer.
   snap() {
     const v = id => ($(id).value || '').trim(), t = id => { const e = $(id); return e.selectedIndex >= 0 ? e.options[e.selectedIndex].text : ''; };
-    return { 'Name': v('ofm-name'), 'Domain': v('ofm-domain'), 'Destination link': this.chainOpen ? this.saved && this.saved['Destination link'] || v('ofm-link') : v('ofm-link'), 'Network': t('ofm-net'),
+    return { 'Name': v('ofm-name'), 'Domain': v('ofm-domain'), 'Destination link': this.chainOpen || this.varOn ? this.saved && this.saved['Destination link'] || v('ofm-link') : v('ofm-link'), 'Network': t('ofm-net'),
       'Payout': v('ofm-payout'), 'Conversion rate': v('ofm-cr'), 'Daily cap': v('ofm-daily'), 'Weekly cap': v('ofm-weekly'), 'Weekly threshold': v('ofm-th'), 'Threshold in': t('ofm-thtype'),
       'Pre-lander': t('ofm-pl'), 'Status': t('ofm-stage'), 'Variations': this.varOn ? (this.vars || []).filter(x => x.name || x.link).map(x => (x.name || '?') + ' → ' + (x.link || '?')).join(' | ') || 'on (none yet)' : 'off', 'Redirect entire offer': this.chainOpen ? (this.chainTo ? 'to ' + ((this.find(this.chainTo) || {}).name || this.chainTo) : 'on (no offer picked)') : 'off' };
   },
@@ -2517,7 +2519,7 @@ const OF = {
     const id = this.editingId || $('ofm-id').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
     if (!name) { alert('Offer name required'); return; }
     if (!id) { alert('Unique ID required'); return; }
-    if (!link && !this.chainOpen) { alert('Destination link required'); return; }
+    if (!link && !this.chainOpen && !this.varOn) { alert('Destination link required'); return; }
     const n = this.nets.find(x => x.id === $('ofm-net').value);
     const num = v => v === '' ? null : Number(v);
     const st = $('ofm-stage').value;
@@ -2533,6 +2535,7 @@ const OF = {
     if (this.varOn) {
       if (!body.variations.length) { alert('Variations is on: add at least one variation (name and final link), or switch to Simple.'); return; }
       const bad = body.variations.find(v => !v.name || !/^https?:\/\//i.test(v.link)); if (bad) { alert('Every variation needs a name and a link starting with http(s)://'); return; }
+      body.link = body.variations[0].link;   // the offer's own link = first variation (links without a variant go there)
     }
     if (this.chainOpen && !body.forwardTo) { alert('Redirect entire offer is on: pick the next offer, or turn it off.'); return; }
     if (body.forwardTo && body.forwardTo === id) { alert('An offer can\'t send traffic to itself.'); return; }
@@ -4630,8 +4633,8 @@ const LB = {
     if (srcs.length > 1) warns.push('Click ids of different platforms (' + srcs.join(', ') + ') are mixed in one link.');
     if (this.dom(o) === 'direct') warns.push('Direct domain: no MoneyWise redirect, so no US check and no click tracking.');
     if (o.prelander === 'needed') warns.push('Pre-lander is pending, so only the direct link works for now.');
-    const vs = o.variations || []; if (!vs.some(x => x.key === this.lbVar)) this.lbVar = '';
-    $('lb-out').innerHTML = (vs.length ? `<label class="lb-var">Variation<select id="lb-var"><option value="">Default (Destination link)</option>${vs.map(x => `<option value="${esc(x.key)}"${x.key === this.lbVar ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '')
+    const vs = o.variations || []; if (!vs.some(x => x.key === this.lbVar)) this.lbVar = vs.length ? vs[0].key : '';
+    $('lb-out').innerHTML = (vs.length ? `<label class="lb-var">Variation<select id="lb-var">${vs.map(x => `<option value="${esc(x.key)}"${x.key === this.lbVar ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '')
       + this.links(o).map(([k, v]) => this.urlBox(k, v)).join('')
       + `<div class="lb-info">
           <div><small>Domain</small><b>${esc(this.dom(o) === 'direct' ? 'Direct' : this.dom(o))}</b></div>

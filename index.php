@@ -254,8 +254,11 @@ foreach (db_read('offers.json', []) as $o) {
 // Variations (Edit Offer → Landing pages → Variations): ?variant=<key> sends the visitor to that variation's final link
 // instead of the Destination link. Unknown or no variant = the Destination link, as before.
 $variantKey = is_string($_GET['variant'] ?? null) ? $_GET['variant'] : '';
-if ($dest && $offer && $variantKey !== '') {
-    foreach ($offer['variations'] ?? [] as $vv) if (($vv['key'] ?? '') === $variantKey && preg_match('#^https?://#i', (string) ($vv['link'] ?? ''))) { $dest = $vv['link']; break; }
+if ($dest && $offer && !empty($offer['variations'])) {
+    $pick = null;
+    foreach ($offer['variations'] as $vv) if ($variantKey !== '' && ($vv['key'] ?? '') === $variantKey) $pick = $vv;
+    $pick = $pick ?: $offer['variations'][0];   // no or unknown variant: the first variation
+    if (preg_match('#^https?://#i', (string) ($pick['link'] ?? ''))) $dest = $pick['link'];
 }
 
 if ($offer && strtolower(trim($offer['network'] ?? '')) === 'mobidea') {
