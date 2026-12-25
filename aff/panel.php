@@ -441,13 +441,13 @@ const P = {
     let d; try { d = await api('finance'); } catch (e) { return fail(e); }
     const T = d.terms || { cycle: 'weekly', net: 7, label: 'Weekly · Net-7' };
     const ST = { open: ['pe', 'Open'], net: ['pe', 'Net period'], due: ['ok', 'Due'], rollover: ['gr', 'Rolls over'], paid: ['ok', 'Paid'], none: ['gr', '—'] };
-    const pct = Math.min(100, d.due / d.min * 100);
+    const pct = Math.min(100, d.balance / d.min * 100);
     $('app').innerHTML = `<div class="kpis">
         <div class="kpi money"><small>Due now</small><b>${money(d.due)}</b><span>${d.payable ? 'Will be paid in the next payout run' : d.due > 0 ? 'Below the ' + money(d.min) + ' minimum: rolls over' : 'Nothing due yet'}</span></div>
         <div class="kpi"><small>Balance</small><b>${money(d.balance)}</b><span>earned, not yet paid</span></div>
         <div class="kpi"><small>Total earned</small><b>${money(d.earned)}</b><span>approved sales</span></div>
         <div class="kpi"><small>Total paid</small><b>${money(d.paid)}</b><span>${d.payouts.length} payout${d.payouts.length === 1 ? '' : 's'}</span></div></div>
-      <div class="card"><h3>Minimum payout <small>${money(d.due)} of ${money(d.min)}</small></h3><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="card"><h3>Minimum payout <small>${money(d.balance)} of ${money(d.min)} · ${money(d.due)} due now</small></h3><div class="bar"><i style="width:${pct}%"></i></div>
         <div class="muted" style="font-size:12.5px;margin-top:8px">Your payout terms: <b>${esc(T.label)}</b>${d.mixed ? ' (some offers have their own terms, shown per line below)' : ''} (${T.cycle === 'monthly' ? 'calendar months' : 'weeks Monday to Sunday'}, New York time; paid ${T.net} day${T.net === 1 ? '' : 's'} after each ${T.cycle === 'monthly' ? 'month' : 'week'} ends), by Wire or USDT. ${d.method ? 'Your method: <b>' + esc(d.method.toUpperCase()) + '</b>.' : '<a href="/panel?p=settings">Add your payment details</a> to get paid.'}</div></div>
       <div class="card"><h3>${T.cycle === 'monthly' ? 'Monthly' : 'Weekly'} statements</h3><div class="tw"><table><thead><tr><th>${d.mixed ? 'Period' : T.cycle === 'monthly' ? 'Month' : 'Week'}</th>${d.mixed ? '<th>Terms</th>' : ''}<th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">Earned</th><th>Status</th><th>Due date</th></tr></thead><tbody>
         ${d.weeks.map(w => `<tr><td><b>${esc(w.label)}</b></td>${d.mixed ? `<td>${esc(w.terms)}</td>` : ''}<td class="n">${num(w.approved)}</td><td class="n">${num(w.pending)}${w.pendingUsd ? `<small>${money(w.pendingUsd)}</small>` : ''}</td><td class="n">${num(w.declined)}</td><td class="n"><b>${money(w.earned)}</b>${w.unpaid > 0 && w.unpaid < w.earned ? `<small>${money(w.unpaid)} unpaid</small>` : ''}</td><td><span class="pill ${(ST[w.status] || ST.none)[0]}">${(ST[w.status] || ST.none)[1]}</span></td><td>${w.earned ? esc(new Date(w.dueDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })) : '—'}</td></tr>`).join('')}
