@@ -224,12 +224,12 @@ if ($a === 'finance') {
 // ---------- profile / settings ----------
 $profile = fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'email' => $r['email'], 'telegram' => $r['telegram'] ?? '', 'company' => $r['company'] ?? '',
     'country' => $r['country'] ?? '', 'timezone' => aff_tz($r['timezone'] ?? ''), 'payment' => $r['payment'] ?? ['method' => '', 'details' => (object) []]];
-if ($a === 'me') out(['me' => $profile($me), 'zones' => DateTimeZone::listIdentifiers()]);
+if ($a === 'me') out(['me' => $profile($me), 'zones' => DateTimeZone::listIdentifiers(), 'countries' => AFF_COUNTRIES]);
 if ($a === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = $s('name', 80); $tg = ltrim($s('telegram', 41), '@'); $country = $s('country', 60);
     if (mb_strlen($name) < 2) bad(400, 'Please enter your name.');
     if (!preg_match('/^[A-Za-z0-9_]{4,40}$/', $tg)) bad(400, 'Please enter a valid Telegram username.');
-    if ($country === '') bad(400, 'Please enter your country.');
+    if (!in_array($country, AFF_COUNTRIES, true) && $country !== ($me['country'] ?? '')) bad(400, 'Please pick your country from the list.');
     $zone = $s('timezone', 60);
     if (!in_array($zone, DateTimeZone::listIdentifiers(), true)) bad(400, 'Please pick a time zone from the list.');
     $method = in_array($in['payMethod'] ?? '', ['wire', 'usdt'], true) ? $in['payMethod'] : '';

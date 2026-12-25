@@ -273,7 +273,7 @@ const P = {
     const inp = (id, label, val, ph, extra) => `<label class="f">${label}<input id="${id}" value="${esc(val || '')}" placeholder="${esc(ph || '')}" ${extra || ''}></label>`;
     $('app').innerHTML = `<div class="card"><h3>Profile</h3><div id="st-msg"></div>
         <div class="g2">${inp('st-name', 'Full name', m.name)}${inp('st-email', 'Email (login)', m.email, '', 'disabled')}</div>
-        <div class="g3">${inp('st-tg', 'Telegram', m.telegram, '@yourname')}${inp('st-co', 'Company (optional)', m.company)}${inp('st-cty', 'Country', m.country)}</div>
+        <div class="g3">${inp('st-tg', 'Telegram', m.telegram, '@yourname')}${inp('st-co', 'Company (optional)', m.company)}<label class="f">Country<select id="st-cty">${(d.countries || []).concat(d.countries && d.countries.includes(m.country) ? [] : [m.country]).filter(Boolean).map(c => `<option${c === m.country ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
         <label class="f">Time zone<input id="st-tz" list="tzl" value="${esc(m.timezone)}"><datalist id="tzl">${d.zones.map(z => `<option value="${esc(z)}">`).join('')}</datalist><small>Every time and date in your panel shows in this zone. Now: <b id="st-now"></b></small></label>
       </div>
       <div class="card"><h3>Payment details <small>Weekly · Net-7 · $1,000 minimum</small></h3>
