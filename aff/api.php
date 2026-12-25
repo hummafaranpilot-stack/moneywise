@@ -158,7 +158,8 @@ if ($a === 'links') {
         if ($x['status'] !== 'active' || !isset($offers[$x['offerId']])) continue;
         $o = $offers[$x['offerId']];
         $l[] = ['code' => $x['code'], 'title' => $titleOf($x['offerId']), 'cpa' => aff_cpa($o, $x['margin']), 'image' => $imgUrl($o),
-            'variations' => array_map(fn($v) => ['key' => $v['key'], 'name' => $v['name']], $o['variations'] ?? []),
+            'variations' => (function () use ($x, $o) { $vc = aff_variant_codes($x['id'], $o);
+                return array_map(fn($v) => ['key' => $v['key'], 'name' => $v['name'], 'code' => $vc[$v['key']] ?? null], $o['variations'] ?? []); })(),
             'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'], 'terms' => aff_terms(!empty($x['terms']) ? ['terms' => $x['terms']] : $me)['label'],
             'prelander' => ($o['prelander'] ?? '') === 'live' && is_file(__DIR__ . '/../prelanders/' . basename($o['id']) . '.html')];
     }

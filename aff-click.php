@@ -24,7 +24,12 @@ $in = $_GET;
 $clip = fn($v, $n) => is_string($v) ? mb_substr(mb_scrub($v, 'UTF-8'), 0, $n) : '';
 
 $as = null;
-if (preg_match('/^[a-z0-9]{8}$/', $code)) foreach (aff_assignments() as $x) if (($x['code'] ?? '') === $code) { $as = $x; break; }
+$codeVariant = '';
+if (preg_match('/^[a-z0-9]{8}$/', $code)) foreach (aff_assignments() as $x) {
+    if (($x['code'] ?? '') === $code) { $as = $x; break; }
+    $k = array_search($code, $x['vcodes'] ?? [], true);
+    if ($k !== false) { $as = $x; $codeVariant = (string) $k; break; }   // a landing page's own code
+}
 
 // What the affiliate sent: click_id (or clickid) and sub1–sub5.
 $affClick = $clip($in['click_id'] ?? ($in['clickid'] ?? ''), 200);
@@ -89,7 +94,8 @@ foreach ($offer['params'] ?? [] as $r) {
 // Hand over to the normal redirect with only these parameters (never the affiliate's own).
 $_GET = ['offer' => $offer['id']] + $net;
 if (($in['prelander'] ?? '') === '1') $_GET['prelander'] = '1';
-if (is_string($in['variant'] ?? null) && preg_match('/^[a-z0-9-]{1,24}$/', $in['variant'])) $_GET['variant'] = $in['variant'];
+if ($codeVariant !== '') $_GET['variant'] = $codeVariant;
+elseif (is_string($in['variant'] ?? null) && preg_match('/^[a-z0-9-]{1,24}$/', $in['variant'])) $_GET['variant'] = $in['variant'];
 $GLOBALS['AFF_CLICK'] = ['id' => (int) $aff['id'], 'as' => $as['id'], 'code' => $code, 'clickId' => $affClick, 'subs' => (object) $subs, 'ourId' => $ourId];
 no_cache_headers();   // every visit gets its own click id: never a cached page
 require __DIR__ . '/index.php';

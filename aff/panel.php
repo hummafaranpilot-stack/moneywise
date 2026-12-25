@@ -262,11 +262,12 @@ const P = {
       const q = [['click_id', $('lb-c').value.trim()]];
       document.querySelectorAll('[data-sub]').forEach(i => { if (i.value.trim()) q.push(['sub' + i.dataset.sub, i.value.trim()]); });
       if (x.prelander && $('lb-pl').checked) q.push(['prelander', '1']);
-      if (vs.length && $('lb-v').value) q.push(['variant', $('lb-v').value]);
+
       // Macros keep their braces readable; only other characters are encoded.
       const enc = v => encodeURIComponent(v).replace(/%7B/gi, '{').replace(/%7D/gi, '}').replace(/%5B/gi, '[').replace(/%5D/gi, ']').replace(/%25/g, '%');
       const qs = q.filter(([, v]) => v !== '').map(([k, v]) => k + '=' + enc(v)).join('&');
-      const url = d.base + x.code + (qs ? '?' + qs : '');
+      const vsel = vs.find(v => v.key === $('lb-v').value);
+      const url = d.base + ((vsel && vsel.code) || x.code) + (qs ? '?' + qs : '');   // each landing page has its own code
       // The link in colours: base, parameter names, macros (filled by your tracker), fixed values, and our own switches.
       const qi = url.indexOf('?');
       $('lb-out').innerHTML = `<span class="u-b">${esc(qi < 0 ? url : url.slice(0, qi))}</span>` + (qi < 0 ? '' : '<span class="u-s">?</span>' + url.slice(qi + 1).split('&').map(p => {

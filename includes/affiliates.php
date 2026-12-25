@@ -43,6 +43,7 @@ function aff_cpa($offer, $margin) {
 /** A new public link code: 8 lowercase letters/digits, not used by any other assignment. */
 function aff_new_code($list) {
     $used = array_flip(array_column($list, 'code'));
+    foreach ($list as $x) foreach ((array) ($x['vcodes'] ?? []) as $c) $used[$c] = 1;   // landing page codes too
     $abc = 'abcdefghjkmnpqrstuvwxyz23456789';
     do { $c = ''; for ($i = 0; $i < 8; $i++) $c .= $abc[random_int(0, strlen($abc) - 1)]; } while (isset($used[$c]));
     return $c;
@@ -173,3 +174,29 @@ function aff_pub_id($oid) {
 }
 /** Rules every affiliate gets with an approved offer. */
 const AFF_RESTRICTION = 'Do not use brand bidding';
+
+/**
+ * One link code per landing page (variation) of an assigned offer: { variationKey: code }, made the first time they're
+ * needed and kept, so links never change. trk/<that code> opens that landing page; trk/<assignment code> the first one.
+ */
+function aff_variant_codes($asId, $offer) {
+    $keys = array_column($offer['variations'] ?? [], 'key');
+    if (!$keys) return [];
+    $out = [];
+    db_update(AFF_ASSIGN_FILE, function ($l) use ($asId, $keys, &$out) {
+        $used = [];
+        foreach ($l as $x) { if (!empty($x['code'])) $used[$x['code']] = 1; foreach ($x['vcodes'] ?? [] as $c) $used[$c] = 1; }
+        foreach ($l as &$x) {
+            if (($x['id'] ?? '') !== $asId) continue;
+            $vc = is_array($x['vcodes'] ?? null) ? $x['vcodes'] : [];
+            foreach ($keys as $k) if (empty($vc[$k])) {
+                do { $c = aff_new_code([]); } while (isset($used[$c]));
+                $vc[$k] = $c; $used[$c] = 1;
+            }
+            $x['vcodes'] = $vc; $out = $vc;
+        }
+        unset($x);
+        return $l;
+    });
+    return $out;
+}
