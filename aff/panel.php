@@ -305,7 +305,7 @@ const P = {
       $('ot').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
       $('app').innerHTML = l.length ? `<div class="offers">${l.map((o, i) => `<div class="oc" data-oi="${d.offers.indexOf(o)}" title="View offer"><div class="im">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : '<div class="ph"></div>'}</div>
         <div class="bd"><div class="oc-t"><b>${esc(o.title)}</b><span class="oc-cpa">${money(o.cpa)}<small>CPA</small></span></div>
-        <div class="oc-meta"><span>Allowed Countries: <b class="oc-cc">🇺🇸 US</b></span></div>
+        <div class="oc-meta"><span>Allowed Countries: <b class="oc-cc">US</b></span></div>
         ${(o.variations || []).length ? `<table class="oc-lp"><thead><tr><th colspan="2">Landing pages <span>${o.variations.length}</span></th></tr></thead><tbody>${o.variations.map((v, j) => `<tr><td>${j + 1}</td><td>${esc(v.name)}</td></tr>`).join('')}</tbody></table>` : ''}
         <div class="ft">${act(o)}</div></div></div>`).join('')}</div>`
         : `<div class="card empty">${tab === 'approved' ? 'No approved offers yet. Pick one in All Offers and request approval.' : 'No offers right now. Check back soon.'}</div>`;
