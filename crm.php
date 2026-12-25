@@ -812,6 +812,13 @@ no_cache_headers();
   .af-nb { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 12px; }
   .af-prow td { padding-top: 0 !important; border-top: 0 !important; } .af-po { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); background: var(--bg, #f1f5f9); border-radius: 8px; padding: 3px 4px 3px 9px; margin: 0 6px 4px 0; }
   .af-tr { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; } .af-tr label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; } .af-tr select { min-width: 120px; }
+  .af-modal.open { display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+  .af-modal .drawer { position: relative; inset: auto; width: 980px; max-width: 100%; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 80px -20px rgba(15,23,42,.45); padding: 20px 22px 22px; overflow: visible; animation: lbIn .15s ease; }
+  .af-modal .ck-dh { padding-bottom: 6px; } .af-modal .cv-big { padding: 0 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .af-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; align-items: start; } .af-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .af-modal .dsec { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
+  .af-modal .dsec h4 { margin-bottom: 10px; }
+  @media (max-width: 860px) { .af-grid { grid-template-columns: 1fr; } }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -3852,7 +3859,7 @@ const AF = {
   },
   show(id) {
     const a = this.list.find(x => x.id === id); if (!a) return;
-    if (!$('af-drawer')) document.body.insertAdjacentHTML('beforeend', '<div class="drawer-back" id="af-drawer" data-tmp="1" onclick="if(event.target===this) AF.close()"><div class="drawer ck-drawer" id="af-panel"></div></div>');
+    if (!$('af-drawer')) document.body.insertAdjacentHTML('beforeend', '<div class="drawer-back af-modal" id="af-drawer" data-tmp="1" onclick="if(event.target===this) AF.close()"><div class="drawer" id="af-panel"></div></div>');
     const kv = (k, v) => `<div class="drow"><span class="muted">${k}</span><span>${v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : v}</span></div>`;
     const t = iso => iso ? esc(DB.ny(iso, { dateStyle: 'medium', timeStyle: 'short' })) + ' NY' : '';
     const btn = (act, label, cls) => `<button type="button" class="${cls || 'mini'}" data-a="${act}">${label}</button>`;
@@ -3863,17 +3870,19 @@ const AF = {
       <div class="cv-big"><span class="status st-${this.TONE[a.status] || 'pending'}">${esc(a.status)}</span><span class="grow"></span>${acts}</div>
       ${a.resetRequestedAt ? `<div class="oe-warn">Asked for a password reset ${esc(ago(a.resetRequestedAt))}. Press <b>Reset password</b> below and send the new one on Telegram.</div>` : ''}
       <div id="af-msg"></div>
+      <div class="af-grid"><div class="af-col">
       ${a.status === 'pending' || a.status === 'approved' || a.status === 'rejected' ? (() => { const t = a.terms || { cycle: 'weekly', net: 7 };
         return `<div class="dsec af-terms"><h4>Payout terms</h4>${a.status !== 'approved' ? '<div class="muted" style="font-size:12px;margin-bottom:8px">Pick the terms, then press Approve. The affiliate sees them in their panel.</div>' : ''}
           <div class="af-tr"><label>Cycle<select id="af-tc"><option value="weekly"${t.cycle === 'weekly' ? ' selected' : ''}>Weekly</option><option value="monthly"${t.cycle === 'monthly' ? ' selected' : ''}>Monthly</option></select></label>
           <label>Net days<select id="af-tn">${Array.from({ length: 16 }, (_, i) => `<option value="${i}"${+t.net === i ? ' selected' : ''}>Net-${i}</option>`).join('')}</select></label>
           ${a.status === 'approved' ? '<button type="button" class="mini" data-a="terms">Save terms</button>' : ''}</div></div>`; })() : ''}
       <div class="dsec"><h4>Offers</h4><div id="af-asg"><div class="muted" style="font-size:12px">Loading…</div></div></div>
+      </div><div class="af-col">
       <div class="dsec"><h4>Contact</h4>${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
       <div class="dsec"><h4>Traffic</h4>${kv('Sources', esc((a.traffic || []).join(', ')))}${kv('Details', esc(a.trafficOther))}${kv('Monthly spend', esc(a.volume))}${kv('Experience', esc(a.experience))}${kv('Heard from', esc(a.heardFrom))}${kv('Notes', esc(a.notes))}</div>
       <div class="dsec"><h4>Account</h4>${kv('Signed up', t(a.createdAt))}${kv('Signup IP', esc(a.signupIp))}${kv('Approved', t(a.approvedAt))}${kv('Last login', t(a.lastLoginAt))}${kv('Last login IP', esc(a.lastLoginIp))}${kv('Password reset', t(a.passwordResetAt))}</div>
       <div class="dsec"><h4>Password</h4><div class="muted" style="font-size:12px;margin-bottom:8px">Makes a new random password and logs the affiliate out everywhere. It is shown once here: send it on Telegram.</div>${btn('reset_password', 'Reset password')}</div>
-      <div class="dsec"><h4>Admin note</h4><textarea id="af-note" rows="3" style="width:100%" placeholder="Only you see this">${esc(a.adminNote || '')}</textarea><button type="button" class="mini" data-a="note" style="margin-top:6px">Save note</button></div>`;
+      <div class="dsec"><h4>Admin note</h4><textarea id="af-note" rows="3" style="width:100%" placeholder="Only you see this">${esc(a.adminNote || '')}</textarea><button type="button" class="mini" data-a="note" style="margin-top:6px">Save note</button></div></div></div>`;
     $('af-panel').onclick = e => { const b = e.target.closest('[data-a]'); if (b) this.act(a, b.dataset.a, b); else { const c = e.target.closest('[data-copy]'); if (c) navigator.clipboard.writeText(c.dataset.copy).catch(() => {}); } };
     $('af-drawer').classList.add('open');
     this.drawAssign(a);
