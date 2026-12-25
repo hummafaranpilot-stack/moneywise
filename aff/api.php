@@ -222,7 +222,7 @@ if ($a === 'clicks') {
         $rows[] = ['ts' => $c['ts'], 'offer' => isset($byAs[$c['aff']['as'] ?? '']) ? $titleOf($byAs[$c['aff']['as']]['offerId']) : 'Offer',
             'clickId' => $c['aff']['clickId'] ?? '', 'subs' => (object) ($c['aff']['subs'] ?? []), 'image' => isset($offs[$oid]) ? $imgUrl($offs[$oid]) : '',
             'country' => $c['country'] ?? null, 'region' => $c['region'] ?? null, 'city' => $c['city'] ?? null,
-            'device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'],
+            'device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'], 'app' => $ua['app'], 'zip' => $c['zip'] ?? null,
             'det' => ['unique' => ($firstOf[($c['aff']['as'] ?? '') . '|' . ($c['ip'] ?? '')] ?? '') === ($c['ts'] ?? '') . '|' . ($c['s2'] ?? ''),
                 'ref' => (string) ($c['ref'] ?? ''), 'ip' => (string) ($c['ip'] ?? ''), 'browser' => $ua['browser'] . ($ua['app'] ? ' (' . $ua['app'] . ')' : ''),
                 'brand' => $brand((string) ($c['ua'] ?? ''), $ua), 'os' => $ua['os'], 'model' => $ua['model'], 'platform' => preg_replace('/\s.*$/', '', $ua['os']),
