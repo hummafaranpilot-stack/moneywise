@@ -4184,10 +4184,9 @@ const CN = {
     // New connector: start from the offer's Link Builder rows (click id macros → our click id, placement/campaign → affiliate ID).
     const guess = v => ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'].includes(v) ? '{click_id}' : ['{ad_placement}', '{campaign_id}', '{adset_id}', '{ad_id}'].includes(v) ? '{aff_id}' : (v && v[0] !== '{' ? v : '');
     // New connector: one row per affiliate macro (click_id, aff, sub1..sub5); network names filled in from Link Builder where they match.
-    const fresh = () => { const lb = o.lb.map(r => ({ key: r.key, val: guess(r.val) })), out = this.MAC.filter(([m]) => m).map(([m]) => { const i = lb.findIndex(r => r.val === m); return { key: i < 0 ? '' : lb.splice(i, 1)[0].key, val: m }; });
-      return out.concat(lb.filter(r => r.val && r.val[0] !== '{')); };
+    const fresh = () => this.MAC.filter(([m]) => m).map(([m]) => ({ key: '', val: m }));
     this.rows = saved ? saved.rows.map(r => ({ key: r.key, val: r.val })) : fresh();
-    box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b> · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet' + (o.lb.length ? ' · filled in from Link Builder' : '') + '</span>'}</div>
+    box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b> · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet</span>'}</div>
       <div class="cn-head"><span>Network parameter</span><span></span><span>Our affiliate macro</span><span></span></div><div id="cn-rows"></div>
       <button type="button" class="tool-btn" id="cn-add">${I.plus}Add parameter</button>
       <div class="cn-prev"><small>Network link for an affiliate click (example)</small><code id="cn-url"></code></div>
