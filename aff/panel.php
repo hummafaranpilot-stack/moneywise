@@ -118,6 +118,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .ckp .vchart{height:120px;padding-bottom:18px} .ckp .vchart span{font-size:10px;bottom:-17px}
   .ckp .brks{gap:12px;margin-bottom:12px} .ckp .bk{font-size:12.5px;margin-top:8px} .ckp .bk em{font-size:11px} .ckp .brk .bar{height:4px;margin-top:4px} .ckp .brk .empty{padding:12px 6px;font-size:12px}
   .ckp th{font-size:10.5px;padding:7px 8px} .ckp td{padding:7px 8px;font-size:12.5px} .ckp td small{font-size:11px} .ckp .ck-of img{width:26px;height:26px} .ckp .br-ic,.ckp .br-ic svg{width:22px;height:22px} .ckp .ck-dv>svg{width:16px;height:16px}
+  .kpl.k6{grid-template-columns:repeat(6,1fr)} @media(max-width:1200px){.kpl.k6{grid-template-columns:repeat(3,1fr)}}
   .kpl{grid-template-columns:repeat(4,1fr)} .kpl .kpi{border-radius:14px;padding:16px 20px} .kpl .kpi::before{display:none} .kpl .kpi b{font-size:28px;margin:6px 0 4px} .kpl .kpi span{font-size:12.5px}
   @media(max-width:900px){.kpl{grid-template-columns:repeat(2,1fr)}}
   .br-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px} .br-ic svg{width:28px;height:28px;display:block}
@@ -221,8 +222,10 @@ const P = {
     const evKeys = Object.keys(ev);
     const mx = Math.max(1, ...d.series.map(x => x.clicks));
     const bots = t.bots || 0, blocked = Math.max(0, t.clicks - t.valid - bots), conv = t.approved + t.pending;
-    $('app').innerHTML = `<div class="kpis kpl">
+    $('app').innerHTML = `<div class="kpis kpl k6">
         ${kpi('Clicks (valid US)', num(t.valid), num(blocked) + ' blocked · ' + num(bots) + ' bots')}
+        ${kpi('Form filled', num(ev.lead || 0), (t.valid ? Math.round((ev.lead || 0) / t.valid * 1000) / 10 : 0) + '% of valid clicks')}
+        ${kpi('Bundle selected', num(ev.bundle || 0), (t.valid ? Math.round((ev.bundle || 0) / t.valid * 1000) / 10 : 0) + '% of valid clicks')}
         ${kpi('Conversions', num(conv), num(t.approved) + ' approved · ' + num(t.pending) + ' pending')}
         ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending')}
         ${kpi('Conversion rate', (t.valid ? Math.round(conv / t.valid * 1000) / 10 : 0) + '%', 'conversions ÷ valid clicks')}
