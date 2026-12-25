@@ -91,50 +91,65 @@ const AFF_PAYOUTS_FILE = 'aff-payouts.json';
 function aff_finance($affId, $ledger = null, $payoutsAll = null, $terms = null) {
     $ledger = $ledger ?? aff_ledger(); $payoutsAll = $payoutsAll ?? db_read(AFF_PAYOUTS_FILE, []);
     if ($terms === null) { $terms = aff_terms([]); foreach (db_read('affiliates.json', []) as $a) if ((int) $a['id'] === (int) $affId) $terms = aff_terms($a); }
+    // Each offer can have its own terms (set when it was given); else the affiliate's.
+    $asTerms = [];
+    foreach (aff_assignments() as $x) if ((int) ($x['affId'] ?? 0) === (int) $affId && !empty($x['terms'])) $asTerms[$x['id'] ?? ''] = aff_terms(['terms' => $x['terms']]);
     $ny = new DateTimeZone('America/New_York');
-    $monthly = $terms['cycle'] === 'monthly';
-    $startOf = function ($t) use ($ny, $monthly) {
+    $startOf = function ($t, $monthly) use ($ny) {
         $d = (new DateTimeImmutable('@' . $t))->setTimezone($ny)->setTime(0, 0);
         return $monthly ? $d->modify('first day of this month') : $d->modify('-' . ((int) $d->format('N') - 1) . ' days');
     };
-    $endOf = fn($start) => $monthly ? $start->modify('first day of next month') : $start->modify('+7 days');
-    $label = fn($start) => $monthly ? $start->format('F Y') : $start->format('M j') . ' – ' . $start->modify('+6 days')->format('M j');
-    $blank = fn($w) => ['week' => $w, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0];
+    $endOf = fn($start, $monthly) => $monthly ? $start->modify('first day of next month') : $start->modify('+7 days');
+    $label = fn($start, $monthly) => $monthly ? $start->format('F Y') : $start->format('M j') . ' – ' . $start->modify('+6 days')->format('M j');
+    $blank = fn($w, $t) => ['week' => $w, 'terms' => $t['label'], 'cycle' => $t['cycle'], 'net' => $t['net'], 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0];
     $weeks = [];
     foreach ($ledger as $r) {
         if ((int) ($r['affId'] ?? 0) !== (int) $affId || ($r['kind'] ?? '') !== 'sale') continue;
         $rt = strtotime((string) ($r['ts'] ?? '')); if (!$rt) continue;
-        $w = $startOf($rt)->format('Y-m-d');
-        $weeks[$w] = $weeks[$w] ?? $blank($w);
+        // The terms stamped on the sale when it came in (so later changes never reshape old statements), else the offer's, else the affiliate's.
+        $t = !empty($r['terms']) ? aff_terms(['terms' => $r['terms']]) : ($asTerms[$r['as'] ?? ''] ?? $terms);
+        $w = $startOf($rt, $t['cycle'] === 'monthly')->format('Y-m-d');
+        $key = $t['label'] . '|' . $w;
+        $weeks[$key] = $weeks[$key] ?? $blank($w, $t);
         $st = in_array($r['status'], ['approved', 'declined'], true) ? $r['status'] : 'pending';
-        $weeks[$w][$st]++;
-        if ($st === 'approved') $weeks[$w]['earned'] += (float) $r['payout']; elseif ($st === 'pending') $weeks[$w]['pendingUsd'] += (float) $r['payout'];
+        $weeks[$key][$st]++;
+        if ($st === 'approved') $weeks[$key]['earned'] += (float) $r['payout']; elseif ($st === 'pending') $weeks[$key]['pendingUsd'] += (float) $r['payout'];
     }
-    $cur = $startOf(time())->format('Y-m-d');
-    $weeks[$cur] = $weeks[$cur] ?? $blank($cur);
-    ksort($weeks);
+    $cur = $startOf(time(), $terms['cycle'] === 'monthly')->format('Y-m-d');
+    $usedTerms = array_unique(array_column($weeks, 'terms'));
+    if (!array_filter($weeks, fn($w) => $w['week'] === $cur)) $weeks[$terms['label'] . '|' . $cur] = $blank($cur, $terms);
+    // Every period: its end and due date; payouts pay the periods due first.
+    foreach ($weeks as &$w) {
+        $m = $w['cycle'] === 'monthly'; $start = new DateTimeImmutable($w['week'] . ' 00:00', $ny); $end = $endOf($start, $m);
+        $dueAt = $end->modify('+' . $w['net'] . ' days');
+        $w['_end'] = $end->getTimestamp(); $w['_due'] = $dueAt->getTimestamp();
+        $w['label'] = $label($start, $m); $w['dueDate'] = $dueAt->format('Y-m-d');
+        $w['earned'] = round($w['earned'], 2); $w['pendingUsd'] = round($w['pendingUsd'], 2);
+    }
+    unset($w);
+    uasort($weeks, fn($a, $b) => [$a['_due'], $a['week']] <=> [$b['_due'], $b['week']]);
     $payouts = array_values(array_filter(is_array($payoutsAll) ? $payoutsAll : [], fn($p) => (int) ($p['affId'] ?? 0) === (int) $affId));
     $paid = array_sum(array_map(fn($p) => (float) ($p['amount'] ?? 0), $payouts));
     $left = $paid; $now = time(); $due = 0.0; $earned = 0.0; $pending = 0.0;
     foreach ($weeks as &$w) {
-        $w['earned'] = round($w['earned'], 2); $w['pendingUsd'] = round($w['pendingUsd'], 2); $earned += $w['earned']; $pending += $w['pendingUsd'];
-        $start = new DateTimeImmutable($w['week'] . ' 00:00', $ny); $end = $endOf($start);
-        $dueAt = $end->modify('+' . $terms['net'] . ' days');
-        $w['label'] = $label($start);
-        $w['dueDate'] = $dueAt->format('Y-m-d');
+        $earned += $w['earned']; $pending += $w['pendingUsd'];
         $cover = min($left, $w['earned']); $left -= $cover;
         if ($w['earned'] > 0 && $cover >= $w['earned'] - 0.005) $w['status'] = 'paid';
-        elseif ($now < $end->getTimestamp()) $w['status'] = 'open';
-        elseif ($now < $dueAt->getTimestamp()) $w['status'] = 'net';
+        elseif ($now < $w['_end']) $w['status'] = 'open';
+        elseif ($now < $w['_due']) $w['status'] = 'net';
         else { $w['status'] = $w['earned'] > 0 ? 'due' : 'none'; $due += $w['earned'] - $cover; }
         $w['unpaid'] = round($w['earned'] - $cover, 2);
+        unset($w['_end'], $w['_due']);
     }
     unset($w);
     $due = round($due, 2);
     foreach ($weeks as &$w) if ($w['status'] === 'due' && $due < AFF_MIN_PAYOUT) $w['status'] = 'rollover';
     unset($w);
-    return ['weeks' => array_reverse(array_values($weeks)), 'earned' => round($earned, 2), 'pendingUsd' => round($pending, 2), 'paid' => round($paid, 2),
-        'balance' => round($earned - $paid, 2), 'due' => $due, 'min' => AFF_MIN_PAYOUT, 'payable' => $due >= AFF_MIN_PAYOUT, 'payouts' => array_reverse($payouts), 'terms' => $terms];
+    $list = array_values($weeks);
+    usort($list, fn($a, $b) => strcmp($b['week'], $a['week']) ?: strcmp($a['terms'], $b['terms']));
+    return ['weeks' => $list, 'earned' => round($earned, 2), 'pendingUsd' => round($pending, 2), 'paid' => round($paid, 2),
+        'balance' => round($earned - $paid, 2), 'due' => $due, 'min' => AFF_MIN_PAYOUT, 'payable' => $due >= AFF_MIN_PAYOUT, 'payouts' => array_reverse($payouts), 'terms' => $terms,
+        'mixed' => count($usedTerms) > 1 || (count($usedTerms) === 1 && reset($usedTerms) !== $terms['label'])];
 }
 
 /**

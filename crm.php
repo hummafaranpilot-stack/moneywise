@@ -856,6 +856,8 @@ no_cache_headers();
   .af-rqt input.af-ri { width: 90px; height: 32px; padding: 0 8px; border: 1px solid #d5dbe5; border-radius: 7px; background: var(--card); color: inherit; }
   .af-rqd { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; } .af-rqd b { color: var(--text); } .af-rqd i { font-style: normal; }
   .af-preq { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; } .af-preq b { color: #92400e; } .af-preq small { color: var(--muted); }
+  .af-tsel { display: flex; gap: 6px; } .af-tsel select { height: 32px; padding: 0 28px 0 8px; border: 1px solid #d5dbe5; border-radius: 7px; background: var(--card); color: inherit; font-size: 12.5px; }
+  .af-nt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; } .af-nt span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -3858,6 +3860,9 @@ const AF = {
     this.drawReqs();
     return this.od;
   },
+  // Payout terms pickers (cycle + Net-0…15), preset to t.
+  termSel(t) { t = t || { cycle: 'weekly', net: 7 };
+    return `<select data-f="cycle" class="af-tc2"><option value="weekly"${t.cycle !== 'monthly' ? ' selected' : ''}>Weekly</option><option value="monthly"${t.cycle === 'monthly' ? ' selected' : ''}>Monthly</option></select><select data-f="net" class="af-tn2">${Array.from({ length: 16 }, (_, i) => `<option value="${i}"${+t.net === i ? ' selected' : ''}>Net-${i}</option>`).join('')}</select>`; },
   // Offer requests (Apply in the affiliate panel): approve with margin and caps, or reject.
   drawReqs() {
     const d = this.od; if (!d) return;
@@ -3866,9 +3871,10 @@ const AF = {
     const b = $('af-badge2'); if (b) { b.hidden = !pend.length; b.textContent = pend.length; }
     const box = $('af-rqlist'); if (!box) return;
     const m = d.defaultMargin, done = all.filter(r => r.status !== 'pending').slice(0, 20);
-    box.innerHTML = (pend.length ? `<table class="db-tbl af-rqt"><thead><tr><th>Affiliate</th><th>Offer</th><th class="n">Payout</th><th>Our margin %</th><th>Daily cap</th><th>Weekly cap</th><th class="n">Affiliate CPA</th><th></th></tr></thead><tbody>${pend.map(r => `<tr data-rid="${esc(r.id)}" data-p="${r.offerPayout}">
+    box.innerHTML = (pend.length ? `<table class="db-tbl af-rqt"><thead><tr><th>Affiliate</th><th>Offer</th><th class="n">Payout</th><th>Our margin %</th><th>Daily cap</th><th>Weekly cap</th><th>Payout terms</th><th class="n">Affiliate CPA</th><th></th></tr></thead><tbody>${pend.map(r => `<tr data-rid="${esc(r.id)}" data-p="${r.offerPayout}">
         <td><b>${esc(r.affName)}</b><small class="ck-sm">#${r.affId}${r.affTelegram ? ' · ' + esc(r.affTelegram) : ''} · ${esc(ago(r.createdAt))}</small></td><td><b>${esc(r.offerName)}</b></td><td class="n">${DB.money(r.offerPayout)}</td>
         <td><input class="af-ri" data-f="margin" type="number" step="0.5" min="0" max="90" value="${m}"></td><td><input class="af-ri" data-f="capDaily" type="number" min="1" placeholder="none"></td><td><input class="af-ri" data-f="capWeekly" type="number" min="1" placeholder="none"></td>
+        <td><div class="af-tsel">${this.termSel(r.affTerms)}</div></td>
         <td class="n"><b class="af-rc">${DB.money(this.cpa(r.offerPayout, m))}</b></td><td class="acts"><button type="button" class="pbtn" data-rq="approve">Approve</button> <button type="button" class="mini del" data-rq="reject">Reject</button></td></tr>`).join('')}</tbody></table>`
       : '<div class="db-empty">No requests waiting. When an affiliate presses Apply on an offer, it shows up here.</div>')
       + (done.length ? `<div class="af-rqd"><b>Recently handled</b>${done.map(r => `<span>${esc(r.affName)} · ${esc(r.offerName)} · <i class="status st-${r.status === 'approved' ? 'approved' : 'rejected'}">${esc(r.status)}</i> ${esc(ago(r.decidedAt))}</span>`).join('')}</div>` : '');
@@ -3881,7 +3887,7 @@ const AF = {
     btn.disabled = true;
     try {
       const r = await fetch('aff-offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(kind === 'approve' ? { action: 'request_approve', id, margin: f('margin'), capDaily: f('capDaily'), capWeekly: f('capWeekly') } : { action: 'request_reject', id }) });
+        body: JSON.stringify(kind === 'approve' ? { action: 'request_approve', id, margin: f('margin'), capDaily: f('capDaily'), capWeekly: f('capWeekly'), cycle: f('cycle'), net: f('net') } : { action: 'request_reject', id }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
       await this.loadOffers(); NT.load();
     } catch (e) { alert('Failed: ' + e.message); btn.disabled = false; }
@@ -3960,12 +3966,13 @@ const AF = {
     const cap = (x, y) => [x ? x + '/day' : '', y ? y + '/week' : ''].filter(Boolean).join(' · ') || 'no cap';
     const reqs = (d.requests || []).filter(r => +r.affId === a.id && r.status === 'pending');
     box.innerHTML = (reqs.length ? `<div class="af-preq"><b>⏳ Waiting for your approval</b>${reqs.map(r => `<span>${esc(r.offerName)} · ${DB.money(r.offerPayout)} · asked ${esc(ago(r.createdAt))}</span>`).join('')}<small>Pick the offer below and press Assign, or handle it in the Offer requests tab.</small></div>` : '') + (mine.length ? mine.map(x => `<div class="af-as${x.status === 'paused' ? ' off' : ''}" data-as="${esc(x.id)}">
-        <div class="af-as1"><b>${esc(x.offerName)}</b><small>${DB.money(x.offerPayout)} − ${x.margin}% = <b>${DB.money(x.affPayout)}</b> CPA · ${esc(cap(x.capDaily, x.capWeekly))}${x.status === 'paused' ? ' · <span style="color:#b45309">paused</span>' : ''} · link code <span class="mono">${esc(x.code)}</span></small></div>
+        <div class="af-as1"><b>${esc(x.offerName)}</b><small>${DB.money(x.offerPayout)} − ${x.margin}% = <b>${DB.money(x.affPayout)}</b> CPA · ${esc(x.termsLabel || '')} · ${esc(cap(x.capDaily, x.capWeekly))}${x.status === 'paused' ? ' · <span style="color:#b45309">paused</span>' : ''} · link code <span class="mono">${esc(x.code)}</span></small></div>
         <div class="af-as2"><button type="button" class="mini" data-x="edit">Edit</button><button type="button" class="mini" data-x="${x.status === 'paused' ? 'resume' : 'pause'}">${x.status === 'paused' ? 'Resume' : 'Pause'}</button><button type="button" class="mini del" data-x="remove">Remove</button></div>
-        <div class="af-ed" hidden><input type="number" step="0.5" min="0" max="90" value="${x.margin}" data-f="margin" title="Our margin %"><span>%</span><input type="number" min="1" value="${x.capDaily ?? ''}" data-f="capDaily" placeholder="Daily cap"><input type="number" min="1" value="${x.capWeekly ?? ''}" data-f="capWeekly" placeholder="Weekly cap"><button type="button" class="mini" data-x="update">Save</button></div>
+        <div class="af-ed" hidden><input type="number" step="0.5" min="0" max="90" value="${x.margin}" data-f="margin" title="Our margin %"><span>%</span><input type="number" min="1" value="${x.capDaily ?? ''}" data-f="capDaily" placeholder="Daily cap"><input type="number" min="1" value="${x.capWeekly ?? ''}" data-f="capWeekly" placeholder="Weekly cap">${this.termSel(x.terms || a.terms)}<button type="button" class="mini" data-x="update">Save</button></div>
       </div>`).join('') : '<div class="muted" style="font-size:12px;margin-bottom:8px">No offers yet.</div>')
       + (opts.length ? `<div class="af-new"><select id="af-no"><option value="">Give an offer…</option>${opts.map(o => `<option value="${esc(o.id)}" data-p="${o.payout}">${esc(o.title || o.name)} · ${DB.money(o.payout)}</option>`).join('')}</select>
           <div class="af-nr"><label>Our margin %<input id="af-nm" type="number" step="0.5" min="0" max="90" value="${d.defaultMargin}"></label><label>Daily cap<input id="af-ncd" type="number" min="1" placeholder="none"></label><label>Weekly cap<input id="af-ncw" type="number" min="1" placeholder="none"></label></div>
+          <div class="af-nt"><span>Payout terms for this offer</span><div class="af-tsel" id="af-nts">${this.termSel(a.terms)}</div></div>
           <div class="af-nb"><span id="af-ncpa" class="muted"></span><button type="button" class="pbtn" id="af-nbtn">Assign offer</button></div></div>` : (d.offers.some(o => !o.hidden) ? '<div class="muted" style="font-size:12px">Every offer that is active for affiliates is already given.</div>'
           : '<div class="muted" style="font-size:12px">No offer is active for affiliates yet. Open an offer (Offers → Edit) and turn on <b>Active for all affiliates</b>.</div>'));
     const prev = () => { const o = q('#af-no'), m = +q('#af-nm').value; const p = o && o.selectedOptions[0] ? +o.selectedOptions[0].dataset.p || 0 : 0; q('#af-ncpa').innerHTML = p && isFinite(m) && q('#af-nm').value !== '' ? `Affiliate gets <b>${DB.money(this.cpa(p, m))}</b> per sale · we keep ${DB.money(p - this.cpa(p, m))}` : ''; };
@@ -3976,7 +3983,7 @@ const AF = {
       if (x === 'edit') { row.querySelector('.af-ed').hidden = !row.querySelector('.af-ed').hidden; return; }
       if (x === 'remove' && !confirm('Take this offer away from ' + a.name + '? Their links for it stop working.')) return;
       const f = k => row.querySelector(`[data-f="${k}"]`).value;
-      this.asgPost(a, x === 'update' ? { action: 'update', id, margin: f('margin'), capDaily: f('capDaily'), capWeekly: f('capWeekly') } : { action: x, id }, b);
+      this.asgPost(a, x === 'update' ? { action: 'update', id, margin: f('margin'), capDaily: f('capDaily'), capWeekly: f('capWeekly'), cycle: f('cycle'), net: f('net') } : { action: x, id }, b);
     };
   },
   async assign(a, box) {
@@ -3984,8 +3991,9 @@ const AF = {
     const oid = q('#af-no').value; if (!oid) { alert('Pick an offer.'); return; }
     const m = q('#af-nm').value;
     if (m === '' || isNaN(+m) || +m < 0 || +m > 90) { alert('Margin must be a number from 0 to 90.'); return; }
-    if (!confirm(`Give this offer to ${a.name} at ${m}% margin?`)) return;
-    this.asgPost(a, { action: 'assign', affId: a.id, offerId: oid, margin: m, capDaily: q('#af-ncd').value, capWeekly: q('#af-ncw').value }, q('#af-nbtn'));
+    if (!confirm(`Give this offer to ${a.name} at ${m}% margin, payout terms ${q('#af-nts [data-f="cycle"]').value === 'monthly' ? 'Monthly' : 'Weekly'} · Net-${q('#af-nts [data-f="net"]').value}?`)) return;
+    this.asgPost(a, { action: 'assign', affId: a.id, offerId: oid, margin: m, capDaily: q('#af-ncd').value, capWeekly: q('#af-ncw').value,
+      cycle: q('#af-nts [data-f="cycle"]').value, net: q('#af-nts [data-f="net"]').value }, q('#af-nbtn'));
   },
   async asgPost(a, body, btn) {
     if (btn) btn.disabled = true;

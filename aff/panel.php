@@ -212,7 +212,8 @@ const P = {
         <div class="mb"><div class="mt">${o.approved ? '<span class="pill ok">Approved</span>' : o.paused ? '<span class="pill pe">Paused</span>' : o.request === 'pending' ? '<span class="pill pe">Pending approval</span>' : o.request === 'rejected' ? '<span class="pill no">Not approved</span>' : '<span class="pill gr">Not applied yet</span>'}</div>
           <h2>${esc(o.title)}</h2>
           <div class="mg"><div><small>Offer ID</small><b class="mono">${esc(o.pid)}</b><button class="cp" data-cp="${esc(o.pid)}" title="Copy">⧉</button></div><div><small>Payout</small><b class="pay">${money(o.cpa)} <span>CPA</span></b></div>
-            <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div></div>
+            <div><small>GEO</small><b>🇺🇸 ${esc(o.geo || 'United States')}</b></div><div><small>Caps</small><b>${esc(caps || (o.approved ? 'No cap' : '—'))}</b></div>
+            ${o.terms ? `<div style="grid-column:1/-1"><small>Payout terms</small><b>${esc(o.terms)}</b></div>` : ''}</div>
           <div class="ma">${o.approved ? `<a class="btn" href="/panel?p=links&code=${encodeURIComponent(o.code)}">Get tracking link</a>` : `${o.request === 'pending' ? '<span class="btn" style="opacity:.6;cursor:default">⏳ Pending approval</span>' : `<button type="button" class="btn" data-apply="${esc(o.pid)}">${o.request === 'rejected' ? 'Apply again' : 'Apply for this offer'}</button>`}`}<a class="btn ghost" href="/aff/api.php?a=preview&k=${encodeURIComponent(o.pid)}" target="_blank" rel="noopener noreferrer">Preview ↗</a><button class="btn ghost" data-x>Close</button></div>
           ${o.approved ? '' : '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Our team reviews every request. Once approved, the offer moves to Approved Offers and you can get your tracking link.</p>'}</div>`;
       m.firstChild.onclick = e => { const c = e.target.closest('[data-cp]'); if (c) copy(c.dataset.cp, 'Offer ID copied ✓'); const ap = e.target.closest('[data-apply]'); if (ap) apply(ap.dataset.apply, ap); };
@@ -247,7 +248,7 @@ const P = {
       const qs = q.filter(([, v]) => v !== '').map(([k, v]) => k + '=' + enc(v)).join('&');
       const url = d.base + x.code + (qs ? '?' + qs : '');
       $('lb-out').textContent = url; $('lb-copy').dataset.u = url;
-      $('lb-cap').textContent = [x.capDaily ? 'Daily cap ' + x.capDaily + ' sales' : '', x.capWeekly ? 'Weekly cap ' + x.capWeekly + ' sales' : ''].filter(Boolean).join(' · ');
+      $('lb-cap').textContent = [x.terms ? 'Payout terms ' + x.terms : '', x.capDaily ? 'Daily cap ' + x.capDaily + ' sales' : '', x.capWeekly ? 'Weekly cap ' + x.capWeekly + ' sales' : ''].filter(Boolean).join(' · ');
     };
     $('app').oninput = build; $('app').onchange = build; build();
     $('lb-copy').onclick = () => { if (!$('lb-c').value.trim()) { toast('Add your click id macro first'); return; } copy($('lb-copy').dataset.u, 'Link copied ✓'); };
@@ -295,7 +296,7 @@ const P = {
   async finance() {
     let d; try { d = await api('finance'); } catch (e) { return fail(e); }
     const T = d.terms || { cycle: 'weekly', net: 7, label: 'Weekly · Net-7' };
-    const ST = { open: ['pe', T.cycle === 'monthly' ? 'This month' : 'This week'], net: ['pe', 'Net-' + T.net], due: ['ok', 'Due'], rollover: ['gr', 'Rolls over'], paid: ['ok', 'Paid'], none: ['gr', '—'] };
+    const ST = { open: ['pe', 'Open'], net: ['pe', 'Net period'], due: ['ok', 'Due'], rollover: ['gr', 'Rolls over'], paid: ['ok', 'Paid'], none: ['gr', '—'] };
     const pct = Math.min(100, d.due / d.min * 100);
     $('app').innerHTML = `<div class="kpis">
         <div class="kpi money"><small>Due now</small><b>${money(d.due)}</b><span>${d.payable ? 'Will be paid in the next payout run' : d.due > 0 ? 'Below the ' + money(d.min) + ' minimum: rolls over' : 'Nothing due yet'}</span></div>
@@ -303,9 +304,9 @@ const P = {
         <div class="kpi"><small>Total earned</small><b>${money(d.earned)}</b><span>approved sales</span></div>
         <div class="kpi"><small>Total paid</small><b>${money(d.paid)}</b><span>${d.payouts.length} payout${d.payouts.length === 1 ? '' : 's'}</span></div></div>
       <div class="card"><h3>Minimum payout <small>${money(d.due)} of ${money(d.min)}</small></h3><div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="muted" style="font-size:12.5px;margin-top:8px">Your payout terms: <b>${esc(T.label)}</b> (${T.cycle === 'monthly' ? 'calendar months' : 'weeks Monday to Sunday'}, New York time; paid ${T.net} day${T.net === 1 ? '' : 's'} after each ${T.cycle === 'monthly' ? 'month' : 'week'} ends), by Wire or USDT. ${d.method ? 'Your method: <b>' + esc(d.method.toUpperCase()) + '</b>.' : '<a href="/panel?p=settings">Add your payment details</a> to get paid.'}</div></div>
-      <div class="card"><h3>${T.cycle === 'monthly' ? 'Monthly' : 'Weekly'} statements</h3><div class="tw"><table><thead><tr><th>${T.cycle === 'monthly' ? 'Month' : 'Week'}</th><th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">Earned</th><th>Status</th><th>Due date</th></tr></thead><tbody>
-        ${d.weeks.map(w => `<tr><td><b>${esc(w.label)}</b></td><td class="n">${num(w.approved)}</td><td class="n">${num(w.pending)}${w.pendingUsd ? `<small>${money(w.pendingUsd)}</small>` : ''}</td><td class="n">${num(w.declined)}</td><td class="n"><b>${money(w.earned)}</b>${w.unpaid > 0 && w.unpaid < w.earned ? `<small>${money(w.unpaid)} unpaid</small>` : ''}</td><td><span class="pill ${(ST[w.status] || ST.none)[0]}">${(ST[w.status] || ST.none)[1]}</span></td><td>${w.earned ? esc(new Date(w.dueDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })) : '—'}</td></tr>`).join('')}
+        <div class="muted" style="font-size:12.5px;margin-top:8px">Your payout terms: <b>${esc(T.label)}</b>${d.mixed ? ' (some offers have their own terms, shown per line below)' : ''} (${T.cycle === 'monthly' ? 'calendar months' : 'weeks Monday to Sunday'}, New York time; paid ${T.net} day${T.net === 1 ? '' : 's'} after each ${T.cycle === 'monthly' ? 'month' : 'week'} ends), by Wire or USDT. ${d.method ? 'Your method: <b>' + esc(d.method.toUpperCase()) + '</b>.' : '<a href="/panel?p=settings">Add your payment details</a> to get paid.'}</div></div>
+      <div class="card"><h3>${T.cycle === 'monthly' ? 'Monthly' : 'Weekly'} statements</h3><div class="tw"><table><thead><tr><th>${d.mixed ? 'Period' : T.cycle === 'monthly' ? 'Month' : 'Week'}</th>${d.mixed ? '<th>Terms</th>' : ''}<th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">Earned</th><th>Status</th><th>Due date</th></tr></thead><tbody>
+        ${d.weeks.map(w => `<tr><td><b>${esc(w.label)}</b></td>${d.mixed ? `<td>${esc(w.terms)}</td>` : ''}<td class="n">${num(w.approved)}</td><td class="n">${num(w.pending)}${w.pendingUsd ? `<small>${money(w.pendingUsd)}</small>` : ''}</td><td class="n">${num(w.declined)}</td><td class="n"><b>${money(w.earned)}</b>${w.unpaid > 0 && w.unpaid < w.earned ? `<small>${money(w.unpaid)} unpaid</small>` : ''}</td><td><span class="pill ${(ST[w.status] || ST.none)[0]}">${(ST[w.status] || ST.none)[1]}</span></td><td>${w.earned ? esc(new Date(w.dueDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })) : '—'}</td></tr>`).join('')}
       </tbody></table></div></div>
       <div class="card"><h3>Payouts</h3>${d.payouts.length ? `<table><thead><tr><th>Paid</th><th class="n">Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody>${d.payouts.map(p => `<tr><td>${esc(tfmt(p.paidAt, { dateStyle: 'medium' }))}</td><td class="n"><b>${money(p.amount)}</b></td><td>${esc((p.method || '').toUpperCase())}</td><td class="mono" style="word-break:break-all">${esc(p.ref)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No payouts yet.</div>'}</div>`;
   },

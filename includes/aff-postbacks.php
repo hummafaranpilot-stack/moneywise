@@ -70,6 +70,7 @@ function aff_handle_postback($params, $ts = null, $ip = '') {
             'ts' => $ts, 'lastTs' => $ts, 'affId' => (int) $aff['id'], 'as' => (string) ($aff['as'] ?? ''), 'code' => (string) ($aff['code'] ?? ''),
             'offerId' => (string) ($click['offerId'] ?? ''), 'ourId' => $cid, 'txid' => $txid, 'affClickId' => (string) ($aff['clickId'] ?? ''), 'subs' => (array) ($aff['subs'] ?? []),
             'offerPayout' => $pay, 'margin' => $margin, 'payout' => round($pay * (1 - $margin / 100), 2),
+            'terms' => !empty($as['terms']) ? $as['terms'] : null,   // the offer's payout terms at the time of the sale
             'id' => 'tx' . substr(hash('sha256', $key), 0, 14), 'ip' => $ip,
             'history' => [['ts' => $ts, 'status' => $event === null ? $status : 'approved', 'ip' => $ip]],
         ];

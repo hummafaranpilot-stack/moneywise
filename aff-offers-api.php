@@ -30,6 +30,7 @@ foreach (db_read('affiliates.json', []) as $a) $affs[(int) $a['id']] = $a;
 $row = function ($as) use ($offers, $affs) {
     $o = $offers[$as['offerId']] ?? null;
     return $as + [
+        'termsLabel' => (!empty($as['terms']) ? aff_terms(['terms' => $as['terms']]) : aff_terms($affs[(int) $as['affId']] ?? []))['label'],
         'offerName' => $o['name'] ?? $as['offerId'], 'offerPayout' => $o ? offer_payout_number($o) : 0,
         'affPayout' => $o ? aff_cpa($o, $as['margin']) : 0, 'offerExists' => (bool) $o,
         'affName' => $affs[(int) $as['affId']]['name'] ?? ('#' . $as['affId']), 'affStatus' => $affs[(int) $as['affId']]['status'] ?? '',
@@ -49,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
     $reqs = array_map(fn($r) => $r + ['offerName' => $offers[$r['offerId']]['name'] ?? $r['offerId'], 'offerPayout' => isset($offers[$r['offerId']]) ? offer_payout_number($offers[$r['offerId']]) : 0,
-        'affName' => $affs[(int) $r['affId']]['name'] ?? ('#' . $r['affId']), 'affTelegram' => $affs[(int) $r['affId']]['telegram'] ?? ''], aff_requests());
+        'affName' => $affs[(int) $r['affId']]['name'] ?? ('#' . $r['affId']), 'affTelegram' => $affs[(int) $r['affId']]['telegram'] ?? '',
+        'affTerms' => aff_terms($affs[(int) $r['affId']] ?? [])], aff_requests());
     usort($reqs, fn($a, $b) => strcmp($b['createdAt'] ?? '', $a['createdAt'] ?? ''));
     echo json_encode(['offers' => $list, 'assignments' => array_map($row, $assign), 'requests' => $reqs, 'defaultMargin' => AFF_DEFAULT_MARGIN]);
     exit;
@@ -76,6 +78,14 @@ $canRun = function ($oid) use ($offers, $networks) {
     $click = false;
     foreach ($o['params'] ?? [] as $r) if (in_array($r['val'] ?? '', ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'], true)) $click = true;
     if (!$click) fail(409, 'This offer\'s link has no click id parameter (Link Builder), so its sales could not be matched');
+};
+// Payout terms of this offer for the affiliate: cycle weekly|monthly + net 0–15; not given = the affiliate's own terms.
+$termsIn = function ($affId) use ($in, $affs) {
+    if (!isset($in['cycle']) || $in['cycle'] === '') { $t = aff_terms($affs[(int) $affId] ?? []); return ['cycle' => $t['cycle'], 'net' => $t['net']]; }
+    if (!in_array($in['cycle'], ['weekly', 'monthly'], true)) fail(400, 'Cycle must be weekly or monthly');
+    $n = $in['net'] ?? 7;
+    if (!is_numeric($n) || (int) $n != $n || $n < 0 || $n > 15) fail(400, 'Net must be 0 to 15 days');
+    return ['cycle' => $in['cycle'], 'net' => (int) $n];
 };
 $margin = function () use ($in) {
     $m = $in['margin'] ?? AFF_DEFAULT_MARGIN;
@@ -122,17 +132,17 @@ if ($action === 'assign') {
     if (!isset($affs[$affId])) fail(404, 'Affiliate not found');
     if (($affs[$affId]['status'] ?? '') !== 'approved') fail(409, 'Approve the affiliate first');
     $canRun($oid);
-    $m = $margin(); $cd = $capIn('capDaily'); $cw = $capIn('capWeekly');
+    $m = $margin(); $cd = $capIn('capDaily'); $cw = $capIn('capWeekly'); $tt = $termsIn($affId);
     $saved = null;
-    db_update(AFF_ASSIGN_FILE, function ($l) use ($affId, $oid, $m, $cd, $cw, &$saved) {
+    db_update(AFF_ASSIGN_FILE, function ($l) use ($affId, $oid, $m, $cd, $cw, $tt, &$saved) {
         $now = gmdate('c');
         foreach ($l as &$as) if ((int) $as['affId'] === $affId && $as['offerId'] === $oid) {
-            $as = array_merge($as, ['margin' => $m, 'capDaily' => $cd, 'capWeekly' => $cw, 'status' => 'active', 'updatedAt' => $now]);
+            $as = array_merge($as, ['margin' => $m, 'capDaily' => $cd, 'capWeekly' => $cw, 'terms' => $tt, 'status' => 'active', 'updatedAt' => $now]);
             $saved = $as; return $l;
         }
         unset($as);
         $saved = ['id' => 'as_' . bin2hex(random_bytes(5)), 'affId' => $affId, 'offerId' => $oid, 'code' => aff_new_code($l),
-            'margin' => $m, 'capDaily' => $cd, 'capWeekly' => $cw, 'status' => 'active', 'createdAt' => $now, 'updatedAt' => $now];
+            'margin' => $m, 'capDaily' => $cd, 'capWeekly' => $cw, 'terms' => $tt, 'status' => 'active', 'createdAt' => $now, 'updatedAt' => $now];
         $l[] = $saved;
         return $l;
     }) or fail(500, 'Could not save');
@@ -147,6 +157,7 @@ if ($action === 'assign') {
         require_once __DIR__ . '/includes/telegram.php';
         $o = $offers[$oid];
         $tgSent = tg_notify_aff($affId, "🎯 <b>New offer approved: " . tg_h(aff_offer_title($o, aff_offer_meta())) . "</b>\n\nYour CPA: <b>$" . number_format(aff_cpa($o, $m), 2) . "</b>"
+            . "\nPayout terms: " . tg_h(aff_terms(['terms' => $tt])['label'])
             . ($cd ? "\nDaily cap: " . $cd . " sales" : '') . ($cw ? "\nWeekly cap: " . $cw . " sales" : '') . "\n\nBuild your tracking link and start sending traffic.",
             [['Get my link', 'https://topnotchads.com/panel?p=links&code=' . $saved['code']]]);
     } catch (Throwable $e) {}
@@ -158,6 +169,8 @@ if (in_array($action, ['update', 'pause', 'resume', 'remove'], true)) {
     $id = (string) ($in['id'] ?? '');
     $m = $action === 'update' ? $margin() : null;
     $cd = $action === 'update' ? $capIn('capDaily') : null; $cw = $action === 'update' ? $capIn('capWeekly') : null;
+    $tt = null;
+    if ($action === 'update' && isset($in['cycle']) && $in['cycle'] !== '') { $cur0 = null; foreach (aff_assignments() as $x) if (($x['id'] ?? '') === $id) $cur0 = $x; $tt = $termsIn($cur0['affId'] ?? 0); }
     // Resuming needs an approved affiliate and an offer that can still run.
     if ($action === 'resume') {
         $cur = null; foreach (aff_assignments() as $x) if (($x['id'] ?? '') === $id) $cur = $x;
@@ -166,12 +179,12 @@ if (in_array($action, ['update', 'pause', 'resume', 'remove'], true)) {
         $canRun($cur['offerId']);
     }
     $saved = null; $found = false;
-    db_update(AFF_ASSIGN_FILE, function ($l) use ($id, $action, $m, $cd, $cw, &$saved, &$found) {
+    db_update(AFF_ASSIGN_FILE, function ($l) use ($id, $action, $m, $cd, $cw, $tt, &$saved, &$found) {
         foreach ($l as $i => $as) {
             if (($as['id'] ?? '') !== $id) continue;
             $found = true;
             if ($action === 'remove') { array_splice($l, $i, 1); return $l; }
-            if ($action === 'update') { $as['margin'] = $m; $as['capDaily'] = $cd; $as['capWeekly'] = $cw; }
+            if ($action === 'update') { $as['margin'] = $m; $as['capDaily'] = $cd; $as['capWeekly'] = $cw; if ($tt) $as['terms'] = $tt; }
             if ($action === 'pause') $as['status'] = 'paused';
             if ($action === 'resume') $as['status'] = 'active';
             $as['updatedAt'] = gmdate('c');

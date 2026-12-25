@@ -133,7 +133,8 @@ if ($a === 'offers') {
         $list[] = ['title' => aff_offer_title($o, $meta), 'cpa' => aff_cpa($o, $as['margin'] ?? AFF_DEFAULT_MARGIN), 'image' => $imgUrl($o), 'pid' => $pubId($oid),
             'approved' => $as && $as['status'] === 'active', 'paused' => $as && $as['status'] !== 'active', 'code' => $as && $as['status'] === 'active' ? $as['code'] : null,
             'capDaily' => $as['capDaily'] ?? null, 'capWeekly' => $as['capWeekly'] ?? null, 'geo' => 'United States',
-            'request' => $as ? null : ($reqBy[$oid] ?? null)];
+            'request' => $as ? null : ($reqBy[$oid] ?? null),
+            'terms' => $as ? aff_terms(!empty($as['terms']) ? ['terms' => $as['terms']] : $me)['label'] : null];
     }
     usort($list, fn($x, $y) => [(int) $y['approved'], $y['cpa']] <=> [(int) $x['approved'], $x['cpa']]);
     out(['offers' => $list, 'telegram' => AFF_TELEGRAM, 'contact' => AFF_CONTACT, 'affId' => $myId]);
@@ -163,7 +164,7 @@ if ($a === 'links') {
         if ($x['status'] !== 'active' || !isset($offers[$x['offerId']])) continue;
         $o = $offers[$x['offerId']];
         $l[] = ['code' => $x['code'], 'title' => $titleOf($x['offerId']), 'cpa' => aff_cpa($o, $x['margin']), 'image' => $imgUrl($o),
-            'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'],
+            'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'], 'terms' => aff_terms(!empty($x['terms']) ? ['terms' => $x['terms']] : $me)['label'],
             'prelander' => ($o['prelander'] ?? '') === 'live' && is_file(__DIR__ . '/../prelanders/' . basename($o['id']) . '.html')];
     }
     out(['links' => $l, 'base' => AFF_TRK]);
