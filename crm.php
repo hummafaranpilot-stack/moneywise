@@ -469,6 +469,7 @@ no_cache_headers();
   .ofc2-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
   .oe-chain { padding: 10px 12px; border: 1px dashed #c4b5fd; border-radius: 10px; background: rgba(124,58,237,.04); font-size: 13px; }
+  .oe-chain.oe-aff { border-color: #9dbbf5; background: rgba(0,84,222,.04); margin-top: 10px; } .oe-aff .tgl:disabled { opacity: .45; cursor: default; }
   .oe-chain-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .oe-chain-h small { color: var(--muted); flex-basis: 100%; padding-left: 42px; margin-top: -4px; }
   .oe-off { opacity: .5; } .oe-off input { cursor: not-allowed; text-decoration: line-through; }
   .oe-chain-h .tgl { width: 32px; height: 18px; flex: none; }
@@ -1476,6 +1477,7 @@ no_cache_headers();
             <label>Unique ID *<input id="ofm-id" class="mono-in" placeholder="forestgreenfarmscbd" oninput="OF.preview()"><small>Used in the traffic link. Can't change later.</small></label>
             <label>Domain<select id="ofm-domain" onchange="OF.preview()"><option>moneywise2026.com</option><option>mindframemedia.in</option><option>risingmax.net</option><option>trk.supplynutraplus.com</option><option value="direct">Direct (no domain)</option></select><small>Which of our domains the link is built on.</small></label>
             <div class="full oe-chain"><div class="oe-chain-h"><button type="button" class="tgl" id="ofm-fwd-on" onclick="OF.chainOpen=!OF.chainOpen;if(!OF.chainOpen)OF.chainTo='';OF.drawChain()"><span></span></button><b>Redirect entire offer</b><small>When on, all traffic on this offer's links goes to the offer you pick, with every parameter</small></div><div id="ofm-chain"></div></div>
+            <div class="full oe-chain oe-aff" id="ofm-affw"><div class="oe-chain-h"><button type="button" class="tgl" id="ofm-aff-on" onclick="OF.toggleAff()"><span></span></button><b>Active for all affiliates</b><small id="ofm-affs">TopNotchAds: shows this offer in every affiliate's All Offers list. Saved at once.</small></div></div>
             <label class="full">Destination link *<input id="ofm-link" class="mono-in" placeholder="https://… the network's tracking link" oninput="OF.preview()"><small>Leave out network macros like {click_id}; our traffic link adds them.</small></label>
           </div>
         </section>
@@ -2226,6 +2228,30 @@ const OF = {
     try { await this.api({ _action: 'delete', id }); await this.load(); } catch (e) { alert('Delete failed: ' + e.message); }
   },
 
+  // "Active for all affiliates" (TopNotchAds marketplace): saved at once in aff-offers-api.php, apart from Update Offer.
+  async affLoad() {
+    const btn = $('ofm-aff-on'), sub = $('ofm-affs'); if (!btn) return;
+    btn.classList.remove('on'); this.affRow = null;
+    if (!this.editingId) { btn.disabled = true; sub.textContent = 'Save the offer first, then you can make it active for affiliates.'; return; }
+    btn.disabled = true; sub.textContent = 'Loading…';
+    try {
+      const d = await (await fetch('aff-offers-api.php')).json(), r = (d.offers || []).find(x => x.id === this.editingId);
+      if (!r || this.editingId !== (r && r.id)) { sub.textContent = 'Not available for this offer.'; return; }
+      this.affRow = r; btn.classList.toggle('on', !r.hidden); btn.disabled = false;
+      sub.textContent = !r.payout ? 'Set a payout first: affiliates see their CPA from it.' : !r.trackable ? "Its link has no click id parameter (Link Builder), so affiliates' sales could not be matched."
+        : !r.runs ? 'The offer or its network is off right now.' : r.hidden ? "TopNotchAds: off. Turn on to show it in every affiliate's All Offers list." : `TopNotchAds: on · affiliates see it as "${r.title || r.name}" · ${r.affiliates} running it.`;
+    } catch (e) { sub.textContent = 'Could not load: ' + e.message; }
+  },
+  async toggleAff() {
+    const r = this.affRow, btn = $('ofm-aff-on'); if (!r) return;
+    const on = !btn.classList.contains('on'); btn.disabled = true;
+    try {
+      const res = await fetch('aff-offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visibility', offerId: r.id, hidden: !on, title: r.title || '' }) });
+      const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.error || 'HTTP ' + res.status);
+    } catch (e) { alert('Not saved: ' + e.message); }
+    this.affLoad();
+  },
+
   // ---- add / edit / clone ----
   open(o, clone) {
     this.editingId = o && !clone ? o.id : null;
@@ -2247,6 +2273,7 @@ const OF = {
     $('ofm-thtype').value = o && o.weeklyThresholdType === 'balance' ? 'balance' : 'conversions';
     $('ofm-pl').value = o && o.prelander ? (clone ? 'needed' : o.prelander) : '';
     this.chainTo = o && !clone ? o.forwardTo || '' : ''; this.chainOpen = !!this.chainTo; this.drawChain();
+    this.affLoad();
     const w1 = this.monday(1), w2 = this.monday(2);
     const sv = o && !clone ? this.stageVal(o) : 'ready:' + w1;
     $('ofm-stage').innerHTML = this.stageOpts(sv).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
@@ -3871,16 +3898,17 @@ const AF = {
     const d = this.od || await this.loadOffers(); if (!d || !box.isConnected) return;
     const mine = d.assignments.filter(x => +x.affId === a.id), have = new Set(mine.map(x => x.offerId));
     if ($('af-sum-of')) $('af-sum-of').textContent = mine.filter(x => x.status === 'active').length + ' active' + (mine.some(x => x.status !== 'active') ? ' · ' + mine.filter(x => x.status !== 'active').length + ' paused' : '');
-    const opts = d.offers.filter(o => o.runs && o.payout > 0 && o.trackable && !have.has(o.id));
+    const opts = d.offers.filter(o => !o.hidden && o.runs && o.payout > 0 && o.trackable && !have.has(o.id));
     const cap = (x, y) => [x ? x + '/day' : '', y ? y + '/week' : ''].filter(Boolean).join(' · ') || 'no cap';
     box.innerHTML = (mine.length ? mine.map(x => `<div class="af-as${x.status === 'paused' ? ' off' : ''}" data-as="${esc(x.id)}">
         <div class="af-as1"><b>${esc(x.offerName)}</b><small>${DB.money(x.offerPayout)} − ${x.margin}% = <b>${DB.money(x.affPayout)}</b> CPA · ${esc(cap(x.capDaily, x.capWeekly))}${x.status === 'paused' ? ' · <span style="color:#b45309">paused</span>' : ''} · link code <span class="mono">${esc(x.code)}</span></small></div>
         <div class="af-as2"><button type="button" class="mini" data-x="edit">Edit</button><button type="button" class="mini" data-x="${x.status === 'paused' ? 'resume' : 'pause'}">${x.status === 'paused' ? 'Resume' : 'Pause'}</button><button type="button" class="mini del" data-x="remove">Remove</button></div>
         <div class="af-ed" hidden><input type="number" step="0.5" min="0" max="90" value="${x.margin}" data-f="margin" title="Our margin %"><span>%</span><input type="number" min="1" value="${x.capDaily ?? ''}" data-f="capDaily" placeholder="Daily cap"><input type="number" min="1" value="${x.capWeekly ?? ''}" data-f="capWeekly" placeholder="Weekly cap"><button type="button" class="mini" data-x="update">Save</button></div>
       </div>`).join('') : '<div class="muted" style="font-size:12px;margin-bottom:8px">No offers yet.</div>')
-      + (opts.length ? `<div class="af-new"><select id="af-no"><option value="">Give an offer…</option>${opts.map(o => `<option value="${esc(o.id)}" data-p="${o.payout}">${esc(o.name)} · ${DB.money(o.payout)}${o.hidden ? ' (hidden)' : ''}</option>`).join('')}</select>
+      + (opts.length ? `<div class="af-new"><select id="af-no"><option value="">Give an offer…</option>${opts.map(o => `<option value="${esc(o.id)}" data-p="${o.payout}">${esc(o.title || o.name)} · ${DB.money(o.payout)}</option>`).join('')}</select>
           <div class="af-nr"><label>Our margin %<input id="af-nm" type="number" step="0.5" min="0" max="90" value="${d.defaultMargin}"></label><label>Daily cap<input id="af-ncd" type="number" min="1" placeholder="none"></label><label>Weekly cap<input id="af-ncw" type="number" min="1" placeholder="none"></label></div>
-          <div class="af-nb"><span id="af-ncpa" class="muted"></span><button type="button" class="pbtn" id="af-nbtn">Assign offer</button></div></div>` : '<div class="muted" style="font-size:12px">Every running offer with a payout is already given.</div>');
+          <div class="af-nb"><span id="af-ncpa" class="muted"></span><button type="button" class="pbtn" id="af-nbtn">Assign offer</button></div></div>` : (d.offers.some(o => !o.hidden) ? '<div class="muted" style="font-size:12px">Every offer that is active for affiliates is already given.</div>'
+          : '<div class="muted" style="font-size:12px">No offer is active for affiliates yet. Open an offer (Offers → Edit) and turn on <b>Active for all affiliates</b>.</div>'));
     const prev = () => { const o = q('#af-no'), m = +q('#af-nm').value; const p = o && o.selectedOptions[0] ? +o.selectedOptions[0].dataset.p || 0 : 0; q('#af-ncpa').innerHTML = p && isFinite(m) && q('#af-nm').value !== '' ? `Affiliate gets <b>${DB.money(this.cpa(p, m))}</b> per sale · we keep ${DB.money(p - this.cpa(p, m))}` : ''; };
     if (q('#af-no')) { q('#af-no').onchange = prev; q('#af-nm').oninput = prev; q('#af-nbtn').onclick = () => this.assign(a, box); }
     box.onclick = e => {
