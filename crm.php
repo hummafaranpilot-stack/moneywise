@@ -863,6 +863,8 @@ no_cache_headers();
   .af-preq { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; } .af-preq b { color: #92400e; } .af-preq small { color: var(--muted); }
   .af-tsel { display: flex; gap: 6px; } .af-tsel select { height: 32px; padding: 0 28px 0 8px; border: 1px solid #d5dbe5; border-radius: 7px; background: var(--card); color: inherit; font-size: 12.5px; }
   .af-nt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; } .af-nt span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .af-pbf { display: flex; flex-direction: column; gap: 10px; } .af-pbf label { font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 5px; } .af-pbf input { width: 100%; font-family: ui-monospace, monospace !important; font-size: 12px !important; }
+  .af-pbb { display: flex; gap: 8px; flex-wrap: wrap; } .af-ok { color: #15803d; font-size: 12.5px; font-weight: 600; padding: 4px 0; }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -4074,6 +4076,11 @@ const AF = {
           ? `<div class="af-tg"><span class="status st-approved">Linked</span> <b>${esc(a.tgGroupTitle || 'Group')}</b><small class="ck-sm">since ${esc(ago(a.tgGroupAt))} · updates for this affiliate are posted there</small></div><button type="button" class="mini del" data-a="tg_unlink" style="margin-top:8px">Unlink group</button>`
           : `<ol class="af-steps"><li>Make a Telegram group with the affiliate and add <b>@${esc(this.bot || 'your bot')}</b>.</li><li>Press <b>Get code</b> and post the line it gives in that group (as a group admin).</li><li>The bot answers <i>Group linked</i>; updates go there from then on.</li></ol>
              <button type="button" class="mini" data-a="tg_code">Get code</button><div id="af-tgc"></div>`}</div>
+      <div class="dsec"><h4>Postback</h4>
+        <div class="af-pbf"><label>Sales and status changes<input id="af-pbu" type="text" value="${esc((a.postback || {}).url || '')}" placeholder="https://their-tracker.com/postback?cid={click_id}&payout={payout}&status={status}"></label>
+        <label>Partials (optional, else the URL above)<input id="af-pbe" type="text" value="${esc((a.postback || {}).eventUrl || '')}" placeholder="https://their-tracker.com/postback?cid={click_id}&event={event}"></label>
+        <div class="af-pbb"><button type="button" class="pbtn" data-a="pb_save">Save postback</button><button type="button" class="mini" data-a="pb_test">Send test (sale)</button><button type="button" class="mini" data-a="pb_testp">Send test (partial)</button></div>
+        <small class="ck-sm">Macros: {click_id} {sub1}…{sub5} {payout} {status} {event} {txid} {offer_id} {offer_name} {currency}. The affiliate sees these URLs in their panel but can't change them.</small><div id="af-pbm"></div></div></div>
       <div class="dsec"><h4>Offers</h4><div id="af-asg"><div class="muted" style="font-size:12px">Loading…</div></div></div>
       </div><div class="af-col">
       <div class="dsec"><h4>Contact</h4>${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
@@ -4088,6 +4095,18 @@ const AF = {
   async act(a, action, btn) {
     if (action === 'approve' && $('af-tc') && !confirm(`Approve ${a.name} with payout terms ${$('af-tc').value === 'monthly' ? 'Monthly' : 'Weekly'} · Net-${$('af-tn').value}?`)) return;
     if (action === 'tg_unlink' && !confirm('Stop posting updates to this group?')) return;
+    if (action === 'pb_save' || action === 'pb_test' || action === 'pb_testp') {
+      const body = action === 'pb_save' ? { action: 'postback', id: a.id, url: $('af-pbu').value.trim(), eventUrl: $('af-pbe').value.trim() }
+        : { action: 'postback_test', id: a.id, which: action === 'pb_testp' && $('af-pbe').value.trim() ? 'eventUrl' : 'url', partial: action === 'pb_testp' };
+      btn.disabled = true;
+      try {
+        const r = await fetch('affiliates-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+        if (j.affiliate) { const i = this.list.findIndex(x => x.id === a.id); if (i >= 0) this.list[i] = j.affiliate; Object.assign(a, j.affiliate); }
+        $('af-pbm').innerHTML = j.result ? `<div class="${j.result.ok ? 'af-ok' : 'oe-warn'}">${j.result.ok ? '✓ Test sent: their server answered ' + j.result.code + ' in ' + j.result.ms + ' ms' : 'Test failed: ' + esc(String(j.result.code || '')) + ' ' + esc(j.result.error || '')}</div>` : '<div class="af-ok">✓ Postback saved</div>';
+      } catch (e) { $('af-pbm').innerHTML = `<div class="oe-warn">${esc(e.message)}</div>`; }
+      btn.disabled = false; return;
+    }
     const ask = { reject: `Reject ${a.name}? They will not be able to log in.`, block: `Block ${a.name}? They are logged out at once and cannot log in until unblocked.`,
       delete: `Delete ${a.name}'s account for good?`, reset_password: `Make a new password for ${a.name}? The old one stops working.` }[action];
     if (ask && !confirm(ask)) return;

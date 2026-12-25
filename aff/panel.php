@@ -91,6 +91,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
   label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
   .st-save{display:flex;gap:8px;margin-top:6px}
+  .pb-ro{margin-top:12px} .pb-ro small{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
   .lp-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column} .lp-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)} .lp-list li:first-child{border-top:0;padding-top:2px}
   .lp-list .lp-n{width:22px;height:22px;border-radius:50%;background:#eef4ff;color:var(--blue);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none} .lp-list b{flex:1;font-size:14px;margin:0!important} .lp-list a{font-size:12.5px;font-weight:600;white-space:nowrap}
   .oc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)} .oc-geo{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--ink);font-weight:500} .oc-vn{font-weight:600}
@@ -294,18 +295,13 @@ const P = {
   async postback() {
     let d; try { d = await api('postback'); } catch (e) { return fail(e); }
     const M = [['{click_id}', 'Your click id from the link'], ['{sub1} … {sub5}', 'Your sub ids from the link'], ['{status}', 'approved, pending or declined'], ['{event}', 'sale, lead (form filled) or bundle'], ['{payout}', 'Your payout for the sale (0 for partials)'], ['{txid}', 'Our id for this conversion'], ['{offer_id}', 'The offer code in your link'], ['{offer_name}', 'Offer name'], ['{currency}', 'USD']];
-    $('app').innerHTML = `<div class="card"><h3>Your postback</h3><div id="pb-msg"></div>
-      <label class="f">Postback URL <small style="display:inline">(sales and status changes; also partials when the next box is empty)</small><input id="pb-u" value="${esc(d.url)}" placeholder="https://your-tracker.com/postback?cid={click_id}&payout={payout}&status={status}&event={event}"></label>
-      <label class="f">Partials URL <small style="display:inline">(optional: form filled / bundle selected)</small><input id="pb-e" value="${esc(d.eventUrl)}" placeholder="https://your-tracker.com/postback?cid={click_id}&event={event}"></label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pb-save">Save</button><button class="btn ghost" id="pb-t1">Send test (sale)</button><button class="btn ghost" id="pb-t2">Send test (partial)</button></div></div>
-      <div class="card"><h3>Macros</h3><table><tbody>${M.map(([k, v]) => `<tr><td class="mono" style="width:190px">${esc(k)}</td><td class="muted">${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+    $('app').innerHTML = `<div class="card"><h3>Your postback</h3>
+      <div class="msg info">Your postback is set up by our team. Send your postback URL (with the macros below) in your Telegram group and we add it for you.</div>
+      <div class="pb-ro"><small>Sales and status changes</small><div class="code">${esc(d.url || 'Not set yet')}</div></div>
+      <div class="pb-ro"><small>Partials (form filled / bundle selected)</small><div class="code">${esc(d.eventUrl || (d.url ? 'Same as above' : 'Not set yet'))}</div></div></div>
+      <div class="card"><h3>Macros</h3><table><tbody>${M.map(([k, v]) => `<tr><td class="mono" style="width:190px">${esc(k)}</td><td class="muted">${esc(v)}</td></tr>`).join('')}</tbody></table>
+        <div class="pb-ro" style="margin-top:14px"><small>Example</small><div class="code">https://your-tracker.com/postback?cid={click_id}&amp;payout={payout}&amp;status={status}&amp;event={event}</div></div></div>
       <div class="card"><h3>Last sends</h3><div class="tw">${d.log.length ? `<table><thead><tr><th>Time</th><th>What</th><th>Result</th><th>URL</th></tr></thead><tbody>${d.log.map(r => `<tr><td>${esc(tfmt(r.ts))}</td><td>${esc(r.what)}</td><td><span class="pill ${r.ok ? 'ok' : 'no'}">${r.code || 'failed'}</span><small>${r.ms} ms${r.error ? ' · ' + esc(r.error) : ''}</small></td><td class="mono" style="word-break:break-all">${esc(r.url)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing sent yet.</div>'}</div></div>`;
-    const msg = (t, c) => $('pb-msg').innerHTML = `<div class="msg ${c}">${esc(t)}</div>`;
-    $('pb-save').onclick = async () => { try { await api('postback_save', {}, { url: $('pb-u').value.trim(), eventUrl: $('pb-e').value.trim() }); msg('Saved ✓', 'ok'); } catch (e) { msg(e.message, 'err'); } };
-    const test = async (which, partial) => { try {
-      await api('postback_save', {}, { url: $('pb-u').value.trim(), eventUrl: $('pb-e').value.trim() });   // tests what is in the boxes
-      const r = (await api('postback_test', {}, { which, partial })).result; msg(r.ok ? `Test sent ✓ Your server answered ${r.code} in ${r.ms} ms.` : `Test failed: ${r.code || ''} ${r.error || ''}`.trim(), r.ok ? 'ok' : 'err'); setTimeout(() => P.postback(), 1500); } catch (e) { msg(e.message, 'err'); } };
-    $('pb-t1').onclick = () => test('url', false); $('pb-t2').onclick = () => test($('pb-e').value.trim() ? 'eventUrl' : 'url', true);
   },
 
   async finance() {

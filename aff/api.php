@@ -212,25 +212,8 @@ if ($a === 'postback') {
         array_values(array_filter(db_read('aff-postback-log.json', []), fn($r) => (int) ($r['affId'] ?? 0) === $myId)));
     out(['url' => (string) ($me['postback']['url'] ?? ''), 'eventUrl' => (string) ($me['postback']['eventUrl'] ?? ''), 'log' => array_slice(array_reverse($log), 0, 50)]);
 }
-if ($a === 'postback_save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $u = $s('url', 1000); $eu = $s('eventUrl', 1000);
-    if (!$pbOk($u) || !$pbOk($eu)) bad(400, 'Postback URLs must start with http:// or https://, have no spaces, and point to a public server.');
-    aff_update($myId, function ($r) use ($u, $eu) { $r['postback'] = ['url' => $u, 'eventUrl' => $eu]; return $r; }) ?: bad(500, 'Could not save. Try again.');
-    out(['ok' => true]);
-}
-if ($a === 'postback_test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (aff_hits('pbtest', 3600) >= 30) bad(429, 'Too many tests. Try again later.');
-    aff_hit('pbtest', 3600);
-    $which = ($in['which'] ?? '') === 'eventUrl' ? 'eventUrl' : 'url';
-    $partial = !empty($in['partial']);
-    $u = trim((string) ($me['postback'][$which] ?? ''));
-    if ($u === '') bad(400, 'Save a postback URL first.');
-    $vals = ['{click_id}' => 'TEST_CLICK_ID', '{payout}' => '0.00', '{status}' => 'approved', '{event}' => $partial ? 'lead' : 'sale',
-        '{offer_id}' => 'test', '{offer_name}' => 'Test offer', '{txid}' => 'test' . bin2hex(random_bytes(4)), '{currency}' => 'USD'];
-    for ($i = 1; $i <= 5; $i++) $vals['{sub' . $i . '}'] = 'test_sub' . $i;
-    $res = aff_send_and_log(strtr($u, array_map('rawurlencode', $vals)), $myId, 'test:' . $vals['{event}'] . ':approved');
-    out(['ok' => true, 'result' => ['ok' => $res['ok'], 'code' => $res['code'], 'ms' => $res['ms'], 'error' => $res['error'] !== '' ? 'Could not reach your server' : '']]);
-}
+// The postback is set by our team (CRM → Affiliates → the affiliate → Postback); affiliates only see it.
+if ($a === 'postback_save' || $a === 'postback_test') bad(403, 'Your postback is set up by our team. Send your postback URL in your Telegram group.');
 
 // ---------- finance ----------
 if ($a === 'finance') {

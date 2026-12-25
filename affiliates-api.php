@@ -9,6 +9,8 @@
  * POST {action: "approve" | "terms", id, cycle: weekly|monthly, net: 0–15}   payout terms (asked when approving)
  * POST {action: "tg_code", id}   a one-time code (24 h) the admin posts as /link CODE in the affiliate's Telegram group
  * POST {action: "tg_unlink", id}  stops updates to that group
+ * POST {action: "postback", id, url, eventUrl}   sets the affiliate's postback URLs (checked: http(s), public host)
+ * POST {action: "postback_test", id, which: url|eventUrl, partial}   sends a test with sample values
  *
  * Statuses: pending → approved | rejected; approved ↔ blocked. Only pending or rejected accounts can be deleted.
  */
@@ -40,6 +42,30 @@ $allowed = [
     'approve' => ['pending', 'rejected'], 'reject' => ['pending'], 'block' => ['approved'], 'unblock' => ['blocked'],
     'delete' => ['pending', 'rejected'], 'reset_password' => null, 'note' => null, 'terms' => null, 'tg_code' => null, 'tg_unlink' => null,
 ];
+// Postback URLs, set by the admin for the affiliate (affiliates only see them in their panel).
+if ($action === 'postback' || $action === 'postback_test') {
+    require_once __DIR__ . '/includes/aff-postbacks.php';
+    $aff = null; foreach (db_read(AFF_FILE, []) as $x) if ((int) ($x['id'] ?? 0) === $id) $aff = $x;
+    if (!$aff) fail(404, 'Affiliate not found');
+    if ($action === 'postback') {
+        $u = trim((string) ($in['url'] ?? '')); $eu = trim((string) ($in['eventUrl'] ?? ''));
+        foreach ([$u, $eu] as $x) if ($x !== '' && (!preg_match('#^https?://\S+$#i', $x) || strlen($x) > 1000 || aff_public_target($x) === null))
+            fail(400, 'Postback URLs must start with http(s)://, have no spaces and point to a public server (ports 80/443).');
+        $res = null;
+        db_update(AFF_FILE, function ($l) use ($id, $u, $eu, &$res) { foreach ($l as &$a) if ((int) ($a['id'] ?? 0) === $id) { $a['postback'] = ['url' => $u, 'eventUrl' => $eu, 'setAt' => gmdate('c')]; $res = $a; } unset($a); return $l; }) or fail(500, 'Could not save');
+        echo json_encode(['ok' => true, 'affiliate' => clean($res)]);
+        exit;
+    }
+    $which = ($in['which'] ?? '') === 'eventUrl' ? 'eventUrl' : 'url';
+    $u = trim((string) ($aff['postback'][$which] ?? ''));
+    if ($u === '') fail(400, 'Save a postback URL first.');
+    $partial = !empty($in['partial']);
+    $vals = ['{click_id}' => 'TEST_CLICK_ID', '{payout}' => '0.00', '{status}' => 'approved', '{event}' => $partial ? 'lead' : 'sale', '{offer_id}' => 'test', '{offer_name}' => 'Test offer', '{txid}' => 'test' . bin2hex(random_bytes(4)), '{currency}' => 'USD'];
+    for ($i = 1; $i <= 5; $i++) $vals['{sub' . $i . '}'] = 'test_sub' . $i;
+    $r = aff_send_and_log(strtr($u, array_map('rawurlencode', $vals)), $id, 'test:' . $vals['{event}'] . ':approved');
+    echo json_encode(['ok' => true, 'result' => $r]);
+    exit;
+}
 if (!array_key_exists($action, $allowed)) fail(400, 'Unknown action');
 
 // Payout terms, set when approving (and changeable later): Weekly or Monthly, Net-0 to Net-15.
