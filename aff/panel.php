@@ -40,16 +40,16 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   :root{--navy:#0b1533;--navy2:#13204a;--teal:#079a95;--blue:#0a63e6;--grad:linear-gradient(90deg,#079a95,#0a63e6);--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fb;--card:#fff;--green:#16a34a;--red:#dc2626;--amber:#d97706}
   body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   a{color:var(--blue);text-decoration:none} button,input,select,textarea{font:inherit;color:inherit}
-  .side{position:fixed;inset:0 auto 0 0;width:244px;background:var(--navy);color:#cbd5e1;display:flex;flex-direction:column;z-index:20}
-  .side .lg{padding:22px 18px 16px;display:flex;align-items:center;gap:10px} .side .lg img{width:38px;height:38px} .side .lg b{color:#fff;font-size:17px;letter-spacing:-.01em} .side .lg b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .side{position:fixed;inset:0 auto 0 0;width:244px;background:#fff;border-right:1px solid var(--line);color:#334155;display:flex;flex-direction:column;z-index:20}
+  .side .lg{padding:20px 18px 14px;display:block} .side .lg img{width:100%;max-width:190px;height:auto;display:block}
   .nav{flex:1;overflow:auto;padding:6px 12px}
-  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#cbd5e1;font-weight:500;margin-bottom:3px}
-  .nav a:hover{background:rgba(255,255,255,.06);color:#fff} .nav a.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 8px 20px -10px rgba(10,99,230,.7)}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#334155;font-weight:500;margin-bottom:3px}
+  .nav a:hover{background:#f1f5f9;color:var(--blue)} .nav a.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 8px 20px -10px rgba(10,99,230,.7)}
   .nav svg,.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-  .me{border-top:1px solid rgba(255,255,255,.08);padding:14px;display:flex;align-items:center;gap:10px}
+  .me{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;gap:10px}
   .av{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
-  .me b{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .me small{color:#94a3b8;font-size:11.5px}
-  .me .who{flex:1;min-width:0} .me a.out{color:#94a3b8;padding:6px;border-radius:8px} .me a.out:hover{background:rgba(220,38,38,.15);color:#fca5a5}
+  .me b{display:block;font-size:13px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .me small{color:var(--muted);font-size:11.5px}
+  .me .who{flex:1;min-width:0} .me a.out{color:var(--muted);padding:6px;border-radius:8px} .me a.out:hover{background:#fef2f2;color:#dc2626}
   main{margin-left:244px;padding:24px 30px 60px;max-width:1360px}
   .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
   h1{font-size:22px;margin:0;letter-spacing:-.01em;color:var(--navy)} .top small{color:var(--muted)}
@@ -91,7 +91,7 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
 </style></head>
 <body>
 <aside class="side">
-  <a class="lg" href="/panel"><img src="/images/brand/favicon.svg" alt=""><b>TopNotch<span>Ads</span></b></a>
+  <a class="lg" href="/panel"><img src="/images/brand/logo-900.png" alt="TopNotchAds"></a>
   <nav class="nav">
     <?php foreach (AFF_MENU as $k => [$label, $icon]): ?>
       <a href="/panel?p=<?= $k ?>" class="<?= $k === $page ? 'on' : '' ?>"><svg viewBox="0 0 24 24"><?= $icon ?></svg><?= $e($label) ?></a>

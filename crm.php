@@ -16,7 +16,7 @@ no_cache_headers();
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --side-bg: #0b1533; --side-active: #16234d; --side-text: #cbd5e1; --side-muted: #94a3b8; --side-head: #e2e8f0;
+    --side-bg: #ffffff; --side-active: linear-gradient(90deg, rgba(7,154,149,.12), rgba(10,99,230,.12)); --side-text: #334155; --side-muted: #64748b; --side-head: #0b1533;
     --bg: #f1f5f9; --card: #ffffff; --line: #e8edf3; --text: #1e293b; --muted: #64748b;
     --blue: #0a63e6; --blue-soft: #eaf2ff; --teal: #079a95; --brand-grad: linear-gradient(90deg, #079a95, #0a63e6); --amber: #f59e0b; --red: #dc2626;
     --green-soft: #dcfce7; --green-ink: #15803d; --amber-soft: #fef3c7; --amber-ink: #b45309; --red-soft: #fee2e2;
@@ -25,7 +25,7 @@ no_cache_headers();
   body.dark {
     --bg: #0f172a; --card: #1e293b; --line: #2b3a52; --text: #e2e8f0; --muted: #94a3b8;
     --blue-soft: #1e3a5f; --green-soft: #14532d; --green-ink: #86efac; --amber-soft: #422006; --amber-ink: #fcd34d; --red-soft: #450a0a;
-    --side-bg: #070e24; --side-active: #13204a;
+    --side-bg: #111a33; --side-active: linear-gradient(90deg, rgba(7,154,149,.25), rgba(10,99,230,.25)); --side-text: #cbd5e1; --side-muted: #94a3b8; --side-head: #e2e8f0;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -33,29 +33,30 @@ no_cache_headers();
   svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   /* ---------- Sidebar ---------- */
-  .side { position: fixed; inset: 0 auto 0 0; width: var(--side-w); background: var(--side-bg); color: var(--side-text); display: flex; flex-direction: column; z-index: 40; transition: transform .2s; }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px; }
-  .brand-logo { width: 32px; height: 32px; display: block; }
+  .side { position: fixed; inset: 0 auto 0 0; width: var(--side-w); background: var(--side-bg); border-right: 1px solid var(--line); color: var(--side-text); display: flex; flex-direction: column; z-index: 40; transition: transform .2s; }
+  .brand { display: flex; align-items: center; padding: 18px 18px 14px; }
+  .brand-logo { width: 100%; max-width: 186px; height: auto; display: block; }
+  body.dark .brand { background: #fff; border-radius: 12px; margin: 10px; padding: 10px 12px; }
   .brand-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -.01em; } .brand-name span { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .side-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
   .side-head { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: var(--side-muted); padding: 16px 20px 6px; }
   .nav-item { display: flex; align-items: center; gap: 11px; padding: 8px 20px; color: var(--side-text); text-decoration: none; font-size: 13.5px; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
-  .nav-item:hover { color: #fff; }
-  .nav-item.parent { background: var(--side-active); color: #fff; border-left: 2px solid var(--blue); padding-left: 18px; }
+  .nav-item:hover { color: var(--blue); }
+  .nav-item.parent { background: var(--side-active); color: var(--side-head); border-left: 2px solid var(--blue); padding-left: 18px; }
   .nav-item .chev { margin-left: auto; width: 13px; height: 13px; transition: transform .2s; }
   .nav-item.parent.closed .chev { transform: rotate(-90deg); }
   .sub { padding: 4px 0 6px; }
   .sub.closed { display: none; }
   .sub a { display: block; position: relative; padding: 6px 20px 6px 47px; color: var(--side-muted); text-decoration: none; font-size: 13px; }
-  .sub a:hover { color: #fff; }
+  .sub a:hover { color: var(--blue); }
   .sub a.on { color: var(--blue); }
   .sub a.on::before { content: ''; position: absolute; left: 27px; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--blue); }
-  .side-user { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid rgba(255,255,255,.07); }
+  .side-user { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); }
   .side-user .who { flex: 1; min-width: 0; }
-  .side-user .who b { display: block; color: #fff; font-weight: 500; font-size: 13px; }
+  .side-user .who b { display: block; color: var(--side-head); font-weight: 500; font-size: 13px; }
   .side-user .who span { font-size: 11px; color: var(--side-muted); }
   .side-user a { color: var(--side-muted); }
-  .side-user a:hover { color: #fff; }
+  .side-user a:hover { color: #dc2626; }
   .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 11px; flex: none; }
 
   /* ---------- Main ---------- */
@@ -151,7 +152,7 @@ no_cache_headers();
     .card-head, .card-body, .bars { padding-left: 14px; padding-right: 14px; }
   }
 
-  .nav-item.on { background: var(--side-active); color: #fff; box-shadow: inset 2px 0 0 var(--blue); }
+  .nav-item.on { background: var(--side-active); color: var(--blue); font-weight: 600; box-shadow: inset 3px 0 0 var(--blue); }
   .proj { font-size: 10px; font-weight: 600; color: var(--blue); background: var(--blue-soft); border-radius: 999px; padding: 2px 8px; vertical-align: 3px; margin-left: 6px; letter-spacing: .03em; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
   .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
@@ -159,7 +160,7 @@ no_cache_headers();
   .kpi b { font-size: 19px; font-weight: 600; }
   .kpi b.ok { color: #16a34a; } .kpi b.warn { color: #d97706; } .kpi b.bad { color: var(--red); } .kpi b.info { color: var(--blue); }
   .tools .grow { flex: 1; }
-  .pbtn { display: inline-flex; align-items: center; gap: 6px; border: none; background: var(--blue); color: #fff; border-radius: 6px; padding: 0 12px; height: 30px; font: 600 12px Inter, sans-serif; cursor: pointer; }
+  .pbtn { display: inline-flex; align-items: center; gap: 6px; border: none; background: var(--brand-grad); color: #fff; border-radius: 6px; padding: 0 12px; height: 30px; font: 600 12px Inter, sans-serif; cursor: pointer; }
   .mini { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 5px; padding: 3px 7px; font: 500 11px Inter, sans-serif; cursor: pointer; }
   .mini svg.i { width: 12px; height: 12px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
@@ -595,7 +596,7 @@ no_cache_headers();
   .db-filter { align-self: flex-start; display: flex; gap: 3px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
   .db-filter button { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
   .db-filter button:hover { color: var(--text); }
-  .db-filter button.on { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,.28); }
+  .db-filter button.on { background: var(--brand-grad); color: #fff; box-shadow: 0 4px 12px rgba(10,99,230,.28); }
   .db-coll > header { cursor: pointer; user-select: none; }
   .db-tg { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: transform .15s; align-self: center; }
   /* Folds open and shut with an animation; shut, the card is a slim bar. Shut by default. */
@@ -1291,7 +1292,7 @@ no_cache_headers();
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="br-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFD600"/><stop offset=".5" stop-color="#FF0069"/><stop offset="1" stop-color="#7638FA"/></linearGradient></defs></svg>
 <aside class="side">
-  <div class="brand"><img class="brand-logo" src="/images/brand/favicon.svg" alt=""><div class="brand-name">TopNotch<span>Ads</span></div></div>
+  <div class="brand"><img class="brand-logo" src="/images/brand/logo-900.png" alt="TopNotchAds"></div>
   <div class="side-scroll">
     <a class="nav-item" href="#dashboard" data-route="dashboard"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
 
