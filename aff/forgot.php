@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 aff_head('Forgot password'); ?>
 <div class="card">
   <h1>Forgot your password?</h1>
-  <p class="sub">Enter your account email. Our team will reset your password and send you a new one on Telegram.</p>
+  <p class="sub">Enter your account email. Our team will reset your password and send you a new one on Telegram. You can also message <a href="https://t.me/<?= aff_esc(AFF_TELEGRAM) ?>" target="_blank" rel="noopener">@<?= aff_esc(AFF_TELEGRAM) ?></a>.</p>
   <?php if ($err): ?><div class="msg err"><?= aff_esc($err) ?></div><?php endif; ?>
   <form method="post" data-once>
     <?= aff_csrf_field() ?>

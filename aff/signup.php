@@ -53,7 +53,7 @@ if ($done): ?>
   <div class="done-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>
   <h1 style="text-align:center">Thanks for signing up!</h1>
   <p class="sub" style="text-align:center;margin-bottom:16px">Your account is <b>under review</b>. Our team checks every application by hand, usually within 24 hours. You can log in as soon as it is approved.</p>
-  <div class="msg info">To speed things up, message us on Telegram or email <a href="mailto:<?= aff_esc(AFF_CONTACT) ?>"><?= aff_esc(AFF_CONTACT) ?></a> with your account email.</div>
+  <div class="msg info">To speed things up, message us on Telegram <a href="https://t.me/<?= aff_esc(AFF_TELEGRAM) ?>" target="_blank" rel="noopener">@<?= aff_esc(AFF_TELEGRAM) ?></a> with your account email.</div>
   <a class="btn" href="/login" style="text-align:center;text-decoration:none">Go to login</a>
 </div>
 <?php else:

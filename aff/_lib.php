@@ -18,7 +18,7 @@ const AFF_FILE = 'affiliates.json';
 const AFF_BRAND = 'TopNotchAds';
 const AFF_CONTACT = 'contact@topnotchads.com';
 // Telegram username for offer requests (without @). Empty: requests go by email to AFF_CONTACT.
-const AFF_TELEGRAM = '';
+const AFF_TELEGRAM = 'TopNotchAdsSupport';
 const AFF_FIRST_ID = 1001;
 const AFF_SESSION_DAYS = 30;
 const AFF_TRAFFIC = ['Facebook / Meta', 'Google', 'TikTok', 'Native', 'Push', 'Email', 'SEO', 'Snapchat', 'YouTube', 'Other'];
@@ -211,9 +211,9 @@ HTML;
 }
 
 function aff_foot() {
-    $c = aff_esc(AFF_CONTACT); $y = date('Y'); $b = AFF_BRAND;
+    $c = aff_esc(AFF_CONTACT); $y = date('Y'); $b = AFF_BRAND; $tg = aff_esc(AFF_TELEGRAM);
     echo <<<HTML
-<div class="foot">© {$y} {$b} · Performance CPA Network · <a href="mailto:{$c}">{$c}</a></div>
+<div class="foot">© {$y} {$b} · Performance CPA Network · <a href="https://t.me/{$tg}" target="_blank" rel="noopener">Telegram @{$tg}</a> · <a href="mailto:{$c}">{$c}</a></div>
 <script>const EYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 4.2-5.1M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;b.title=b.ariaLabel=show?'Hide password':'Show password';});
 // Searchable dropdown for <select data-search>: the select stays the form value; this only shows it with a search box.
