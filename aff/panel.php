@@ -156,7 +156,7 @@ const P = {
     const kpi = (l, v, s, cls) => `<div class="kpi ${cls || ''}"><small>${l}</small><b>${v}</b><span>${s || ''}</span></div>`;
     const evKeys = Object.keys(ev);
     const mx = Math.max(1, ...d.series.map(x => x.clicks));
-    $('app').innerHTML = `<div id="tg-ban"></div><div class="kpis">
+    $('app').innerHTML = `<div class="kpis">
         ${kpi('Clicks', num(t.valid), num(t.clicks) + ' total · ' + num(t.clicks - t.valid) + ' filtered')}
         ${kpi('Form filled', num(ev.lead || 0), t.valid ? ((ev.lead || 0) / t.valid * 100).toFixed(1) + '% of clicks' : '')}
         ${kpi('Bundle selected', num(ev.bundle || 0), t.valid ? ((ev.bundle || 0) / t.valid * 100).toFixed(1) + '% of clicks' : '')}
@@ -169,7 +169,6 @@ const P = {
       <div class="card"><h3>By offer</h3><div class="tw">${d.offers.length ? `<table><thead><tr><th>Offer</th><th class="n">Clicks</th>${evKeys.map(k => `<th class="n">${esc(evName(k))}</th>`).join('')}<th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">CR</th><th class="n">Earnings</th></tr></thead><tbody>
         ${d.offers.map(o => `<tr><td><b>${esc(o.title)}</b><small class="mono">${esc(o.code)}</small></td><td class="n">${num(o.valid)}<small>${num(o.clicks)} total</small></td>${evKeys.map(k => `<td class="n">${num((o.events || {})[k] || 0)}</td>`).join('')}<td class="n">${num(o.approved)}</td><td class="n">${num(o.pending)}</td><td class="n">${num(o.declined)}</td><td class="n">${o.cr}%</td><td class="n"><b>${money(o.earned)}</b></td></tr>`).join('')}
         </tbody></table>` : '<div class="empty">No traffic in this range yet. Get your links in <a href="/panel?p=links">Link Builder</a>.</div>'}</div></div>`;
-    api('tg').then(g => { if (g.ready && !g.connected && $('tg-ban')) $('tg-ban').innerHTML = `<div class="card tg-ban"><div><b>Get your updates on Telegram</b><span>Approved offers, passwords and payouts arrive instantly from ${esc(g.bot)}.</span></div><a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener">Connect Telegram</a></div>`; }).catch(() => {});
   },
 
   async offers() {
@@ -296,16 +295,7 @@ const P = {
         <div id="st-usdt" class="g2"><label class="f">Network<select id="pu-network">${['TRC20', 'ERC20', 'BEP20'].map(n => `<option${det.network === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${inp('pu-address', 'Wallet address', det.address)}</div>
         <div class="st-save" id="st-sv2" hidden><button class="btn" data-save>Save payment details</button><button class="btn ghost" data-undo>Cancel</button></div>
       </div>
-      <div class="card"><h3>Telegram updates</h3><div id="st-tgu" class="muted">Loading…</div></div>
       <div class="card"><h3>Change password</h3><div id="pw-msg"></div><div class="g3"><label class="f">Current password<input type="password" id="pw-c" autocomplete="off"></label><label class="f">New password<input type="password" id="pw-n" autocomplete="new-password"><small>At least 8 characters</small></label><label class="f">Repeat new password<input type="password" id="pw-r" autocomplete="new-password"></label></div><button class="btn ghost" id="pw-save">Change password</button></div>`;
-    const tgDraw = async () => { try { const g = await api('tg');
-      $('st-tgu').innerHTML = !g.ready ? 'Telegram updates are not available yet.'
-        : g.connected ? `<div class="tg-row"><span class="pill ok">Connected</span> <span>Updates go to ${esc(g.user || 'your Telegram')} from ${esc(g.bot)}.</span><button class="btn sm ghost" id="tg-off">Disconnect</button></div>`
-        : `<div class="tg-row"><span>Get approved offers, new passwords and payouts on Telegram instead of email. Open ${esc(g.bot)} and press <b>Start</b>: you are connected at once (we recognise the Telegram username in your profile).</span><a class="btn sm" href="${esc(g.link)}" target="_blank" rel="noopener">Connect Telegram</a><button class="btn sm ghost" id="tg-chk">I pressed Start</button></div>`;
-      if ($('tg-off')) $('tg-off').onclick = async () => { if (confirm('Stop Telegram updates?')) { await api('tg_disconnect', {}, {}); tgDraw(); } };
-      if ($('tg-chk')) $('tg-chk').onclick = tgDraw;
-    } catch (e) { $('st-tgu').textContent = e.message; } };
-    tgDraw();
     const sw = () => { const v = $('st-pm').value; $('st-wire').style.display = v === 'wire' ? '' : 'none'; $('st-usdt').style.display = v === 'usdt' ? '' : 'none'; };
     $('st-pm').onchange = sw; sw();
     const now = () => { try { $('st-now').textContent = new Date().toLocaleString('en-US', { timeZone: $('st-tz').value, dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { $('st-now').textContent = 'unknown zone'; } };

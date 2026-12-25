@@ -7,6 +7,8 @@
  * POST {action: "reset_password", id}   makes a new random password, returns it once (shown to the admin to send)
  * POST {action: "note", id, note}       admin's private note on the account
  * POST {action: "approve" | "terms", id, cycle: weekly|monthly, net: 0–15}   payout terms (asked when approving)
+ * POST {action: "tg_code", id}   a one-time code (24 h) the admin posts as /link CODE in the affiliate's Telegram group
+ * POST {action: "tg_unlink", id}  stops updates to that group
  *
  * Statuses: pending → approved | rejected; approved ↔ blocked. Only pending or rejected accounts can be deleted.
  */
@@ -18,7 +20,7 @@ header('Content-Type: application/json');
 
 const AFF_FILE = 'affiliates.json';
 function fail($code, $msg) { http_response_code($code); echo json_encode(['error' => $msg]); exit; }
-function clean($a) { unset($a['passHash'], $a['tgLink']); return $a; }
+function clean($a) { unset($a['passHash'], $a['tgLink'], $a['tgGroupCode']); return $a; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $list = array_map('clean', db_read(AFF_FILE, []));
@@ -36,7 +38,7 @@ $action = (string) ($in['action'] ?? '');
 if (!$id) fail(400, 'Missing affiliate id');
 $allowed = [
     'approve' => ['pending', 'rejected'], 'reject' => ['pending'], 'block' => ['approved'], 'unblock' => ['blocked'],
-    'delete' => ['pending', 'rejected'], 'reset_password' => null, 'note' => null, 'terms' => null,
+    'delete' => ['pending', 'rejected'], 'reset_password' => null, 'note' => null, 'terms' => null, 'tg_code' => null, 'tg_unlink' => null,
 ];
 if (!array_key_exists($action, $allowed)) fail(400, 'Unknown action');
 
@@ -59,6 +61,10 @@ $ok = db_update(AFF_FILE, function ($list) use ($id, $action, $allowed, $in, $te
         switch ($action) {
             case 'approve': $a['status'] = 'approved'; $a['approvedAt'] = $now; $a['terms'] = $terms; break;
             case 'terms': $a['terms'] = $terms; break;
+            case 'tg_code':
+                $abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; $c = ''; for ($k = 0; $k < 8; $k++) $c .= $abc[random_int(0, strlen($abc) - 1)];
+                $a['tgGroupCode'] = $c; $a['tgGroupCodeUntil'] = gmdate('c', time() + 86400); $plain = $c; break;
+            case 'tg_unlink': unset($a['tgGroupId'], $a['tgGroupTitle'], $a['tgGroupAt']); break;
             case 'reject': $a['status'] = 'rejected'; $a['rejectedAt'] = $now; break;
             case 'block': $a['status'] = 'blocked'; $a['blockedAt'] = $now; break;
             case 'unblock': $a['status'] = 'approved'; unset($a['blockedAt']); break;
@@ -91,10 +97,11 @@ try {
             [['Log in', 'https://topnotchads.com/login'], ['Browse offers', 'https://topnotchads.com/panel?p=offers']]);
     } elseif ($action === 'reset_password' && $plain !== null) {
         $tgSent = tg_notify_aff($id, "🔑 <b>Your TopNotchAds password was reset.</b>\n\nEmail: " . tg_h($result['email'] ?? '') . "\nNew password: <code>" . tg_h($plain) . "</code>\n\nYou can change it in Settings after you log in.",
-            [['Log in', 'https://topnotchads.com/login']]);
+            [['Log in', 'https://topnotchads.com/login']], true);
     } elseif ($action === 'terms') {
         $t = aff_terms($result);
         $tgSent = tg_notify_aff($id, "ℹ️ Your payout terms are now <b>" . tg_h($t['label']) . "</b>.", [['Finance', 'https://topnotchads.com/panel?p=finance']]);
     }
 } catch (Throwable $e) {}
+if ($action === 'tg_code') { echo json_encode(['ok' => true, 'affiliate' => $result, 'code' => $plain, 'bot' => (function () { require_once __DIR__ . '/includes/telegram.php'; return tg_config()['username'] ?? ''; })()]); exit; }
 echo json_encode(['ok' => true, 'affiliate' => $result, 'telegram' => $tgSent] + ($plain !== null ? ['password' => $plain] : []));

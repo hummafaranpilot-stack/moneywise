@@ -819,6 +819,7 @@ no_cache_headers();
   .af-modal .dsec { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); }
   .af-modal .dsec h4 { margin-bottom: 10px; }
   @media (max-width: 860px) { .af-grid { grid-template-columns: 1fr; } }
+  .af-steps { margin: 0 0 8px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; } .af-code { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--blue); border-radius: 8px; background: var(--blue-soft); } .af-code .mono { font-size: 15px; font-weight: 700; color: var(--blue); }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -3747,6 +3748,7 @@ const AF = {
     try { const r = await fetch('affiliates-api.php'); if (!r.ok) throw new Error('HTTP ' + r.status); this.list = (await r.json()).affiliates || []; }
     catch (e) { if ($('af-list')) $('af-list').innerHTML = `<div class="oe-warn">Could not load affiliates: ${esc(e.message)}</div>`; return; }
     this.badge(); if ($('af-list')) this.draw();
+    if (!this.bot) fetch('tg-api.php').then(r => r.json()).then(g => { this.bot = g.username || ''; }).catch(() => {});
   },
   badge() { const n = this.list.filter(a => a.status === 'pending').length, b = $('af-badge'); if (b) { b.hidden = !n; b.textContent = n; } },
   draw() {
@@ -3895,9 +3897,13 @@ const AF = {
           <div class="af-tr"><label>Cycle<select id="af-tc"><option value="weekly"${t.cycle === 'weekly' ? ' selected' : ''}>Weekly</option><option value="monthly"${t.cycle === 'monthly' ? ' selected' : ''}>Monthly</option></select></label>
           <label>Net days<select id="af-tn">${Array.from({ length: 16 }, (_, i) => `<option value="${i}"${+t.net === i ? ' selected' : ''}>Net-${i}</option>`).join('')}</select></label>
           ${a.status === 'approved' ? '<button type="button" class="mini" data-a="terms">Save terms</button>' : ''}</div></div>`; })() : ''}
+      <div class="dsec"><h4>Telegram group</h4>${a.tgGroupId
+          ? `<div class="af-tg"><span class="status st-approved">Linked</span> <b>${esc(a.tgGroupTitle || 'Group')}</b><small class="ck-sm">since ${esc(ago(a.tgGroupAt))} · updates for this affiliate are posted there</small></div><button type="button" class="mini del" data-a="tg_unlink" style="margin-top:8px">Unlink group</button>`
+          : `<ol class="af-steps"><li>Make a Telegram group with the affiliate and add <b>@${esc(this.bot || 'your bot')}</b>.</li><li>Press <b>Get code</b> and post the line it gives in that group (as a group admin).</li><li>The bot answers <i>Group linked</i>; updates go there from then on.</li></ol>
+             <button type="button" class="mini" data-a="tg_code">Get code</button><div id="af-tgc"></div>`}</div>
       <div class="dsec"><h4>Offers</h4><div id="af-asg"><div class="muted" style="font-size:12px">Loading…</div></div></div>
       </div><div class="af-col">
-      <div class="dsec"><h4>Contact</h4>${kv('Updates on Telegram', a.tgChatId ? `<b style="color:#15803d">Connected</b>${a.tgUser ? ' · ' + esc(a.tgUser) : ''}` : '<span class="muted">Not connected</span>')}${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
+      <div class="dsec"><h4>Contact</h4>${kv('Email', esc(a.email))}${kv('Telegram', a.telegram ? `<a href="https://t.me/${esc(a.telegram.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(a.telegram)} ↗</a>` : '')}${kv('Company', esc(a.company))}${kv('Country', esc(a.country))}${kv('Time zone', esc(a.timezone))}</div>
       <div class="dsec"><h4>Traffic</h4>${kv('Sources', esc((a.traffic || []).join(', ')))}${kv('Details', esc(a.trafficOther))}${kv('Monthly spend', esc(a.volume))}${kv('Experience', esc(a.experience))}${kv('Heard from', esc(a.heardFrom))}${kv('Notes', esc(a.notes))}</div>
       <div class="dsec"><h4>Account</h4>${kv('Signed up', t(a.createdAt))}${kv('Signup IP', esc(a.signupIp))}${kv('Approved', t(a.approvedAt))}${kv('Last login', t(a.lastLoginAt))}${kv('Last login IP', esc(a.lastLoginIp))}${kv('Password reset', t(a.passwordResetAt))}</div>
       <div class="dsec"><h4>Password</h4><div class="muted" style="font-size:12px;margin-bottom:8px">Makes a new random password and logs the affiliate out everywhere. It is shown once here: send it on Telegram.</div>${btn('reset_password', 'Reset password')}</div>
@@ -3908,6 +3914,7 @@ const AF = {
   },
   async act(a, action, btn) {
     if (action === 'approve' && $('af-tc') && !confirm(`Approve ${a.name} with payout terms ${$('af-tc').value === 'monthly' ? 'Monthly' : 'Weekly'} · Net-${$('af-tn').value}?`)) return;
+    if (action === 'tg_unlink' && !confirm('Stop posting updates to this group?')) return;
     const ask = { reject: `Reject ${a.name}? They will not be able to log in.`, block: `Block ${a.name}? They are logged out at once and cannot log in until unblocked.`,
       delete: `Delete ${a.name}'s account for good?`, reset_password: `Make a new password for ${a.name}? The old one stops working.` }[action];
     if (ask && !confirm(ask)) return;
@@ -3917,6 +3924,12 @@ const AF = {
         cycle: $('af-tc') ? $('af-tc').value : undefined, net: $('af-tn') ? $('af-tn').value : undefined }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
       if (action === 'delete') { this.close(); await this.load(); return; }
+      if (action === 'tg_code') {
+        this.bot = j.bot || this.bot;
+        const line = '/link ' + j.code;
+        $('af-tgc').innerHTML = `<div class="af-code"><span class="mono">${esc(line)}</span><button type="button" class="mini" data-copy="${esc(line)}">${I.copy} Copy</button></div><small class="ck-sm">Works once, for 24 hours. Only a group admin's message counts, so the affiliate can't use it.</small>`;
+        btn.disabled = false; return;
+      }
       const i = this.list.findIndex(x => x.id === a.id); if (i >= 0) this.list[i] = j.affiliate;
       this.badge(); this.draw(); this.show(a.id);
       if (j.password) {

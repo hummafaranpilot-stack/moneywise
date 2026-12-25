@@ -29,7 +29,7 @@ const ACTIVITY_FILES = [
 // Not worth logging: timestamps, card positions, picture data.
 const ACTIVITY_SKIP = ['updatedAt', 'createdAt', 'slot', 'lbSavedAt', 'avatar', 'statsResetAt', 'lastLoginAt', 'lastLoginIp', 'resetRequestedAt'];
 // Logged as "changed", never with their value.
-const ACTIVITY_SECRET = ['passwordHash', 'passHash', 'tgLink'];
+const ACTIVITY_SECRET = ['passwordHash', 'passHash', 'tgLink', 'tgGroupCode'];
 
 function activity_tracked($file) { return isset(ACTIVITY_FILES[$file]); }
 

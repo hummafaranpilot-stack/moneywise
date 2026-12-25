@@ -37,14 +37,25 @@ function tg_send($chatId, $html, $buttons = []) {
     return tg_call('sendMessage', $p);
 }
 
-/** Sends to one affiliate when they connected Telegram. Never throws; returns true when Telegram took it. */
-function tg_notify_aff($affId, $html, $buttons = []) {
+/**
+ * Sends to one affiliate: their linked group (admin + affiliate + bot) first, else their private chat with the bot.
+ * $privateOnly (passwords): never to a group. Never throws; returns true when Telegram took it.
+ */
+function tg_notify_aff($affId, $html, $buttons = [], $privateOnly = false) {
     try {
         if (!tg_ready()) return false;
         foreach (db_read('affiliates.json', []) as $a) {
             if ((int) ($a['id'] ?? 0) !== (int) $affId) continue;
-            if (empty($a['tgChatId'])) return false;
-            return !empty(tg_send($a['tgChatId'], $html, $buttons)['ok']);
+            $to = !$privateOnly && !empty($a['tgGroupId']) ? $a['tgGroupId'] : ($a['tgChatId'] ?? null);
+            if (!$to) return false;
+            $r = tg_send($to, $html, $buttons);
+            // A group that became a supergroup gets a new id: remember it and send again.
+            $new = $r['parameters']['migrate_to_chat_id'] ?? null;
+            if (empty($r['ok']) && $new && $to === ($a['tgGroupId'] ?? null)) {
+                db_update('affiliates.json', function ($l) use ($affId, $new) { foreach ($l as &$x) if ((int) ($x['id'] ?? 0) === (int) $affId) $x['tgGroupId'] = $new; unset($x); return $l; });
+                $r = tg_send($new, $html, $buttons);
+            }
+            return !empty($r['ok']);
         }
     } catch (Throwable $e) {}
     return false;

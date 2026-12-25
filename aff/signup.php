@@ -55,9 +55,7 @@ if ($done): ?>
   <h1 style="text-align:center">Thanks for signing up!</h1>
   <p class="sub" style="text-align:center;margin-bottom:16px">Your account is <b>under review</b>. Our team checks every application by hand, usually within 24 hours. You can log in as soon as it is approved.</p>
   <div class="msg info">To speed things up, message us on Telegram <a href="https://t.me/<?= aff_esc(AFF_TELEGRAM) ?>" target="_blank" rel="noopener">@<?= aff_esc(AFF_TELEGRAM) ?></a> with your account email.</div>
-  <?php $tgLink = null; if ($newId) { try { require_once __DIR__ . '/../includes/telegram.php'; $tgLink = tg_connect_link($newId); } catch (Throwable $e) {} } ?>
-  <?php if ($tgLink): ?><a class="btn" href="<?= aff_esc($tgLink) ?>" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin-bottom:10px">Get notified on Telegram</a><?php endif; ?>
-  <a class="btn<?= $tgLink ? ' ghost' : '' ?>" href="/login" style="text-align:center;text-decoration:none">Go to login</a>
+  <a class="btn" href="/login" style="text-align:center;text-decoration:none">Go to login</a>
 </div>
 <?php else:
 $o = fn($list, $sel) => implode('', array_map(fn($x) => '<option' . ($x === $sel ? ' selected' : '') . '>' . aff_esc($x) . '</option>', $list));
