@@ -4156,7 +4156,7 @@ const AF = {
 // Per offer open to affiliates: the network's parameter names (left) and what goes in them for an affiliate click (right).
 const CN = {
   d: null, offerId: '', rows: [],
-  MAC: [['{click_id}', 'Click ID (ours, required)'], ['{aff_id}', 'Affiliate ID'], ['{sub1}', "Affiliate's sub1"], ['{sub2}', "Affiliate's sub2"], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
+  MAC: [['{click_id}', 'Click ID (ours, required)'], ['{aff_id}', 'aff (Affiliate ID)'], ['{sub1}', "Affiliate's sub1"], ['{sub2}', "Affiliate's sub2"], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
   html() {
     return `<div class="db sp">${pageHead('Connectors', "How affiliates' clicks are passed to each network. Your own traffic keeps using Link Builder.")}
       <section class="db-card"><header><b>Connector</b><small>Pick an offer that is open to affiliates, then map the network's parameters to our affiliate macros.</small></header>
@@ -4183,7 +4183,10 @@ const CN = {
     const saved = (this.d.connectors || {})[id];
     // New connector: start from the offer's Link Builder rows (click id macros → our click id, placement/campaign → affiliate ID).
     const guess = v => ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'].includes(v) ? '{click_id}' : ['{ad_placement}', '{campaign_id}', '{adset_id}', '{ad_id}'].includes(v) ? '{aff_id}' : (v && v[0] !== '{' ? v : '');
-    this.rows = saved ? saved.rows.map(r => ({ key: r.key, val: r.val })) : (o.lb.length ? o.lb.map(r => ({ key: r.key, val: guess(r.val) })) : [{ key: '', val: '{click_id}' }]);
+    // New connector: one row per affiliate macro (click_id, aff, sub1..sub5); network names filled in from Link Builder where they match.
+    const fresh = () => { const lb = o.lb.map(r => ({ key: r.key, val: guess(r.val) })), out = this.MAC.filter(([m]) => m).map(([m]) => { const i = lb.findIndex(r => r.val === m); return { key: i < 0 ? '' : lb.splice(i, 1)[0].key, val: m }; });
+      return out.concat(lb.filter(r => r.val && r.val[0] !== '{')); };
+    this.rows = saved ? saved.rows.map(r => ({ key: r.key, val: r.val })) : fresh();
     box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b> · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet' + (o.lb.length ? ' · filled in from Link Builder' : '') + '</span>'}</div>
       <div class="cn-head"><span>Network parameter</span><span></span><span>Our affiliate macro</span><span></span></div><div id="cn-rows"></div>
       <button type="button" class="tool-btn" id="cn-add">${I.plus}Add parameter</button>
@@ -4197,7 +4200,7 @@ const CN = {
   drawRows() {
     const box = $('cn-rows'), isMac = v => this.MAC.some(([m]) => m && m === v);
     box.innerHTML = this.rows.map((r, i) => `<div class="cn-row" data-i="${i}">
-        <input data-f="key" placeholder="e.g. sub2" value="${esc(r.key)}"><span class="cn-arr">→</span>
+        <input data-f="key" placeholder="network parameter (empty = not sent)" value="${esc(r.key)}"><span class="cn-arr">→</span>
         <div class="cn-v"><select data-f="mac">${this.MAC.map(([m, l]) => `<option value="${esc(m)}"${(isMac(r.val) ? r.val === m : m === '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <input data-f="fixed" placeholder="Fixed value" value="${esc(isMac(r.val) ? '' : r.val)}"${isMac(r.val) ? ' hidden' : ''}></div>
         <button type="button" class="ofc2-btn ic del" data-del="${i}" title="Remove">✕</button></div>`).join('');
@@ -4220,7 +4223,7 @@ const CN = {
   async save() {
     const btn = $('cn-save'); btn.disabled = true; $('cn-msg').textContent = 'Saving…';
     try {
-      const r = await fetch('aff-connectors-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', offerId: this.offerId, rows: this.rows }) });
+      const r = await fetch('aff-connectors-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', offerId: this.offerId, rows: this.rows.filter(r => r.key) }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
       await this.load(); $('cn-msg').innerHTML = '<b style="color:#15803d">Saved ✓</b>';
     } catch (e) { $('cn-msg').textContent = e.message; btn.disabled = false; }
