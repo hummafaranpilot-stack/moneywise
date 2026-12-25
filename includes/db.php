@@ -67,7 +67,7 @@ function db_write($file, $data) {
     $path = DATA_DIR . '/' . $file;
     // Changes to the CRM's own data go to the activity log (includes/activity.php). Clicks, postbacks
     // and caches never load it, so the redirect does not depend on it.
-    if (in_array($file, ['offers.json', 'networks-live.json', 'identities.json', 'plans.json', 'domains.json', 'fb-pages.json', 'ad-accounts.json', 'postback-urls.json', 'settings.json', 'affiliates.json', 'aff-assignments.json', 'aff-offers.json', 'aff-payouts.json', 'aff-requests.json'], true)) {
+    if (in_array($file, ['offers.json', 'networks-live.json', 'identities.json', 'plans.json', 'domains.json', 'fb-pages.json', 'ad-accounts.json', 'postback-urls.json', 'settings.json', 'affiliates.json', 'aff-assignments.json', 'aff-offers.json', 'aff-payouts.json', 'aff-requests.json', 'aff-connectors.json'], true)) {
         try { require_once __DIR__ . '/activity.php'; activity_record($file, db_read($file, null), $data); } catch (Throwable $e) {}
     }
     // Write a temp file, then swap it in: anyone reading sees the whole old file or the whole new one.

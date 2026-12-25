@@ -163,7 +163,7 @@ if ($a === 'links') {
             'capDaily' => $x['capDaily'], 'capWeekly' => $x['capWeekly'], 'terms' => aff_terms(!empty($x['terms']) ? ['terms' => $x['terms']] : $me)['label'],
             'prelander' => ($o['prelander'] ?? '') === 'live' && is_file(__DIR__ . '/../prelanders/' . basename($o['id']) . '.html')];
     }
-    out(['links' => $l, 'base' => AFF_TRK]);
+    out(['links' => $l, 'base' => AFF_TRK, 'affId' => $myId]);
 }
 
 // ---------- clicks ----------

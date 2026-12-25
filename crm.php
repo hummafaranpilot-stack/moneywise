@@ -865,6 +865,14 @@ no_cache_headers();
   .af-nt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; } .af-nt span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .af-pbf { display: flex; flex-direction: column; gap: 10px; } .af-pbf label { font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 5px; } .af-pbf input { width: 100%; font-family: ui-monospace, monospace !important; font-size: 12px !important; }
   .af-pbb { display: flex; gap: 8px; flex-wrap: wrap; } .af-ok { color: #15803d; font-size: 12.5px; font-weight: 600; padding: 4px 0; }
+  .cn-off { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 14px; } .cn-off select { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; max-width: 520px; }
+  .cn-info { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+  .cn-head, .cn-row { display: grid; grid-template-columns: minmax(140px, 1fr) 28px minmax(220px, 1.4fr) 32px; gap: 8px; align-items: center; } .cn-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+  .cn-row { margin-bottom: 8px; } .cn-row input, .cn-row select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; width: 100%; } .cn-row input[data-f="key"] { font-family: ui-monospace, monospace; }
+  .cn-v { display: flex; gap: 6px; } .cn-arr { text-align: center; color: var(--muted); font-weight: 700; }
+  .cn-prev { margin-top: 14px; } .cn-prev small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 5px; }
+  .cn-prev code { display: block; padding: 10px 12px; border-radius: 8px; background: #010b20; color: #cbd5e1; font-size: 12.5px; word-break: break-all; } .cn-prev .k { color: #60a5fa; font-weight: 600; } .cn-prev .m { color: #fbbf24; font-weight: 600; } .cn-prev .b { color: #cbd5e1; }
+  .cn-act { display: flex; align-items: center; gap: 8px; margin-top: 14px; } .cn-chip { display: inline-block; margin: 0 6px 4px 0; padding: 3px 8px; border-radius: 6px; background: var(--bg); font-size: 12px; } .cn-chip b { font-family: ui-monospace, monospace; }
   .af-tabs { margin: 0; } .af-n { font-size: 11px; opacity: .7; margin-left: 2px; } .af-q { margin-left: auto; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; }
   .af-tbl tbody tr { cursor: pointer; } .af-tbl tbody tr:hover { background: var(--blue-soft, #eff6ff); }
   .af-av { display: flex; align-items: center; justify-content: center; background: #0054de; color: #fff; font-weight: 700; font-size: 13px; border-radius: 10px; }
@@ -1366,6 +1374,7 @@ no_cache_headers();
 
     <div class="side-head">TOPNOTCHADS</div>
     <a class="nav-item" href="#affiliates" data-route="affiliates"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5.5"/></svg>Affiliates<span class="nav-badge" id="af-badge" hidden title="Signups waiting"></span><span class="nav-badge rq" id="af-badge2" hidden title="Offer requests waiting"></span></a>
+    <a class="nav-item" href="#connectors" data-route="connectors"><svg class="i" viewBox="0 0 24 24"><path d="M9 7H6a3 3 0 0 0 0 6h3"/><path d="M15 7h3a3 3 0 0 1 0 6h-3"/><line x1="8" y1="10" x2="16" y2="10"/><path d="M12 14v6"/></svg>Connectors</a>
 
     <div class="side-head">ACCOUNTS</div>
     <a class="nav-item" href="#fb-pages" data-route="fb-pages"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 8h-2a2 2 0 0 0-2 2v11"/><line x1="9" y1="13" x2="15" y2="13"/></svg>FB Pages / Ad Accounts</a>
@@ -1601,6 +1610,7 @@ const VIEWS = {
 
   'fb-pages': { group: 'Accounts', title: 'FB Pages / Ad Accounts', live: true, render: () => FBP.html(), mount: () => FBP.mount() },
 
+  connectors: { group: 'TopNotchAds', title: 'Connectors', live: true, render: () => CN.html(), mount: () => CN.mount() },
   affiliates: { group: 'TopNotchAds', title: 'Affiliates', live: true, render: () => AF.html(), mount: () => AF.mount() },
 
   settings: { group: 'Tools', title: 'Settings', live: true, render: () => ST.html(), mount: () => ST.mount() },
@@ -4140,6 +4150,94 @@ const AF = {
     } catch (e) { alert('Failed: ' + e.message); btn.disabled = false; }
   },
   close() { clearInterval(this.tgWait); const d = $('af-drawer'); if (d) d.classList.remove('open'); },
+};
+
+// ---------- Connectors (TopNotchAds; live: aff-connectors-api.php) ----------
+// Per offer open to affiliates: the network's parameter names (left) and what goes in them for an affiliate click (right).
+const CN = {
+  d: null, offerId: '', rows: [],
+  MAC: [['{click_id}', 'Click ID (ours, required)'], ['{aff_id}', 'Affiliate ID'], ['{sub1}', "Affiliate's sub1"], ['{sub2}', "Affiliate's sub2"], ['{sub3}', "Affiliate's sub3"], ['{sub4}', "Affiliate's sub4"], ['{sub5}', "Affiliate's sub5"], ['', 'Fixed value…']],
+  html() {
+    return `<div class="db sp">${pageHead('Connectors', "How affiliates' clicks are passed to each network. Your own traffic keeps using Link Builder.")}
+      <section class="db-card"><header><b>Connector</b><small>Pick an offer that is open to affiliates, then map the network's parameters to our affiliate macros.</small></header>
+        <label class="cn-off">Offer<select id="cn-o"><option value="">Loading…</option></select></label>
+        <div id="cn-ed"></div></section>
+      <section class="db-card"><header><b>Saved connectors</b></header><div id="cn-list" class="db-tblwrap"><div class="db-empty">Loading…</div></div></section></div>`;
+  },
+  async mount() {
+    $('cn-o').onchange = e => this.pick(e.target.value);
+    $('cn-list').onclick = e => { const b = e.target.closest('[data-cn]'); if (!b) return; if (b.dataset.act === 'edit') { $('cn-o').value = b.dataset.cn; this.pick(b.dataset.cn); window.scrollTo({ top: 0, behavior: 'smooth' }); } else this.del(b.dataset.cn); };
+    await this.load();
+  },
+  async load() {
+    try { const r = await fetch('aff-connectors-api.php'); if (!r.ok) throw new Error('HTTP ' + r.status); this.d = await r.json(); }
+    catch (e) { if ($('cn-list')) $('cn-list').innerHTML = `<div class="oe-warn">Could not load: ${esc(e.message)}</div>`; return; }
+    if (!$('cn-o')) return;
+    const L = this.d.offers, C = this.d.connectors || {};
+    $('cn-o').innerHTML = '<option value="">— choose an offer open to affiliates —</option>' + L.filter(o => o.shown).map(o => `<option value="${esc(o.id)}"${o.id === this.offerId ? ' selected' : ''}>${esc(o.name)} · ${esc(o.network || '—')}${C[o.id] ? ' ✓' : ''}</option>`).join('');
+    this.drawList(); if (this.offerId) this.pick(this.offerId);
+  },
+  pick(id) {
+    this.offerId = id; const o = (this.d.offers || []).find(x => x.id === id), box = $('cn-ed');
+    if (!o) { box.innerHTML = '<div class="muted" style="font-size:12.5px;padding:6px 0">Choose an offer to set its connector.</div>'; return; }
+    const saved = (this.d.connectors || {})[id];
+    // New connector: start from the offer's Link Builder rows (click id macros → our click id, placement/campaign → affiliate ID).
+    const guess = v => ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'].includes(v) ? '{click_id}' : ['{ad_placement}', '{campaign_id}', '{adset_id}', '{ad_id}'].includes(v) ? '{aff_id}' : (v && v[0] !== '{' ? v : '');
+    this.rows = saved ? saved.rows.map(r => ({ key: r.key, val: r.val })) : (o.lb.length ? o.lb.map(r => ({ key: r.key, val: guess(r.val) })) : [{ key: '', val: '{click_id}' }]);
+    box.innerHTML = `<div class="cn-info"><b>${esc(o.name)}</b> · ${esc(o.network || '—')}${o.account ? ' · ' + esc(o.account) : ''}<span class="grow"></span>${saved ? `<span class="status st-approved">Saved · ${esc(ago(saved.updatedAt))}</span>` : '<span class="status st-pending">Not saved yet' + (o.lb.length ? ' · filled in from Link Builder' : '') + '</span>'}</div>
+      <div class="cn-head"><span>Network parameter</span><span></span><span>Our affiliate macro</span><span></span></div><div id="cn-rows"></div>
+      <button type="button" class="tool-btn" id="cn-add">${I.plus}Add parameter</button>
+      <div class="cn-prev"><small>Network link for an affiliate click (example)</small><code id="cn-url"></code></div>
+      <div class="cn-act"><span id="cn-msg" class="muted"></span><span class="grow"></span>${saved ? '<button type="button" class="mini del" id="cn-del">Delete connector</button>' : ''}<button type="button" class="pbtn" id="cn-save">${saved ? 'Update connector' : 'Save connector'}</button></div>`;
+    this.drawRows();
+    $('cn-add').onclick = () => { this.rows.push({ key: '', val: '{sub1}' }); this.drawRows(); };
+    $('cn-save').onclick = () => this.save();
+    if ($('cn-del')) $('cn-del').onclick = () => this.del(id);
+  },
+  drawRows() {
+    const box = $('cn-rows'), isMac = v => this.MAC.some(([m]) => m && m === v);
+    box.innerHTML = this.rows.map((r, i) => `<div class="cn-row" data-i="${i}">
+        <input data-f="key" placeholder="e.g. sub2" value="${esc(r.key)}"><span class="cn-arr">→</span>
+        <div class="cn-v"><select data-f="mac">${this.MAC.map(([m, l]) => `<option value="${esc(m)}"${(isMac(r.val) ? r.val === m : m === '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <input data-f="fixed" placeholder="Fixed value" value="${esc(isMac(r.val) ? '' : r.val)}"${isMac(r.val) ? ' hidden' : ''}></div>
+        <button type="button" class="ofc2-btn ic del" data-del="${i}" title="Remove">✕</button></div>`).join('');
+    box.oninput = box.onchange = e => {
+      const row = e.target.closest('[data-i]'); if (!row) return; const r = this.rows[+row.dataset.i], f = e.target.dataset.f;
+      if (f === 'key') r.key = e.target.value.trim();
+      if (f === 'mac') { const fx = row.querySelector('[data-f="fixed"]'); fx.hidden = e.target.value !== ''; r.val = e.target.value || fx.value.trim(); if (!fx.hidden) fx.focus(); }
+      if (f === 'fixed') r.val = e.target.value.trim();
+      this.prev();
+    };
+    box.onclick = e => { const d = e.target.closest('[data-del]'); if (d) { this.rows.splice(+d.dataset.del, 1); this.drawRows(); } };
+    this.prev();
+  },
+  prev() {
+    const o = (this.d.offers || []).find(x => x.id === this.offerId); if (!o || !$('cn-url')) return;
+    const ex = { '{click_id}': 'tna3f9a1c7e2b4d5a60', '{aff_id}': '1001', '{sub1}': 'camp1', '{sub2}': 'adset1', '{sub3}': 'ad1', '{sub4}': 'sub4', '{sub5}': 'sub5' };
+    const q = this.rows.filter(r => r.key && r.val).map(r => `<span class="k">${esc(r.key)}</span>=<span class="${ex[r.val] ? 'm' : ''}">${esc(ex[r.val] || r.val)}</span>`).join('&');
+    $('cn-url').innerHTML = `<span class="b">${esc(o.link || 'https://network-link')}</span>${q ? (o.link.includes('?') ? '&' : '?') + q : ''}`;
+  },
+  async save() {
+    const btn = $('cn-save'); btn.disabled = true; $('cn-msg').textContent = 'Saving…';
+    try {
+      const r = await fetch('aff-connectors-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', offerId: this.offerId, rows: this.rows }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      await this.load(); $('cn-msg').innerHTML = '<b style="color:#15803d">Saved ✓</b>';
+    } catch (e) { $('cn-msg').textContent = e.message; btn.disabled = false; }
+  },
+  async del(id) {
+    if (!confirm('Delete this connector? Affiliate clicks for this offer go back to its Link Builder parameters.')) return;
+    try { const r = await fetch('aff-connectors-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', offerId: id }) }); if (!r.ok) throw new Error('HTTP ' + r.status); if (this.offerId === id) this.offerId = ''; await this.load(); if (!this.offerId) this.pick(''); }
+    catch (e) { alert('Failed: ' + e.message); }
+  },
+  drawList() {
+    const C = this.d.connectors || {}, L = this.d.offers || [], ids = Object.keys(C);
+    const lbl = v => (this.MAC.find(([m]) => m === v) || [, null])[1];
+    $('cn-list').innerHTML = ids.length ? `<table class="db-tbl"><thead><tr><th>Offer</th><th>Parameters</th><th>Updated</th><th></th></tr></thead><tbody>${ids.map(id => { const o = L.find(x => x.id === id) || { name: id, network: '' };
+      return `<tr><td><b>${esc(o.name)}</b><small class="ck-sm">${esc(o.network || '')}</small></td><td>${C[id].rows.map(r => `<span class="cn-chip"><b>${esc(r.key)}</b> → ${esc(lbl(r.val) || '"' + r.val + '"')}</span>`).join('')}</td><td>${DB.tcell(C[id].updatedAt)}</td>
+        <td class="acts"><button type="button" class="mini" data-cn="${esc(id)}" data-act="edit">Edit</button><button type="button" class="mini del" data-cn="${esc(id)}" data-act="del">✕</button></td></tr>`; }).join('')}</tbody></table>`
+      : '<div class="db-empty">No connectors yet. Offers without one use their Link Builder parameters for affiliate clicks.</div>';
+  },
 };
 
 // ---------- Domains ----------

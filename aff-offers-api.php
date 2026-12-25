@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     foreach ($offers as $id => $o) {
         $list[] = ['id' => $id, 'name' => $o['name'] ?? $id, 'network' => $o['network'] ?? '', 'account' => $o['account'] ?? '',
             'payout' => offer_payout_number($o), 'runs' => aff_offer_runs($o, $networks),
-            'trackable' => (bool) array_filter($o['params'] ?? [], fn($r) => in_array($r['val'] ?? '', ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'], true)),
+            'trackable' => aff_offer_trackable($o),
             'hidden' => empty($meta[$id]['shown']), 'title' => (string) ($meta[$id]['title'] ?? ''), 'affiliates' => $count[$id] ?? 0];
     }
     usort($list, fn($a, $b) => strcasecmp($a['name'], $b['name']));
@@ -75,9 +75,7 @@ $canRun = function ($oid) use ($offers, $networks) {
     if (!$o) fail(404, 'Offer not found');
     if (!aff_offer_runs($o, $networks)) fail(409, 'This offer is not running (offer or its network is off)');
     if (offer_payout_number($o) <= 0) fail(409, 'This offer has no payout set in the CRM; set it first');
-    $click = false;
-    foreach ($o['params'] ?? [] as $r) if (in_array($r['val'] ?? '', ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'], true)) $click = true;
-    if (!$click) fail(409, 'This offer\'s link has no click id parameter (Link Builder), so its sales could not be matched');
+    if (!aff_offer_trackable($o)) fail(409, 'This offer has no click id parameter (set one in Connectors or Link Builder), so its sales could not be matched');
 };
 // Payout terms of this offer for the affiliate: cycle weekly|monthly + net 0–15; not given = the affiliate's own terms.
 $termsIn = function ($affId) use ($in, $affs) {

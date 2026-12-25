@@ -84,7 +84,18 @@ $fill = [
     '{ad_placement}' => 'a' . $aff['id'], '{campaign_id}' => 'a' . $aff['id'],
 ];
 $net = [];
-foreach ($offer['params'] ?? [] as $r) {
+// A connector (CRM → Connectors) decides the network's parameters for affiliate clicks; else the Link Builder rows.
+$conn = aff_connectors()[$offer['id']] ?? null;
+if ($conn) {
+    foreach ($conn['rows'] ?? [] as $r) {
+        $k = (string) ($r['key'] ?? ''); $m = (string) ($r['val'] ?? ''); if ($k === '') continue;
+        if ($m === '{click_id}') $net[$k] = $ourId;
+        elseif ($m === '{aff_id}') $net[$k] = (string) $aff['id'];
+        elseif (preg_match('/^\{sub([1-5])\}$/', $m, $sm)) { $sv = (string) ($subs['sub' . $sm[1]] ?? ''); if ($sv !== '') $net[$k] = $sv; }
+        else $net[$k] = $m;
+    }
+}
+foreach ($conn ? [] : ($offer['params'] ?? []) as $r) {
     $k = (string) ($r['key'] ?? ''); $m = (string) ($r['val'] ?? '');
     if ($k === '') continue;
     if (isset($fill[$m])) $net[$k] = $fill[$m];

@@ -24,6 +24,7 @@ const ACTIVITY_FILES = [
     'affiliates.json' => ['Affiliate', ['id'], ['name', 'email']],
     'aff-assignments.json' => ['Affiliate offer', ['id'], ['offerId', 'affId']],
     'aff-offers.json' => ['Affiliate offer settings', [], []],
+    'aff-connectors.json' => ['Connector', [], []],
     'aff-requests.json' => ['Offer request', ['id'], ['offerId', 'affId']],
     'aff-payouts.json' => ['Affiliate payout', ['id'], ['affName', 'affId']],
 ];

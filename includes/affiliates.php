@@ -200,3 +200,13 @@ function aff_variant_codes($asId, $offer) {
     });
     return $out;
 }
+
+/** Connectors (CRM → Connectors): per offer, the network parameters filled for an affiliate click. */
+const AFF_CONNECTORS_FILE = 'aff-connectors.json';
+function aff_connectors() { $m = db_read(AFF_CONNECTORS_FILE, []); return is_array($m) ? $m : []; }
+/** The offer can match affiliate sales: its connector, else its Link Builder rows, carry a click id. */
+function aff_offer_trackable($offer) {
+    $c = aff_connectors()[$offer['id'] ?? ''] ?? null;
+    if ($c) return (bool) array_filter($c['rows'] ?? [], fn($r) => ($r['val'] ?? '') === '{click_id}');
+    return (bool) array_filter($offer['params'] ?? [], fn($r) => in_array($r['val'] ?? '', ['{clickid}', '{fbclid}', '{gclid}', '{ttclid}'], true));
+}
