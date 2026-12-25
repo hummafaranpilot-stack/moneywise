@@ -192,7 +192,7 @@ function aff_head($title) {
   .alt{text-align:center;margin:18px 0 0;font-size:14px;color:var(--muted)} a{color:var(--blue);text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
   .foot{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  .pw{position:relative} .pw button{position:absolute;right:8px;bottom:8px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px}
+  .pw{position:relative} .pw input{padding-right:42px} .pw button{position:absolute;right:6px;bottom:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;border-radius:4px} .pw button:hover{color:var(--blue);background:#f1f5f9}
   .big{font-size:40px;text-align:center;margin:0 0 8px}
 </style></head><body>
 <a href="/login"><img class="logo" src="/images/brand/logo-900.png" alt="TopNotchAds"></a>
@@ -203,7 +203,8 @@ function aff_foot() {
     $c = aff_esc(AFF_CONTACT); $y = date('Y'); $b = AFF_BRAND;
     echo <<<HTML
 <div class="foot">© {$y} {$b} · Performance CPA Network · <a href="mailto:{$c}">{$c}</a></div>
-<script>document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';});
+<script>const EYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 4.2-5.1M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+document.querySelectorAll('.pw button').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;b.title=b.ariaLabel=show?'Hide password':'Show password';});
 document.querySelectorAll('form[data-once]').forEach(f=>f.addEventListener('submit',()=>{const b=f.querySelector('.btn');if(b){b.disabled=true;b.textContent='Please wait…';}}));</script>
 </body></html>
 HTML;

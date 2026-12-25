@@ -47,7 +47,7 @@ aff_head('Log in'); ?>
   <form method="post" data-once>
     <?= aff_csrf_field() ?>
     <label>Email<input name="email" type="email" required autofocus autocomplete="username" value="<?= aff_esc($email) ?>"></label>
-    <label class="pw">Password<input name="password" type="password" required autocomplete="current-password"><button type="button">Show</button></label>
+    <label class="pw">Password<input name="password" type="password" required autocomplete="current-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
     <button class="btn" type="submit">Log in</button>
   </form>
   <p class="alt"><a href="/forgot">Forgot password?</a></p>

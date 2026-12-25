@@ -73,8 +73,8 @@ $checked = (array) ($_POST['traffic'] ?? []);
       <label>Email<input name="email" type="email" required maxlength="120" value="<?= aff_esc($v('email')) ?>" autocomplete="email"></label>
     </div>
     <div class="row">
-      <label class="pw">Password<input name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button">Show</button></label>
-      <label class="pw">Confirm password<input name="password2" type="password" required minlength="8" autocomplete="new-password"><button type="button">Show</button></label>
+      <label class="pw">Password<input name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <label class="pw">Confirm password<input name="password2" type="password" required minlength="8" autocomplete="new-password"><button type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
     </div>
     <div class="row">
       <label>Telegram username<input name="telegram" required placeholder="@yourname" maxlength="41" value="<?= aff_esc($v('telegram')) ?>"></label>
