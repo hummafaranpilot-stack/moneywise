@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'name' => $clip($v('name'), 80), 'telegram' => '@' . ltrim($v('telegram'), '@'), 'company' => $clip($v('company'), 80),
                 'country' => $clip($v('country'), 60), 'traffic' => $traffic, 'trafficOther' => $clip($v('traffic_other'), 120),
                 'volume' => $v('volume'), 'experience' => $v('experience'), 'heardFrom' => $clip($v('heard'), 120),
-                'notes' => $clip($v('notes'), 600), 'timezone' => aff_tz($v('tz')),
+                'notes' => $clip($v('notes'), 600), 'timezone' => 'America/New_York',   // default; the affiliate can change it in Settings
                 'status' => 'pending', 'createdAt' => gmdate('c'), 'signupIp' => aff_ip(),
             ];
             return $list;
@@ -66,7 +66,6 @@ $checked = (array) ($_POST['traffic'] ?? []);
   <?php if ($err): ?><div class="msg err"><?= aff_esc($err) ?></div><?php endif; ?>
   <form method="post" autocomplete="on" data-once>
     <?= aff_csrf_field() ?>
-    <input type="hidden" name="tz" id="tz" value="<?= aff_esc($v('tz')) ?>">
     <div class="hp"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="row">
       <label>Full name<span class="rq">*</span><input name="name" required maxlength="80" value="<?= aff_esc($v('name')) ?>" autocomplete="name"></label>
@@ -96,6 +95,5 @@ $checked = (array) ($_POST['traffic'] ?? []);
   </form>
   <p class="alt">Already have an account? <a href="/login">Log in</a></p>
 </div>
-<script>try{var z=document.getElementById('tz');if(!z.value)z.value=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}</script>
 <?php endif;
 aff_foot();

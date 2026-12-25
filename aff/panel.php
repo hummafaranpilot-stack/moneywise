@@ -83,6 +83,13 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .bar{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden} .bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
   .chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:8px} .chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0;height:100%} .chart i{display:block;width:100%;background:var(--grad);border-radius:5px 5px 2px 2px;min-height:2px;opacity:.9} .chart span{font-size:9.5px;color:var(--muted);white-space:nowrap}
   .burger{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;margin-right:6px}
+  .cb{position:relative;margin-top:5px} .cb-btn{display:block;width:100%;padding:9px 38px 9px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center;text-align:left;cursor:pointer;font-weight:500}
+  .cb.open .cb-btn,.cb-btn:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,84,222,.14)}
+  .cb-pop{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 16px 40px -12px rgba(15,23,42,.25);z-index:30;overflow:hidden} .cb.open .cb-pop{display:block}
+  .cb-pop input{display:block;margin:8px;width:calc(100% - 16px);padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;outline:none} .cb-pop input:focus{border-color:var(--blue)}
+  .cb-list{max-height:260px;overflow:auto;padding:0 6px 6px} .cb-list div{padding:7px 10px;border-radius:5px;cursor:pointer;font-weight:400} .cb-list div:hover,.cb-list div.hl{background:#eef4ff;color:var(--blue)} .cb-list div.sel{font-weight:600}
+  .cb-list .gh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:default;padding:8px 10px 4px} .cb-list .gh:hover{background:none;color:var(--muted)} .cb-none{padding:12px;color:var(--muted)}
+  label.f select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none} .toast.on{opacity:1}
   @media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
   .scrim{display:none}
@@ -274,7 +281,9 @@ const P = {
     $('app').innerHTML = `<div class="card"><h3>Profile</h3><div id="st-msg"></div>
         <div class="g2">${inp('st-name', 'Full name', m.name)}${inp('st-email', 'Email (login)', m.email, '', 'disabled')}</div>
         <div class="g3">${inp('st-tg', 'Telegram', m.telegram, '@yourname')}${inp('st-co', 'Company (optional)', m.company)}<label class="f">Country<select id="st-cty">${(d.countries || []).concat(d.countries && d.countries.includes(m.country) ? [] : [m.country]).filter(Boolean).map(c => `<option${c === m.country ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
-        <label class="f">Time zone<input id="st-tz" list="tzl" value="${esc(m.timezone)}"><datalist id="tzl">${d.zones.map(z => `<option value="${esc(z)}">`).join('')}</datalist><small>Every time and date in your panel shows in this zone. Now: <b id="st-now"></b></small></label>
+        <label class="f">Time zone<select id="st-tz">${(() => { const top = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Manila', 'Australia/Sydney'].filter(z => d.zones.includes(z));
+            const o = z => `<option value="${esc(z)}"${z === m.timezone ? ' selected' : ''}>${esc(z.replace(/_/g, ' '))}</option>`;
+            return `<optgroup label="Popular">${top.map(o).join('')}</optgroup><optgroup label="All time zones">${d.zones.filter(z => !top.includes(z)).map(o).join('')}</optgroup>`; })()}</select><small>Every time and date in your panel shows in this zone. Now: <b id="st-now"></b></small></label>
       </div>
       <div class="card"><h3>Payment details <small>Weekly · Net-7 · $1,000 minimum</small></h3>
         <label class="f">Method<select id="st-pm"><option value="">Choose…</option><option value="wire"${pay.method === 'wire' ? ' selected' : ''}>Wire transfer</option><option value="usdt"${pay.method === 'usdt' ? ' selected' : ''}>USDT</option></select></label>
@@ -286,7 +295,8 @@ const P = {
     const sw = () => { const v = $('st-pm').value; $('st-wire').style.display = v === 'wire' ? '' : 'none'; $('st-usdt').style.display = v === 'usdt' ? '' : 'none'; };
     $('st-pm').onchange = sw; sw();
     const now = () => { try { $('st-now').textContent = new Date().toLocaleString('en-US', { timeZone: $('st-tz').value, dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { $('st-now').textContent = 'unknown zone'; } };
-    $('st-tz').oninput = now; now();
+    $('st-tz').onchange = now; now();
+    cbEnhance($('st-tz')); cbEnhance($('st-cty'));
     const msg = (id, t, c) => { $(id).innerHTML = `<div class="msg ${c}">${esc(t)}</div>`; };
     $('st-save').onclick = async () => {
       const method = $('st-pm').value, p = {};
@@ -304,6 +314,31 @@ const P = {
     };
   },
 };
+// Searchable dropdown: the <select> stays the real value; this shows it with a search box.
+function cbEnhance(sel) {
+  if (!sel || sel.dataset.cb) return; sel.dataset.cb = 1;
+  const w = document.createElement('div'); w.className = 'cb';
+  w.innerHTML = '<button type="button" class="cb-btn"></button><div class="cb-pop"><input type="text" placeholder="Search…" autocomplete="off"><div class="cb-list"></div></div>';
+  sel.style.display = 'none'; sel.after(w);
+  const btn = w.querySelector('.cb-btn'), q = w.querySelector('input'), list = w.querySelector('.cb-list');
+  const items = []; [...sel.children].forEach(n => { if (n.tagName === 'OPTGROUP') { items.push({ g: n.label }); [...n.children].forEach(o => items.push({ v: o.value, t: o.textContent })); } else items.push({ v: n.value, t: n.textContent }); });
+  const show = () => { const o = sel.selectedOptions[0]; btn.textContent = o ? o.textContent : 'Choose…'; };
+  let hl = -1;
+  const draw = () => { const f = q.value.trim().toLowerCase().replace(/_/g, ' '); let h = '', lastG = '';
+    items.forEach(it => { if (it.g) { lastG = it.g; return; } if (f && !it.t.toLowerCase().includes(f)) return; if (!f && lastG) { h += '<div class="gh">' + esc(lastG) + '</div>'; lastG = ''; } h += `<div data-v="${esc(it.v)}" class="${it.v === sel.value ? 'sel' : ''}">${esc(it.t)}</div>`; });
+    list.innerHTML = h || '<div class="cb-none">No match</div>'; hl = -1; };
+  const open = o => { w.classList.toggle('open', o); if (o) { q.value = ''; draw(); q.focus(); const s = list.querySelector('.sel'); if (s) s.scrollIntoView({ block: 'center' }); } };
+  const pick = v => { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); show(); open(false); btn.focus(); };
+  btn.onclick = () => open(!w.classList.contains('open'));
+  w.addEventListener('click', e => { if (e.target !== btn) e.preventDefault(); });   // inside a <label>: clicks in the list must not re-press the button
+  q.oninput = draw;
+  q.onkeydown = e => { const opts = [...list.querySelectorAll('[data-v]')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hl = Math.max(0, Math.min(opts.length - 1, hl + (e.key === 'ArrowDown' ? 1 : -1))); opts.forEach((o, i) => o.classList.toggle('hl', i === hl)); if (opts[hl]) opts[hl].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter') { e.preventDefault(); const o = opts[hl] || (opts.length === 1 ? opts[0] : null); if (o) pick(o.dataset.v); } else if (e.key === 'Escape') open(false); };
+  list.onmousedown = e => { const o = e.target.closest('[data-v]'); if (o) { e.preventDefault(); pick(o.dataset.v); } };
+  document.addEventListener('click', e => { if (!w.contains(e.target)) w.classList.remove('open'); });
+  show();
+}
 function pager(d, page) {
   if (d.pages <= 1) return '';
   return `<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px"><button class="btn sm ghost" ${d.page <= 1 ? 'disabled' : ''} onclick="P.${page}(${d.page - 1})">‹ Prev</button><span class="muted">Page ${d.page} of ${d.pages}</span><button class="btn sm ghost" ${d.page >= d.pages ? 'disabled' : ''} onclick="P.${page}(${d.page + 1})">Next ›</button></div>`;

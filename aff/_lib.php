@@ -232,6 +232,7 @@ document.querySelectorAll('select[data-search]').forEach(sel=>{
   const open=o=>{w.classList.toggle('open',o);if(o){q.value='';draw();q.focus();const s=list.querySelector('.sel');if(s)s.scrollIntoView({block:'center'});}};
   const pick=v=>{sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));show();open(false);btn.focus();};
   btn.onclick=()=>open(!w.classList.contains('open'));
+  w.addEventListener('click',e=>{if(e.target!==btn)e.preventDefault();});   // inside a <label>: clicks in the list must not re-press the button
   q.oninput=draw;
   q.onkeydown=e=>{const opts=[...list.querySelectorAll('[data-v]')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hl=Math.max(0,Math.min(opts.length-1,hl+(e.key==='ArrowDown'?1:-1)));opts.forEach((o,i)=>o.classList.toggle('hl',i===hl));if(opts[hl])opts[hl].scrollIntoView({block:'nearest'});}
     else if(e.key==='Enter'){e.preventDefault();const o=opts[hl]||(opts.length===1?opts[0]:null);if(o)pick(o.dataset.v);}else if(e.key==='Escape')open(false);};
