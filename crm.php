@@ -469,6 +469,9 @@ no_cache_headers();
   .ofc2-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
   .ofc2-meta svg { width: 15px; height: 15px; flex: none; }
   .oe-chain { padding: 10px 12px; border: 1px dashed #c4b5fd; border-radius: 10px; background: rgba(124,58,237,.04); font-size: 13px; }
+  .ofc2-aff { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; height: 26px; padding: 0 10px 0 6px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--muted); font: 600 11.5px Inter, sans-serif; cursor: pointer; }
+  .ofc2-aff i { width: 22px; height: 13px; border-radius: 99px; background: #cbd5e1; position: relative; transition: background .2s; } .ofc2-aff i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .ofc2-aff.on { color: var(--blue); border-color: #9dbbf5; background: var(--blue-soft); } .ofc2-aff.on i { background: var(--blue); } .ofc2-aff.on i::after { left: 11px; } .ofc2-aff:disabled { opacity: .45; cursor: default; }
   .oe-chain.oe-aff { border-color: #9dbbf5; background: rgba(0,84,222,.04); margin-top: 10px; } .oe-aff .tgl:disabled { opacity: .45; cursor: default; }
   .oe-chain-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .oe-chain-h small { color: var(--muted); flex-basis: 100%; padding-left: 42px; margin-top: -4px; }
   .oe-off { opacity: .5; } .oe-off input { cursor: not-allowed; text-decoration: line-through; }
@@ -2076,8 +2079,11 @@ const OF = {
     return j;
   },
   async load() {
-    const [o, n] = await Promise.all([fetch('offers-api.php').then(r => r.json()).catch(() => []), fetch('networks-api.php?raw=1').then(r => r.json()).catch(() => [])]);
+    const [o, n, af] = await Promise.all([fetch('offers-api.php').then(r => r.json()).catch(() => []), fetch('networks-api.php?raw=1').then(r => r.json()).catch(() => []),
+      fetch('aff-offers-api.php').then(r => r.json()).catch(() => null)]);
     this.list = (o || []).filter(x => !x.deleted); this.nets = (n || []).filter(x => !x.deleted);
+    // TopNotchAds: which offers are active for all affiliates (the small "Affiliates" switch on each card).
+    this.aff = {}; ((af && af.offers) || []).forEach(x => { this.aff[x.id] = x; });
     this.loaded = true; this.fillFilters(); this.draw();
   },
 
@@ -2107,7 +2113,7 @@ const OF = {
       const b = e.target.closest('[data-act]');
       if (!b) { const c = e.target.closest('[data-card]'); if (c && !e.target.closest('select, button, input, a')) this.showPanel(c.dataset.card); return; }
       const id = b.dataset.id, o = this.find(id);
-      ({ toggle: () => this.toggle(id), star: () => this.star(id), edit: () => this.open(o, false), clone: () => this.open(o, true), del: () => this.del(id),
+      ({ aff: () => this.affCard(id, b), toggle: () => this.toggle(id), star: () => this.star(id), edit: () => this.open(o, false), clone: () => this.open(o, true), del: () => this.del(id),
          copy: () => this.copy(this.link(o, b.dataset.v), b), dest: () => this.copy(o.link || '', b) })[b.dataset.act]();
     };
     sec.onchange = e => { const t = e.target; if (t.dataset.stage) this.setStage(t.dataset.stage, t.value); };
@@ -2194,6 +2200,8 @@ const OF = {
         <div class="ofc2-head"><b>${esc(o.name)}</b><span class="ofc2-po">${esc(o.payout || '—')}</span></div>
         <div class="ofc2-ctl">
           <button class="tgl${off ? '' : ' on'}" data-act="toggle" data-id="${id}" title="${off ? 'Disabled · click to enable' : 'Enabled · click to disable'}"><span></span></button>
+          ${(() => { const a = (this.aff || {})[o.id]; if (!a) return ''; const on = !a.hidden, ok = a.runs && a.payout > 0 && a.trackable;
+            return `<button type="button" class="ofc2-aff${on ? ' on' : ''}" data-act="aff" data-id="${id}" ${ok || on ? '' : 'disabled'} title="${esc(on ? 'Active for all affiliates · click to turn off' : ok ? 'Not shown to affiliates · click to make it active for all affiliates' : !a.payout ? 'Set a payout first' : !a.trackable ? 'Its link has no click id parameter' : 'Offer or network is off')}"><i></i>Affiliates</button>`; })()}
           <span class="grow"></span>
           <button class="ofc2-btn" data-act="edit" data-id="${id}">${icPen}Edit</button>
           <button class="ofc2-btn ic" data-act="clone" data-id="${id}" title="Clone">${I.copy}</button>
@@ -2228,6 +2236,17 @@ const OF = {
     try { await this.api({ _action: 'delete', id }); await this.load(); } catch (e) { alert('Delete failed: ' + e.message); }
   },
 
+  async affCard(id, b) {
+    const a = (this.aff || {})[id]; if (!a) return;
+    b.disabled = true;
+    try {
+      const r = await fetch('aff-offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visibility', offerId: id, hidden: !a.hidden, title: a.title || '' }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      a.hidden = !a.hidden; b.classList.toggle('on', !a.hidden);
+      b.title = !a.hidden ? 'Active for all affiliates · click to turn off' : 'Not shown to affiliates · click to make it active for all affiliates';
+    } catch (e) { alert('Not saved: ' + e.message); }
+    b.disabled = false;
+  },
   // "Active for all affiliates" (TopNotchAds marketplace): saved at once in aff-offers-api.php, apart from Update Offer.
   async affLoad() {
     const btn = $('ofm-aff-on'), sub = $('ofm-affs'); if (!btn) return;
@@ -2238,6 +2257,7 @@ const OF = {
       const d = await (await fetch('aff-offers-api.php')).json(), r = (d.offers || []).find(x => x.id === this.editingId);
       if (!r || this.editingId !== (r && r.id)) { sub.textContent = 'Not available for this offer.'; return; }
       this.affRow = r; btn.classList.toggle('on', !r.hidden); btn.disabled = false;
+      if (this.aff) this.aff[r.id] = r;
       sub.textContent = !r.payout ? 'Set a payout first: affiliates see their CPA from it.' : !r.trackable ? "Its link has no click id parameter (Link Builder), so affiliates' sales could not be matched."
         : !r.runs ? 'The offer or its network is off right now.' : r.hidden ? "TopNotchAds: off. Turn on to show it in every affiliate's All Offers list." : `TopNotchAds: on · affiliates see it as "${r.title || r.name}" · ${r.affiliates} running it.`;
     } catch (e) { sub.textContent = 'Could not load: ' + e.message; }
@@ -2249,7 +2269,7 @@ const OF = {
       const res = await fetch('aff-offers-api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visibility', offerId: r.id, hidden: !on, title: r.title || '' }) });
       const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.error || 'HTTP ' + res.status);
     } catch (e) { alert('Not saved: ' + e.message); }
-    this.affLoad();
+    await this.affLoad(); if (this.loaded) this.draw();
   },
 
   // ---- add / edit / clone ----
