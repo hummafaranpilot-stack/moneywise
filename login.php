@@ -1,14 +1,29 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
 
+require_once __DIR__ . '/includes/db.php';
+no_cache_headers();
+
+// Wrong passwords: 8 tries per IP in 15 minutes, then a 15-minute wait (the CRM is on a public domain).
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+$now = time();
+$fails = array_values(array_filter((db_read('admin-login-fails.json', [])[$ip] ?? []), fn($t) => $t > $now - 900));
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (admin_password_ok($_POST['password'] ?? '')) {
+    if (count($fails) >= 8) $error = 'Too many wrong passwords. Wait 15 minutes and try again.';
+    elseif (admin_password_ok($_POST['password'] ?? '')) {
+        session_regenerate_id(true);
         $_SESSION['mw_admin'] = true;
-        header('Location: /offers.php');
+        db_update('admin-login-fails.json', function ($l) use ($ip) { unset($l[$ip]); return $l; });
+        header('Location: /crm.php');
         exit;
+    } else {
+        db_update('admin-login-fails.json', function ($l) use ($ip, $now) {
+            foreach ($l as $k => $ts) { $l[$k] = array_values(array_filter($ts, fn($t) => $t > $now - 900)); if (!$l[$k]) unset($l[$k]); }
+            $l[$ip][] = $now; return $l;
+        });
+        $error = 'Wrong password';
     }
-    $error = 'Wrong password';
 }
 ?>
 <!doctype html>
