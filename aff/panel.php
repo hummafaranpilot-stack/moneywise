@@ -109,6 +109,9 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .modal .mg{display:grid;grid-template-columns:1fr 1fr;gap:10px} .modal .mg>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative} .modal .mg small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600} .modal .mg b{display:block;margin-top:3px;font-size:14.5px;color:var(--ink)}
   .modal .mg b.pay{font-size:20px;color:var(--blue)} .modal .mg b.pay span{font-size:11px;color:var(--muted)} .modal .cp{position:absolute;top:8px;right:8px;border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px} .modal .cp:hover{color:var(--blue)}
   .modal .ma{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .ck-of{display:flex;align-items:center;gap:8px;white-space:nowrap} .ck-of img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#f1f5fb;flex:none}
+  .modal.ckd{width:600px;display:block} .ck-r{cursor:pointer} .ck-r:hover td{background:#f8fafc}
+  .kv{width:100%;border-collapse:collapse;font-size:13.5px} .kv th{text-align:left;font-weight:600;color:var(--muted);width:150px;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top} .kv td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}
   @media(max-width:700px){.modal{grid-template-columns:1fr}.modal .mi{min-height:200px}}
   .tg-ban{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-left:4px solid var(--blue)} .tg-ban b{display:block;color:var(--navy)} .tg-ban span{color:var(--muted);font-size:13px}
   .tg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--ink)}
@@ -290,10 +293,26 @@ const P = {
     $('app').innerHTML = `<div class="kpis"><div class="kpi"><small>Total clicks</small><b>${num(d.total)}</b><span>in this range</span></div>
       <div class="kpi"><small>Valid</small><b>${num(S.valid)}</b><span>${pct(S.valid, d.total)} of clicks</span></div>
       <div class="kpi"><small>Blocked</small><b>${num(S.blocked)}</b><span>not US, caps, bots…</span></div></div>
-      <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Click ID · subs</th><th>Location</th><th>Device</th><th>Result</th></tr></thead><tbody>
-      ${d.rows.map(c => `<tr><td>${esc(tfmt(c.ts))}</td><td>${esc(c.offer)}</td><td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${subs(c.subs)}</small></td>
-        <td>${esc([c.city, c.region].filter(Boolean).join(', ') || c.country || '—')}</td><td>${esc(c.device)}<small>${esc(c.os)} · ${esc(c.browser)}</small></td>
+      <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>#</th><th>Time</th><th>Offer</th><th>Click ID · subs</th><th>IP</th><th>Location</th><th>ISP</th><th>Device</th><th>Result</th></tr></thead><tbody>
+      ${d.rows.map((c, i) => `<tr class="ck-r" data-i="${i}" title="Click for details"><td class="muted">${num((d.page - 1) * 50 + i + 1)}</td><td>${esc(tfmt(c.ts))}</td><td><span class="ck-of">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ''}${esc(c.offer)}</span></td><td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${subs(c.subs)}</small></td>
+        <td><span class="mono">${esc((c.det || {}).ip || '—')}</span><small>${(c.det || {}).unique ? 'Unique' : 'Repeat'}</small></td>
+        <td>${esc([c.city, c.region].filter(Boolean).join(', ') || '—')}<small>${esc(c.country || '')}${(c.det || {}).lang ? ' · ' + esc(c.det.lang.split(',')[0]) : ''}</small></td>
+        <td>${esc((c.det || {}).isp || '—')}</td>
+        <td>${esc(c.device)}${(c.det || {}).brand && c.det.brand !== '—' ? ' · ' + esc([c.det.brand, c.det.model].filter(Boolean).join(' ')) : ''}<small>${esc(c.os)} · ${esc((c.det || {}).browser || c.browser)}</small></td>
         <td><span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No clicks in this range.</div>'}</div>${pager(d, 'clicks')}</div>`;
+    document.querySelectorAll('.ck-r').forEach(tr => tr.onclick = () => P.clickInfo(d.rows[+tr.dataset.i]));
+  },
+
+  clickInfo(c) {
+    let m = $('ckm'); if (!m) { document.body.insertAdjacentHTML('beforeend', '<div class="modal-back" id="ckm"><div class="modal ckd"></div></div>'); m = $('ckm'); m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) m.classList.remove('on'); }; }
+    const t = c.det || {}, v = x => x === '' || x == null ? '<span class="muted">—</span>' : esc(x);
+    const R = [['Time', esc(tfmt(c.ts))], ['Offer', v(c.offer)], ['Result', `<span class="pill ${c.result === 'Valid' ? 'ok' : c.result === 'Bot' ? 'gr' : 'no'}">${esc(c.result)}</span>`], ['Click ID', `<span class="mono">${v(c.clickId)}</span>`],
+      ['Is unique', t.unique ? '<span class="pill ok">Yes</span>' : '<span class="pill gr">No</span>'], ['Referrer', `<span class="mono" style="word-break:break-all">${v(t.ref)}</span>`],
+      ...[1, 2, 3, 4, 5].map(i => ['sub' + i, `<span class="mono">${v((c.subs || {})['sub' + i])}</span>`]),
+      ['IP address', `<span class="mono">${v(t.ip)}</span>`], ['Browser', v(t.browser)], ['Brand', v(t.brand)], ['OS version', v(t.os)], ['Model', v(t.model)], ['Platform', v(t.platform)],
+      ['Language', v(t.lang)], ['Device type', v(t.device)], ['City', v([t.city, t.region].filter(Boolean).join(', '))], ['Country', v(t.country)], ['ISP', v(t.isp)]];
+    m.querySelector('.modal').innerHTML = `<button class="mx" data-x>✕</button><div class="mb" style="grid-column:1/-1"><h2>Click details</h2><table class="kv">${R.map(([k, x]) => `<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</table></div>`;
+    m.classList.add('on');
   },
 
   async conversions(pg, kind) {

@@ -174,18 +174,34 @@ if ($a === 'clicks') {
     foreach ($myClicks() as $c) { $t = strtotime($c['ts'] ?? ''); if ($t >= $s0 && $t < $e0) $inRange[] = $c; }
     usort($inRange, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
     $n = count($inRange); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
+    // Unique = the first click from this IP for this offer (across all of this affiliate's clicks).
+    $firstOf = []; $all = $myClicks(); usort($all, fn($x, $y) => strtotime($x['ts'] ?? '') <=> strtotime($y['ts'] ?? ''));
+    foreach ($all as $c) { $uk = ($c['aff']['as'] ?? '') . '|' . ($c['ip'] ?? ''); if (!isset($firstOf[$uk])) $firstOf[$uk] = ($c['ts'] ?? '') . '|' . ($c['s2'] ?? ''); }
+    $brand = function ($ua, $p) {
+        if (preg_match('/iPhone|iPad|Macintosh|Mac OS X/i', $ua)) return 'Apple';
+        foreach (['/SM-|Samsung/i' => 'Samsung', '/Pixel/i' => 'Google', '/moto|Motorola|XT\d{4}/i' => 'Motorola', '/LM-|LG[- ]/i' => 'LG', '/OnePlus|CPH\d|KB2|LE2|NE2/i' => 'OnePlus',
+            '/Redmi|Xiaomi|POCO|\bMi /i' => 'Xiaomi', '/HUAWEI|Honor/i' => 'Huawei', '/Nokia/i' => 'Nokia', '/TCL|Alcatel/i' => 'TCL', '/Windows/i' => 'Microsoft', '/CrOS/i' => 'Google'] as $re => $b)
+            if (preg_match($re, $ua . ' ' . $p['model'])) return $b;
+        return '—';
+    };
     $sum = ['valid' => 0, 'blocked' => 0];
     foreach ($inRange as $c) { if (!empty($c['valid']) && !click_bot($c)) $sum['valid']++; else $sum['blocked']++; }
     $reasons = ['non-us-ip' => 'Not US', 'geo-lookup-failed' => 'Not US', 'aff-cap-daily' => 'Daily cap reached', 'aff-cap-weekly' => 'Weekly cap reached',
         'aff-offer-paused' => 'Offer paused', 'aff-offer-off' => 'Offer off', 'aff-not-approved' => 'Account not active'];
-    $rows = [];
+    $rows = []; $offs = aff_offers_by_id();
     foreach (array_slice($inRange, ($page - 1) * 50, 50) as $c) {
+        $oid = $byAs[$c['aff']['as'] ?? '']['offerId'] ?? '';
         $ua = parse_ua((string) ($c['ua'] ?? ''));
         $bot = click_bot($c);
         $rows[] = ['ts' => $c['ts'], 'offer' => isset($byAs[$c['aff']['as'] ?? '']) ? $titleOf($byAs[$c['aff']['as']]['offerId']) : 'Offer',
-            'clickId' => $c['aff']['clickId'] ?? '', 'subs' => (object) ($c['aff']['subs'] ?? []),
+            'clickId' => $c['aff']['clickId'] ?? '', 'subs' => (object) ($c['aff']['subs'] ?? []), 'image' => isset($offs[$oid]) ? $imgUrl($offs[$oid]) : '',
             'country' => $c['country'] ?? null, 'region' => $c['region'] ?? null, 'city' => $c['city'] ?? null,
             'device' => $ua['device'], 'os' => $ua['os'], 'browser' => $ua['browser'],
+            'det' => ['unique' => ($firstOf[($c['aff']['as'] ?? '') . '|' . ($c['ip'] ?? '')] ?? '') === ($c['ts'] ?? '') . '|' . ($c['s2'] ?? ''),
+                'ref' => (string) ($c['ref'] ?? ''), 'ip' => (string) ($c['ip'] ?? ''), 'browser' => $ua['browser'] . ($ua['app'] ? ' (' . $ua['app'] . ')' : ''),
+                'brand' => $brand((string) ($c['ua'] ?? ''), $ua), 'os' => $ua['os'], 'model' => $ua['model'], 'platform' => preg_replace('/\s.*$/', '', $ua['os']),
+                'lang' => (string) ($c['lang'] ?? ''), 'device' => $ua['device'], 'city' => (string) ($c['city'] ?? ''), 'region' => (string) ($c['region'] ?? ''),
+                'country' => (string) ($c['country'] ?? ''), 'isp' => (string) ($c['isp'] ?? ($c['org'] ?? ''))],
             'result' => $bot ? 'Bot' : (!empty($c['valid']) ? 'Valid' : ($reasons[(string) ($c['reason'] ?? '')] ?? 'Blocked'))];
     }
     out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => $rows, 'sum' => $sum]);
