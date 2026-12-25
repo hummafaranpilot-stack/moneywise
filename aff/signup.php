@@ -62,7 +62,7 @@ $checked = (array) ($_POST['traffic'] ?? []);
 ?>
 <div class="card wide">
   <h1>Join TopNotchAds</h1>
-  <p class="sub">Premium CPA offers, weekly payouts. Tell us a little about your traffic.</p>
+  <p class="sub">Premium CPA offers, flexible payouts. Tell us a little about your traffic.</p>
   <?php if ($err): ?><div class="msg err"><?= aff_esc($err) ?></div><?php endif; ?>
   <form method="post" autocomplete="on" data-once>
     <?= aff_csrf_field() ?>
@@ -91,7 +91,7 @@ $checked = (array) ($_POST['traffic'] ?? []);
     </div>
     <label>How did you hear about us? <span class="o">(optional)</span><input name="heard" maxlength="120" value="<?= aff_esc($v('heard')) ?>"></label>
     <label>Anything else? <span class="o">(optional)</span><textarea name="notes" rows="3" maxlength="600" placeholder="Verticals you run, GEOs, past networks…"><?= aff_esc($v('notes')) ?></textarea></label>
-    <label class="chips" style="font-weight:500"><label style="border:0;padding:0"><input type="checkbox" name="terms" value="1" required> I agree to run only compliant traffic and to the payout terms (weekly, Net-7, $1,000 minimum).</label></label>
+    <label class="chips" style="font-weight:500"><label style="border:0;padding:0"><input type="checkbox" name="terms" value="1" required> I agree to run only compliant traffic and to the TopNotchAds payout terms.</label></label>
     <button class="btn" type="submit">Create account</button>
   </form>
   <p class="alt">Already have an account? <a href="/login">Log in</a></p>
