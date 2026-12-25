@@ -119,6 +119,12 @@ $boot = ['page' => $page, 'csrf' => aff_csrf(), 'tz' => aff_tz($me['timezone'] ?
   .ckp .brks{gap:12px;margin-bottom:12px} .ckp .bk{font-size:12.5px;margin-top:8px} .ckp .bk em{font-size:11px} .ckp .brk .bar{height:4px;margin-top:4px} .ckp .brk .empty{padding:12px 6px;font-size:12px}
   .ckp th{font-size:10.5px;padding:7px 8px} .ckp td{padding:7px 8px;font-size:12.5px} .ckp td small{font-size:11px} .ckp .ck-of img{width:26px;height:26px} .ckp .br-ic,.ckp .br-ic svg{width:22px;height:22px} .ckp .ck-dv>svg{width:16px;height:16px}
   .kpl.k6{grid-template-columns:repeat(6,1fr)} @media(max-width:1200px){.kpl.k6{grid-template-columns:repeat(3,1fr)}}
+  .dch{margin-top:10px} .dch+.dch{margin-top:22px} .dch-h{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted);margin-bottom:6px} .dch-h b{color:var(--ink);font-size:14px} .dch-h i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px} .dch-h em{margin-left:auto;font-style:normal}
+  .dch-g{position:relative;display:flex;align-items:stretch;height:150px;margin-bottom:22px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%} .dch-g>small{position:absolute;left:0;top:-2px;font-size:10.5px;color:var(--muted)}
+  .dch-c{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;cursor:default} .dch-c:hover{background:#eef3fd} .dch-b{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 18%} .dch-b i{display:block;flex:1;max-width:26px;border-radius:3px 3px 0 0}
+  .dch-c>span{position:absolute;top:100%;left:0;margin-top:5px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .dch-c:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#010b20;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
+  .dch-c:first-child:hover::after{left:0;transform:none} .dch-c:last-child:hover::after{left:auto;right:0;transform:none}
   .kpl{grid-template-columns:repeat(4,1fr)} .kpl .kpi{border-radius:14px;padding:16px 20px} .kpl .kpi::before{display:none} .kpl .kpi b{font-size:28px;margin:6px 0 4px} .kpl .kpi span{font-size:12.5px}
   @media(max-width:900px){.kpl{grid-template-columns:repeat(2,1fr)}}
   .br-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px} .br-ic svg{width:28px;height:28px;display:block}
@@ -213,6 +219,17 @@ const brKey = c => {
   };
 const DEVI = { Mobile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>', Tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 18h2"/></svg>', Desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>' };
 const agoT = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+// Two-series bar chart (per hour or per day) with a hover tooltip.
+const CH_C = ['#4CA453', '#E5766F'];
+const dchart = (title, ser, byDay, A, B) => {
+  const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+  const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const lab = k => byDay ? dl(k) : hl(k), tip = k => byDay ? dl(k) : hl(k).replace(' ', ':00 ') + ' – ' + hl((+k + 1) % 24).replace(' ', ':00 ');
+  const sa = ser.reduce((x, r) => x + (r[A[0]] || 0), 0), sb = ser.reduce((x, r) => x + (r[B[0]] || 0), 0), pk = Math.max(0, ...ser.map(r => Math.max(r[A[0]] || 0, r[B[0]] || 0))), mx = Math.max(1, pk);
+  const step = ser.length > 16 ? Math.ceil(ser.length / 12) : 1;
+  return `<div class="dch"><div class="dch-h"><b>${title}</b><span><i style="background:${CH_C[0]}"></i>${A[1]} ${num(sa)}</span><span><i style="background:${CH_C[1]}"></i>${B[1]} ${num(sb)}</span><em>peak ${num(pk)}</em></div>
+    <div class="dch-g"><small>${num(mx)}</small>${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(r[A[0]] || 0)} ${A[1].toLowerCase()} · ${num(r[B[0]] || 0)} ${B[1].toLowerCase()}"><div class="dch-b"><i style="height:${(r[B[0]] || 0) / mx * 100}%;background:${CH_C[1]}"></i><i style="height:${(r[A[0]] || 0) / mx * 100}%;background:${CH_C[0]}"></i></div><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
+};
 const P = {
   async dashboard() {
     rangeBar(() => P.dashboard());
@@ -228,8 +245,7 @@ const P = {
         ${kpi('Earnings', money(t.earned), money(t.pendingUsd) + ' pending')}
         ${kpi('Conversion rate', (t.valid ? Math.round(conv / t.valid * 1000) / 10 : 0) + '%', 'conversions ÷ valid clicks')}
       </div>
-      <div class="card"><h3>Clicks <small>${d.byDay ? 'per day' : 'per hour'} · ${esc(B.tz)}</small></h3>
-        <div class="chart">${d.series.map(x => `<div title="${esc(x.key)}: ${x.clicks} clicks · ${x.sales} sales · ${money(x.earned)}"><i style="height:${Math.round(x.clicks / mx * 100)}%"></i><span>${esc(d.byDay ? x.key.slice(5) : x.key)}</span></div>`).join('')}</div></div>
+      <div class="card"><h3>Activity <small>${d.byDay ? 'Per day' : 'Per hour'} · ${esc(B.tz)}</small></h3>${dchart('Clicks', d.series, d.byDay, ['valid', 'Valid'], ['invalid', 'Invalid'])}${dchart('Conversions', d.series, d.byDay, ['sales', 'Approved'], ['pending', 'Pending'])}</div>
       <div class="card"><h3>By offer</h3><div class="tw">${d.offers.length ? `<table><thead><tr><th>Offer</th><th class="n">Clicks</th>${evKeys.map(k => `<th class="n">${esc(evName(k))}</th>`).join('')}<th class="n">Sales</th><th class="n">Pending</th><th class="n">Declined</th><th class="n">CR</th><th class="n">Earnings</th></tr></thead><tbody>
         ${d.offers.map(o => `<tr><td><span class="ck-of">${o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy">` : ''}<span><b>${esc(o.title)}</b><small class="mono">${esc(o.code)}</small></span></span></td><td class="n">${num(o.valid)}<small>${num(o.clicks)} total</small></td>${evKeys.map(k => `<td class="n">${num((o.events || {})[k] || 0)}</td>`).join('')}<td class="n">${num(o.approved)}</td><td class="n">${num(o.pending)}</td><td class="n">${num(o.declined)}</td><td class="n">${o.cr}%</td><td class="n"><b>${money(o.earned)}</b></td></tr>`).join('')}
         </tbody></table>` : '<div class="empty">No traffic in this range yet. Get your links in <a href="/panel?p=links">Link Builder</a>.</div>'}</div></div>`;
@@ -336,8 +352,7 @@ const P = {
       <div class="kpi"><small>Blocked</small><b>${num(S.blocked || 0)}</b><span>${pct(S.blocked || 0, d.total)} of total</span></div>
       <div class="kpi"><small>Bots</small><b>${num(S.bots || 0)}</b><span>${pct(S.bots || 0, d.total)} of total</span></div>
       <div class="kpi"><small>Converted</small><b>${num(S.converted || 0)}</b><span>${pct(S.converted || 0, S.valid || 0)} of valid</span></div></div>
-      ${(() => { const ch = S.chart || [], mx = Math.max(1, ...ch.map(x => x.valid)), hl = h => { h = +h; return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
-        return `<div class="card"><h3>Clicks over time <small>Valid clicks per ${S.byDay ? 'day' : 'hour'} · hover for blocked</small></h3><div class="vchart"><em>${mx}</em>${ch.map((x, i) => `<div title="${esc(S.byDay ? x.key : hl(x.key))}: ${x.valid} valid · ${x.blocked} blocked"><i style="height:${x.valid ? Math.max(3, Math.round(x.valid / mx * 100)) : 0}%"></i><span>${S.byDay ? esc(x.key.slice(5)) : (i % 2 ? '' : hl(x.key))}</span></div>`).join('')}</div></div>`; })()}
+      <div class="card"><h3>Activity <small>${S.byDay ? 'Per day' : 'Per hour'}</small></h3>${dchart('Clicks', S.chart || [], S.byDay, ['valid', 'Valid'], ['blocked', 'Blocked'])}</div>
       ${(() => { const B = S.brk || {}, card = (t, sub, g, empty) => { const e = Object.entries(B[g] || {}), tot = e.reduce((a, [, n]) => a + n, 0);
           return `<div class="card brk"><h3>${t}${sub ? ` <small>${sub}</small>` : ''}</h3>${e.length ? e.map(([k, n]) => `<div class="bk"><span>${esc(k)}</span><b>${num(n)}</b><em>${Math.round(n / tot * 100)}%</em></div><div class="bar"><i style="width:${Math.round(n / tot * 100)}%"></i></div>`).join('') : `<div class="empty">${empty || 'No data.'}</div>`}</div>`; };
         return `<div class="brks">${card('Device', '', 'device')}${card('Operating system', '', 'os')}${card('Browser', '', 'browser')}${card('Opened in app', "Ad apps' in-app browsers", 'app')}${card('Top states', 'Valid clicks', 'states')}${card('Offers', '', 'offers')}${card('ISP', '', 'isp')}${card('Blocked reasons', '', 'blocked', 'Nothing blocked.')}${card('Bots', 'Not counted as valid', 'bots', 'No bots.')}</div>`; })()}

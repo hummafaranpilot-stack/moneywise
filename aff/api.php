@@ -84,8 +84,8 @@ if ($a === 'dashboard') {
     $tot = ['clicks' => 0, 'bots' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'pendingUsd' => 0.0, 'events' => []];
     $per = []; $series = [];
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
-    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
-    else for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'valid' => 0, 'invalid' => 0, 'sales' => 0, 'pending' => 0, 'earned' => 0.0];
+    else for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['clicks' => 0, 'valid' => 0, 'invalid' => 0, 'sales' => 0, 'pending' => 0, 'earned' => 0.0];
     $offsD = aff_offers_by_id();
     $row = function ($asId) use (&$per, $byAs, $titleOf, $offsD, $imgUrl) {
         $oo = $offsD[$byAs[$asId]['offerId'] ?? ''] ?? null;
@@ -96,7 +96,7 @@ if ($a === 'dashboard') {
         $as = (string) ($c['aff']['as'] ?? ''); $row($as);
         $tot['clicks']++; $per[$as]['clicks']++; if (click_bot($c)) $tot['bots']++;
         if ($isValid($c)) { $tot['valid']++; $per[$as]['valid']++; }
-        if (isset($series[$key($t)])) $series[$key($t)]['clicks']++;
+        if (isset($series[$key($t)])) { $series[$key($t)]['clicks']++; $series[$key($t)][$isValid($c) ? 'valid' : 'invalid']++; }
     }
     foreach ($myLedger() as $r) {
         $t = strtotime($r['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
@@ -105,7 +105,7 @@ if ($a === 'dashboard') {
         $st = in_array($r['status'], ['approved', 'declined'], true) ? $r['status'] : 'pending';
         $tot[$st]++; $per[$as][$st]++;
         if ($st === 'approved') { $tot['earned'] += $r['payout']; $per[$as]['earned'] += $r['payout']; if (isset($series[$key($t)])) { $series[$key($t)]['sales']++; $series[$key($t)]['earned'] += $r['payout']; } }
-        if ($st === 'pending') $tot['pendingUsd'] += $r['payout'];
+        if ($st === 'pending') { $tot['pendingUsd'] += $r['payout']; if (isset($series[$key($t)])) $series[$key($t)]['pending']++; }
     }
     $per = array_values(array_map(fn($p) => $p + ['cr' => $p['valid'] ? round($p['approved'] / $p['valid'] * 100, 2) : 0, 'events' => (object) $p['events']], $per));
     usort($per, fn($x, $y) => [$y['earned'], $y['clicks']] <=> [$x['earned'], $x['clicks']]);
