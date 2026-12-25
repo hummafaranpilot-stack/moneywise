@@ -86,8 +86,10 @@ if ($a === 'dashboard') {
     $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G');
     if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $series[$d->format('Y-m-d')] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
     else for ($h = 0; $h < 24; $h++) $series[(string) $h] = ['clicks' => 0, 'sales' => 0, 'earned' => 0.0];
-    $row = function ($asId) use (&$per, $byAs, $titleOf) {
-        if (!isset($per[$asId])) $per[$asId] = ['title' => isset($byAs[$asId]) ? $titleOf($byAs[$asId]['offerId']) : 'Offer', 'code' => $byAs[$asId]['code'] ?? '', 'clicks' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'events' => []];
+    $offsD = aff_offers_by_id();
+    $row = function ($asId) use (&$per, $byAs, $titleOf, $offsD, $imgUrl) {
+        $oo = $offsD[$byAs[$asId]['offerId'] ?? ''] ?? null;
+        if (!isset($per[$asId])) $per[$asId] = ['title' => isset($byAs[$asId]) ? $titleOf($byAs[$asId]['offerId']) : 'Offer', 'code' => $byAs[$asId]['code'] ?? '', 'image' => $oo ? $imgUrl($oo) : '', 'clicks' => 0, 'valid' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'earned' => 0.0, 'events' => []];
     };
     foreach ($myClicks() as $c) {
         $t = strtotime($c['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
