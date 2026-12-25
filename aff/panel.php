@@ -220,7 +220,7 @@ const brKey = c => {
 const DEVI = { Mobile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>', Tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 18h2"/></svg>', Desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>' };
 const agoT = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
 // Two-series bar chart (per hour or per day) with a hover tooltip.
-const CH_C = ['#4CA453', '#E5766F'];
+const CH_C = ['var(--blue)', '#a9c4f5'];
 const dchart = (title, ser, byDay, A, B) => {
   const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
   const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
