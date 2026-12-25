@@ -222,7 +222,7 @@ const DEVI = { Mobile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const agoT = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
 // Two-series bar chart (per hour or per day) with a hover tooltip.
 const CH_C = ['var(--blue)', '#a9c4f5'];
-const dchart = (title, ser, byDay, A, B) => {
+const dchart = (title, ser, byDay, A, B, CH_C = ['var(--blue)', '#a9c4f5']) => {
   const hl = h => { h = +h; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
   const dl = k => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const lab = k => byDay ? dl(k) : hl(k), tip = k => byDay ? dl(k) : hl(k).replace(' ', ':00 ') + ' – ' + hl((+k + 1) % 24).replace(' ', ':00 ');
@@ -247,6 +247,9 @@ const cchart = (ser, byDay) => {
       <svg class="dch-s" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><polygon points="0.5,100 ${pts(V, mc)} ${n - .5},100" fill="var(--blue)" opacity=".10"/><polyline points="${pts(V, mc)}" fill="none" stroke="var(--blue)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polyline points="${pts(C, mv)}" fill="none" stroke="${G}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
       ${ser.map((r, i) => `<div class="dch-c" data-t="${esc(tip(r.key))}: ${num(V(r))} clicks · ${num(C(r))} conversions"><b style="bottom:${V(r) / mc * 96}%;background:var(--blue)"></b><b style="bottom:${C(r) / mv * 96}%;background:${G};box-shadow:0 0 0 1px ${G}"></b><span>${i % step ? '' : esc(lab(r.key))}</span></div>`).join('')}</div></div>`;
 };
+// Breakdown cards: [title, subtitle, group key, empty text].
+const brkGrid = (B, defs, col) => `<div class="brks">${defs.map(([t, sub, g, empty]) => { const e = Object.entries((B || {})[g] || {}), tot = e.reduce((a, [, n]) => a + n, 0);
+  return `<div class="card brk"><h3>${t}${sub ? ` <small>${sub}</small>` : ''}</h3>${e.length ? e.map(([k, n]) => `<div class="bk"><span>${esc(k)}</span><b>${num(n)}</b><em>${Math.round(n / tot * 100)}%</em></div><div class="bar"><i style="width:${Math.round(n / tot * 100)}%${col ? ';background:' + col : ''}"></i></div>`).join('') : `<div class="empty">${empty || 'No data.'}</div>`}</div>`; }).join('')}</div>`;
 const P = {
   async dashboard() {
     rangeBar(() => P.dashboard());
@@ -370,9 +373,7 @@ const P = {
       <div class="kpi"><small>Bots</small><b>${num(S.bots || 0)}</b><span>${pct(S.bots || 0, d.total)} of total</span></div>
       <div class="kpi"><small>Converted</small><b>${num(S.converted || 0)}</b><span>${pct(S.converted || 0, S.valid || 0)} of valid</span></div></div>
       <div class="card"><h3>Activity <small>${S.byDay ? 'Per day' : 'Per hour'}</small></h3>${dchart('Clicks', S.chart || [], S.byDay, ['valid', 'Valid'], ['blocked', 'Blocked'])}</div>
-      ${(() => { const B = S.brk || {}, card = (t, sub, g, empty) => { const e = Object.entries(B[g] || {}), tot = e.reduce((a, [, n]) => a + n, 0);
-          return `<div class="card brk"><h3>${t}${sub ? ` <small>${sub}</small>` : ''}</h3>${e.length ? e.map(([k, n]) => `<div class="bk"><span>${esc(k)}</span><b>${num(n)}</b><em>${Math.round(n / tot * 100)}%</em></div><div class="bar"><i style="width:${Math.round(n / tot * 100)}%"></i></div>`).join('') : `<div class="empty">${empty || 'No data.'}</div>`}</div>`; };
-        return `<div class="brks">${card('Device', '', 'device')}${card('Operating system', '', 'os')}${card('Browser', '', 'browser')}${card('Opened in app', "Ad apps' in-app browsers", 'app')}${card('Top states', 'Valid clicks', 'states')}${card('Offers', '', 'offers')}${card('ISP', '', 'isp')}${card('Blocked reasons', '', 'blocked', 'Nothing blocked.')}${card('Bots', 'Not counted as valid', 'bots', 'No bots.')}</div>`; })()}
+      ${brkGrid(S.brk, [['Device', '', 'device'], ['Operating system', '', 'os'], ['Browser', '', 'browser'], ['Opened in app', "Ad apps' in-app browsers", 'app'], ['Top states', 'Valid clicks', 'states'], ['Offers', '', 'offers'], ['ISP', '', 'isp'], ['Blocked reasons', '', 'blocked', 'Nothing blocked.'], ['Bots', 'Not counted as valid', 'bots', 'No bots.']])}
       <div class="card"><h3>Clicks <small>${num(d.total)} in this range</small></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Click ID</th><th>Location</th><th>Device</th><th>Browser</th><th>IP / ISP</th><th>Result</th></tr></thead><tbody>
       ${d.rows.map((c, i) => { const t = c.det || {}, sb = Object.entries(c.subs || {}).filter(([k]) => k !== 'sub2').map(([k, v]) => esc(k + '=' + v)).join(' · ');
         return `<tr class="ck-r" data-i="${i}" title="Click for details"><td style="white-space:nowrap"><b class="tt">${esc(agoT(c.ts))}</b><small>${esc(tfmt(c.ts))}</small></td>
@@ -404,14 +405,16 @@ const P = {
     let d; try { d = await api('conversions', { range, page: pg || 1, kind }); } catch (e) { return fail(e); }
     P._kind = kind;
     const S = d.sum || {};
-    $('app').innerHTML = `<div class="kpis"><div class="kpi"><small>Sales</small><b>${num(S.sales || 0)}</b><span>in this range</span></div>
+    $('app').innerHTML = `<div class="ckp"><div class="kpis kpl"><div class="kpi"><small>Sales</small><b>${num(S.sales || 0)}</b><span>in this range</span></div>
       <div class="kpi"><small>Approved</small><b>${num(S.approved || 0)}</b><span>${num(S.pending || 0)} pending · ${num(S.declined || 0)} declined</span></div>
       <div class="kpi"><small>Partials</small><b>${num(S.partials || 0)}</b><span>form filled, bundle selected…</span></div>
-      <div class="kpi money"><small>Earned</small><b>${money(S.earned || 0)}</b><span>approved sales</span></div></div>
+      <div class="kpi"><small>Earned</small><b>${money(S.earned || 0)}</b><span>approved sales</span></div></div>
+      <div class="card"><h3>Activity <small>${S.byDay ? 'Per day' : 'Per hour'}</small></h3>${dchart('Conversions', S.chart || [], S.byDay, ['approved', 'Approved'], ['pending', 'Pending'], ['#16a34a', '#9ad7ae'])}</div>
+      ${brkGrid(S.brk, [['Device', 'Sales', 'device'], ['Operating system', 'Sales', 'os'], ['Browser', 'Sales', 'browser'], ['Opened in app', 'Sales', 'app'], ['Top states', 'Sales', 'states'], ['Offers', 'Sales', 'offers'], ['ISP', 'Sales', 'isp'], ['Status', 'Sales', 'status', 'No sales.'], ['Partials', 'Form filled, bundle…', 'partials', 'No partials.']], '#16a34a')}
       <div class="card"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Conversions <small>${num(d.total)} in this range</small><span class="seg" id="ck" style="margin-left:auto">${[['', 'All'], ['sale', 'Sales'], ['event', 'Partials']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}">${l}</button>`).join('')}</span></h3><div class="tw">${d.rows.length ? `<table><thead><tr><th>Time</th><th>Offer</th><th>Type</th><th>Status</th><th class="n">Payout</th><th>Click ID · subs</th><th>Transaction</th></tr></thead><tbody>
       ${d.rows.map(c => `<tr><td>${esc(tfmt(c.ts))}${c.lastTs !== c.ts ? `<small>updated ${esc(tfmt(c.lastTs))}</small>` : ''}</td><td>${esc(c.offer)}</td><td>${c.kind === 'sale' ? '<b>Sale</b>' : `<span class="pill ev">${esc(evName(c.event))}</span>`}</td>
         <td>${c.kind === 'sale' ? pill(c.status) : '<span class="muted">—</span>'}</td><td class="n">${c.kind === 'sale' ? `<b>${money(c.payout)}</b>` : '—'}</td>
-        <td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${Object.entries(c.subs || {}).map(([k, v]) => esc(k + '=' + v)).join(' · ')}</small></td><td class="mono">${esc(c.id)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No conversions in this range.</div>'}</div>${pager(d, 'conversions')}</div>`;
+        <td><span class="mono">${esc(c.clickId || '—')}</span><small class="mono">${Object.entries(c.subs || {}).map(([k, v]) => esc(k + '=' + v)).join(' · ')}</small></td><td class="mono">${esc(c.id)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No conversions in this range.</div>'}</div>${pager(d, 'conversions')}</div></div>`;
     $('ck').onclick = e => { const b = e.target.closest('[data-k]'); if (b) P.conversions(1, b.dataset.k); };
   },
 

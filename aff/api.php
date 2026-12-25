@@ -239,9 +239,25 @@ if ($a === 'clicks') {
 if ($a === 'conversions') {
     $page = max(1, (int) ($_GET['page'] ?? 1)); $kind = in_array($_GET['kind'] ?? '', ['sale', 'event'], true) ? $_GET['kind'] : '';
     $rows = []; $sum = ['sales' => 0, 'approved' => 0, 'pending' => 0, 'declined' => 0, 'partials' => 0, 'earned' => 0.0];
+    $key = fn($t) => (new DateTimeImmutable('@' . $t))->setTimezone($tz)->format($byDay ? 'Y-m-d' : 'G'); $chart = [];
+    if ($byDay) for ($d = $rs; $d->getTimestamp() < $e0; $d = $d->modify('+1 day')) $chart[$d->format('Y-m-d')] = ['approved' => 0, 'pending' => 0];
+    else for ($h = 0; $h < 24; $h++) $chart[(string) $h] = ['approved' => 0, 'pending' => 0];
+    require_once __DIR__ . '/../includes/ua.php';
+    $clk = []; foreach ($myClicks() as $c) if (!empty($c['s2'])) $clk[$c['s2']] = $c;
+    $brk = ['device' => [], 'os' => [], 'browser' => [], 'app' => [], 'states' => [], 'offers' => [], 'isp' => [], 'status' => [], 'partials' => []];
+    $inc = function ($g, $k) use (&$brk) { $k = (string) $k; if ($k === '') return; $brk[$g][$k] = ($brk[$g][$k] ?? 0) + 1; };
+    $evN = ['lead' => 'Form filled', 'prospect' => 'Form filled', 'bundle' => 'Bundle selected', 'decline' => 'Declined'];
     foreach ($myLedger() as $r) {
         $t = strtotime($r['ts'] ?? ''); if ($t < $s0 || $t >= $e0) continue;
-        if (($r['kind'] ?? '') === 'sale') { $sum['sales']++; $st = (string) ($r['status'] ?? ''); if (isset($sum[$st])) $sum[$st]++; if ($st === 'approved') $sum['earned'] += (float) ($r['payout'] ?? 0); }
+        if (($r['kind'] ?? '') !== 'sale') $inc('partials', $evN[$r['event'] ?? ''] ?? ucfirst((string) ($r['event'] ?? '')));
+        else {
+            $inc('status', ucfirst((string) ($r['status'] ?? 'pending'))); $inc('offers', $titleOf($r['offerId'] ?? ''));
+            $c = $clk[$r['ourId'] ?? ''] ?? null;
+            if ($c) { $u = parse_ua((string) ($c['ua'] ?? '')); $inc('device', $u['device']); $inc('os', preg_replace('/\s.*$/', '', $u['os'])); $inc('browser', $u['browser']);
+                $inc('app', $u['app'] ?: 'Browser (no app)'); $inc('states', $c['region'] ?? ''); $inc('isp', $c['isp'] ?? ($c['org'] ?? '')); }
+        }
+        if (($r['kind'] ?? '') === 'sale') { $sum['sales']++; $st = (string) ($r['status'] ?? ''); if (isset($sum[$st])) $sum[$st]++; if ($st === 'approved') $sum['earned'] += (float) ($r['payout'] ?? 0);
+            $ck = $key($t); if (isset($chart[$ck]) && $st !== 'declined') $chart[$ck][$st === 'approved' ? 'approved' : 'pending']++; }
         else $sum['partials']++;
         if ($kind !== '' && $r['kind'] !== $kind) continue;
         $rows[] = ['ts' => $r['ts'], 'lastTs' => $r['lastTs'], 'id' => $r['id'], 'kind' => $r['kind'], 'event' => $r['event'], 'status' => $r['status'],
@@ -249,7 +265,9 @@ if ($a === 'conversions') {
     }
     usort($rows, fn($x, $y) => strtotime($y['ts']) <=> strtotime($x['ts']));
     $n = count($rows); $pages = max(1, (int) ceil($n / 50)); $page = min($page, $pages);
-    $sum['earned'] = round($sum['earned'], 2);
+    foreach ($brk as &$g) { arsort($g); $g = array_slice($g, 0, 8, true); } unset($g);
+    $sum['earned'] = round($sum['earned'], 2); $sum['byDay'] = $byDay; $sum['brk'] = $brk;
+    $sum['chart'] = array_map(fn($k, $v) => ['key' => (string) $k] + $v, array_keys($chart), array_values($chart));
     out(['total' => $n, 'page' => $page, 'pages' => $pages, 'rows' => array_slice($rows, ($page - 1) * 50, 50), 'sum' => $sum]);
 }
 
