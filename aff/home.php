@@ -27,6 +27,7 @@ $tg = AFF_TELEGRAM; $mail = AFF_CONTACT; $yr = date('Y');
   .hero .tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);background:#e8f0fe;border-radius:4px;padding:5px 10px}
   .hero h1{font-size:52px;line-height:1.1;letter-spacing:-.03em;color:var(--navy);margin:18px 0 18px;max-width:760px} .hero h1 span{color:var(--blue)}
   .hero p{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 30px} .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .hero{text-align:center} .hero h1,.hero p{margin-left:auto;margin-right:auto} .hero .cta,.hero .facts{justify-content:center}
   .facts{display:flex;gap:36px;flex-wrap:wrap;margin-top:46px} .facts div{font-size:13.5px;color:var(--muted)} .facts b{display:block;font-size:22px;color:var(--navy);letter-spacing:-.02em}
   section{padding:84px 0} section h2{font-size:34px;letter-spacing:-.02em;color:var(--navy);margin:0 0 10px} section .sub{color:var(--muted);font-size:17px;margin:0 0 40px;max-width:620px}
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
