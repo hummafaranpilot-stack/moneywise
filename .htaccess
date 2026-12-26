@@ -20,7 +20,7 @@ RewriteEngine On
 # Its pages live in aff/. On this domain nothing else is served (never the CRM), and aff/ is served on no other domain,
 # so the two brands never link to each other.
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
-RewriteRule ^$ aff/login.php [L]
+RewriteRule ^$ aff/home.php [L]
 RewriteCond %{HTTP_HOST} ^(www\.)?topnotchads\.com$ [NC]
 RewriteRule ^(login|signup|forgot|logout|panel)/?$ aff/$1.php [L,QSA]
 # Affiliate tracking links: topnotchads.com/trk/<8-char code> (/t/<code> from before still works)
