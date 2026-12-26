@@ -21,7 +21,7 @@ $tg = AFF_TELEGRAM; $mail = AFF_CONTACT; $yr = date('Y');
   .btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:4px;padding:11px 20px;font-weight:600;font-size:15px}
   .btn:hover{filter:brightness(1.08)} .btn.gh{background:#fff;color:var(--navy);border-color:var(--line)} .btn.gh:hover{border-color:#cbd5e1;filter:none}
   header{position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
-  header .w{display:flex;align-items:center;gap:20px;height:68px} header img{height:30px;display:block} header nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14.5px}
+  header .w{display:flex;align-items:center;gap:20px;height:80px} header img{height:52px;display:block} header nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14.5px}
   header nav a.l{color:var(--ink)} header nav a.l:hover{color:var(--blue)} header .btn{padding:8px 16px;font-size:14px}
   .hero{padding:90px 0 80px;background:var(--bg);border-bottom:1px solid var(--line)}
   .hero .tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);background:#e8f0fe;border-radius:4px;padding:5px 10px}
@@ -39,7 +39,7 @@ $tg = AFF_TELEGRAM; $mail = AFF_CONTACT; $yr = date('Y');
   .band{background:var(--navy);color:#fff;border-radius:8px;padding:48px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
   .band h2{color:#fff;margin:0 0 6px} .band p{margin:0;color:#cbd5e1;font-size:16.5px} .band .btn.gh{background:transparent;color:#fff;border-color:#334155}
   .contact{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:760px} .contact .card{display:flex;gap:16px;align-items:center} .contact .card .ic{margin:0;flex:none} .contact b{display:block;color:var(--navy)}
-  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13.5px} footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap} footer img{height:22px}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13.5px} footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap} footer img{height:34px}
   @media(max-width:900px){.grid,.steps{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:40px}}
   @media(max-width:560px){.grid,.steps,.contact{grid-template-columns:1fr}.hero{padding:60px 0}.hero h1{font-size:32px}.hero p{font-size:17px}header nav a.l{display:none}section{padding:60px 0}.band{padding:30px}}
 </style></head><body>
